@@ -113,6 +113,11 @@ if [ ${POL} ]; then
             BRANCH=$(git -C "${GITDIR}" rev-parse --abbrev-ref HEAD)
             if ! GIT_TERMINAL_PROMPT=0 timeout 120 git -C "${GITDIR}" fetch -q origin; then
                 echo "(${SLEEP}) UWAGA: git fetch ${GITDIR} nie powiódł się — kompilacja na źródłach lokalnych"
+            elif ! ROOT=$(cat "${GITDIR}/.git/ggb-zrodla" 2>/dev/null) || [ -z "${ROOT}" ] \
+                || ! git -C "${GITDIR}" merge-base --is-ancestor "${ROOT}" "origin/${BRANCH}" 2>/dev/null; then
+                # Commit odniesienia zapisuje synchronizacja źródeł (App\Sources\SourceIdentity) — gałąź, która od niego
+                # nie pochodzi, to inny projekt
+                echo "(${SLEEP}) UWAGA: origin/${BRANCH} w ${GITDIR} nie pochodzi od commitu odniesienia — kompilacja na źródłach lokalnych"
             elif [ "$(git -C "${GITDIR}" rev-parse HEAD)" != "$(git -C "${GITDIR}" rev-parse "origin/${BRANCH}")" ]; then
                 git -C "${GITDIR}" checkout -q -f -B "${BRANCH}" "origin/${BRANCH}" \
                     && echo "(${SLEEP}) Źródła testowe zaktualizowane: $(git -C "${GITDIR}" log -1 --format='%h %s')"

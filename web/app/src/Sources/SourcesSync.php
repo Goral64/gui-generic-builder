@@ -23,6 +23,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Process\Process;
 
+use function array_keys;
 use function count;
 use function file_get_contents;
 use function glob;
@@ -56,6 +57,8 @@ final class SourcesSync
         private readonly SourceVersionStore $versions,
         #[Autowire('%app.data_dir%')]
         private readonly string $dataDir,
+        /** @var array<string, string> początkowe commity projektu źródeł (SourceIdentity::ROOTS; inne tylko w testach) */
+        private readonly array $identityRoots = SourceIdentity::ROOTS,
     ) {
         $this->filesystem = new Filesystem();
     }
@@ -129,6 +132,8 @@ final class SourcesSync
                     !$configured && is_dir($mode->sourceDir($this->dataDir)) && $this->queuedJobs($mode) > 0
                         => 'wyłączony — usunięcie źródeł po zakończeniu zadań w kolejce (' . $this->queuedJobs($mode) . ')',
                     !$configured => $mode === SourceMode::Main ? 'nieskonfigurowany — formularz niedostępny (503)' : 'nieskonfigurowany (404)',
+                    SourceIdentity::isRejected($mode->sourceDir($this->dataDir))
+                        => 'odrzucony — ' . SourceIdentity::rejectionReason($mode->sourceDir($this->dataDir)) . ' (503)',
                     !$mode->isReady($this->dataDir, $this->settings) => 'przygotowanie źródeł (503)',
                     default => 'aktywny',
                 },
@@ -211,6 +216,13 @@ final class SourcesSync
                 $this->filesystem->remove($dir);
                 $this->filesystem->mkdir($this->githubDir());
                 $this->git(['clone', '--branch', $target->branch, $target->cloneUrl(), $dir], $this->githubDir(), $target);
+                // Obcy projekt nie zostaje na dysku — tryb pozostaje niedostępny („przygotowanie źródeł”)
+                $root = $this->identityRoot($dir, 'HEAD', $target);
+                if ($root === null) {
+                    $this->filesystem->remove($dir);
+
+                    return new SyncResult($target->name, false, SourceIdentity::rejectionMessage($this->withoutToken($target->cloneUrl()), $target->branch));
+                }
                 $action = 'sklonowano';
             } else {
                 $previousUrl = trim($this->git(['remote', 'get-url', 'origin'], $dir, $target));
@@ -218,6 +230,17 @@ final class SourcesSync
                 $this->git(['remote', 'set-url', 'origin', $target->cloneUrl()], $dir, $target);
                 $this->git(['fetch', 'origin'], $dir, $target);
                 $remote = 'origin/' . $target->branch;
+                // Obcy projekt: źródła zostają przy dotychczasowym commicie i adresie (skrypty kolejki pobierają
+                // z origin), a tryb jest niedostępny do czasu poprawy ustawień
+                $root = $this->identityRoot($dir, $remote, $target);
+                if ($root === null) {
+                    $message = SourceIdentity::rejectionMessage($this->withoutToken($target->cloneUrl()), $target->branch);
+                    $this->git(['remote', 'set-url', 'origin', $previousUrl], $dir, $target);
+                    SourceIdentity::record($dir, null, $message);
+
+                    return new SyncResult($target->name, false, $message);
+                }
+                SourceIdentity::record($dir, $root);
                 $local = $this->versionAt($dir, 'HEAD', $target);
                 $origin = $this->versionAt($dir, $remote, $target);
                 // Porównanie samych wersji — zamiana builder.json na builder.yaml z tą samą wersją to nie zmiana
@@ -239,6 +262,7 @@ final class SourcesSync
             }
             $this->link($target, $dir);
             $this->recordVersions($target, $dir);
+            SourceIdentity::record($dir, $root);
             $commit = trim($this->git(['log', '-1', '--format=%h %s'], $dir, $target));
 
             return new SyncResult($target->name, true, "{$action} ({$target->branch}): {$commit}");
@@ -392,6 +416,24 @@ final class SourcesSync
             'json' => Version::jsonVersionFrom(BuilderFile::parse($content, $name)) ?? '?',
             'file' => $name,
         ];
+    }
+
+    /**
+     * Początkowy commit projektu, od którego pochodzi rewizja $ref; null — repozytorium to inny projekt.
+     */
+    private function identityRoot(string $dir, string $ref, SourceTarget $target): ?string
+    {
+        foreach (array_keys($this->identityRoots) as $root) {
+            try {
+                $this->git(['merge-base', '--is-ancestor', $root, $ref], $dir, $target);
+
+                return $root;
+            } catch (\RuntimeException) {
+                // Brak commitu w repozytorium albo rewizja od niego nie pochodzi
+            }
+        }
+
+        return null;
     }
 
     private function withoutToken(string $url): string

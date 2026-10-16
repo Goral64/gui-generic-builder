@@ -187,10 +187,24 @@ enum SourceMode: string
     }
 
     /**
-     * Czy tryb może przyjmować zamówienia: ustawienia kompletne i repozytorium już sklonowane.
+     * Powód niedostępności trybu dla SourceUnavailablePage (gdy !isReady()).
+     */
+    public function unavailableReason(string $dataDir, ?SettingsProvider $settings = null): string
+    {
+        return match (true) {
+            !$this->isConfigured($settings) => SourceUnavailablePage::MISSING,
+            SourceIdentity::isRejected($this->sourceDir($dataDir)) => SourceUnavailablePage::REJECTED,
+            default => SourceUnavailablePage::PREPARING,
+        };
+    }
+
+    /**
+     * Czy tryb może przyjmować zamówienia: ustawienia kompletne, repozytorium już sklonowane i nieodrzucone
+     * (SourceIdentity — inny projekt niż GUI-Generic).
      */
     public function isReady(string $dataDir, ?SettingsProvider $settings = null): bool
     {
-        return $this->isConfigured($settings) && is_dir($this->sourceDir($dataDir) . '/.git');
+        return $this->isConfigured($settings) && is_dir($this->sourceDir($dataDir) . '/.git')
+            && !SourceIdentity::isRejected($this->sourceDir($dataDir));
     }
 }

@@ -3,7 +3,7 @@
 /**
  * GUI-Generic Builder
  * SourceUnavailablePage.php — odpowiedź 503, gdy tryb nie ma źródeł GUI-Generic: brak ustawień (tryb główny)
- * albo repozytorium jeszcze się klonuje (każdy tryb po dodaniu ustawień)
+ * albo repozytorium jeszcze się klonuje (każdy tryb po dodaniu ustawień), albo ustawione repozytorium to inny projekt
  *
  * @author Goral64
  */
@@ -22,6 +22,9 @@ final class SourceUnavailablePage
     /** Ustawienia są, repozytorium jeszcze niesklonowane */
     public const PREPARING = 'preparing';
 
+    /** Ustawione repozytorium to inny projekt (SourceIdentity) */
+    public const REJECTED = 'rejected';
+
     private const MESSAGES = [
         self::MISSING => [
             'pl' => ['Usługa niedostępna', 'Builder nie ma skonfigurowanych źródeł GUI-Generic. Gotowe firmware można nadal pobierać. Zapraszamy później.'],
@@ -36,6 +39,13 @@ final class SourceUnavailablePage
             'de' => ['Quellen werden vorbereitet', 'Die GUI-Generic-Quellen werden heruntergeladen. Bitte versuchen Sie es in einigen Minuten erneut.'],
             'fr' => ['Préparation des sources', 'Les sources GUI-Generic sont en cours de téléchargement. Réessayez dans quelques minutes.'],
             'es' => ['Preparando las fuentes', 'Se están descargando las fuentes de GUI-Generic. Inténtelo de nuevo en unos minutos.'],
+        ],
+        self::REJECTED => [
+            'pl' => ['Usługa niedostępna', 'Repozytorium źródeł ustawione w builderze nie jest GUI-Generic ani jego forkiem. Gotowe firmware można nadal pobierać.'],
+            'en' => ['Service unavailable', 'The source repository set in the builder is not GUI-Generic or its fork. Existing firmware can still be downloaded.'],
+            'de' => ['Dienst nicht verfügbar', 'Das im Builder eingestellte Quell-Repository ist weder GUI-Generic noch ein Fork davon. Fertige Firmware kann weiterhin heruntergeladen werden.'],
+            'fr' => ['Service indisponible', 'Le dépôt source configuré dans le builder n’est ni GUI-Generic ni un fork de celui-ci. Les firmwares existants restent téléchargeables.'],
+            'es' => ['Servicio no disponible', 'El repositorio de fuentes configurado en el builder no es GUI-Generic ni un fork suyo. El firmware existente aún se puede descargar.'],
         ],
     ];
 
