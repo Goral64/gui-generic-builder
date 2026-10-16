@@ -1,0 +1,4 @@
+framework:
+    mailer:
+        # Ustawienie mail.dsn (App\Settings\SettingEnvVarProcessor)
+        dsn: '%env(setting:MAIL_DSN)%'

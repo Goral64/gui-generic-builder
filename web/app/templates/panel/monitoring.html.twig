@@ -1,0 +1,114 @@
+{% extends 'panel/layout.html.twig' %}
+
+{% block title %}Monitoring{% endblock %}
+{% block heading %}Monitoring{% endblock %}
+
+{% block content %}
+    {# Dane odświeżane co 30 s przez panel.js — bez skryptów w atrybutach HTML #}
+    <div id="monitoring" data-url="{{ path('panel_monitoring_data') }}" data-interval="30"
+         data-build-url="{{ path('panel_build', {hash: '00000000000000000000000000000000'}) }}">
+
+        <section class="card">
+            <h2>Kompilacje <span class="muted" id="mon-updated"></span></h2>
+
+            <form method="get" action="{{ path('panel_build_search') }}" class="filters">
+                <label for="f-hash">Hash</label>
+                <input type="text" id="f-hash" name="hash" placeholder="pierwsze znaki, np. ab1440e7" autocomplete="off" spellcheck="false">
+                <button type="submit">Znajdź kompilację</button>
+            </form>
+
+            <div class="mon-counters">
+                <div class="mon-counter"><span class="mon-value" id="mon-running">–</span><span class="mon-label">w toku</span></div>
+                <div class="mon-counter"><span class="mon-value" id="mon-waiting">–</span><span class="mon-label">w kolejce</span></div>
+                <div class="mon-counter"><span class="mon-value" id="mon-test">–</span><span class="mon-label">testowych</span></div>
+                <div class="mon-counter"><span class="mon-value" id="mon-day">–</span><span class="mon-label">w ciągu doby</span></div>
+                <div class="mon-counter"><span class="mon-value" id="mon-day-errors">–</span><span class="mon-label">błędów w dobie</span></div>
+                <div class="mon-counter"><span class="mon-value" id="mon-day-avg">–</span><span class="mon-label">średni czas</span></div>
+            </div>
+
+            <h3>Kolejka</h3>
+            <table>
+                <thead><tr><th>Stan</th><th>Hash</th><th>GUI-Generic</th><th>Język</th><th>Zlecono</th></tr></thead>
+                <tbody id="mon-queue"><tr><td colspan="5">Wczytywanie…</td></tr></tbody>
+            </table>
+        </section>
+
+        <section class="card">
+            <h2>Usługi i zasoby</h2>
+            <table>
+                <thead><tr><th>Usługa</th><th>Stan</th><th>Od</th><th>Restarty</th></tr></thead>
+                <tbody id="mon-containers"><tr><td colspan="4">Wczytywanie…</td></tr></tbody>
+            </table>
+            <table class="mon-resources">
+                <tr><th>Dysk</th><td id="mon-disk">–</td></tr>
+                <tr><th>Baza danych</th><td id="mon-db">–</td></tr>
+                <tr><th>Katalogi danych</th><td id="mon-dirs">–</td></tr>
+            </table>
+        </section>
+
+    </div>
+
+    <section class="card">
+        <h2>Historia kompilacji</h2>
+        <form method="get" action="{{ path('panel_monitoring') }}" class="filters">
+            <label for="f-wynik">Wynik</label>
+            <select id="f-wynik" name="wynik">
+                <option value="">wszystkie</option>
+                <option value="ok" {{ filter == 'ok' ? 'selected' : '' }}>zakończone</option>
+                <option value="error" {{ filter == 'error' ? 'selected' : '' }}>błędy</option>
+                <option value="running" {{ filter == 'running' ? 'selected' : '' }}>w toku</option>
+                <option value="unknown" {{ filter == 'unknown' ? 'selected' : '' }}>nierozstrzygnięte</option>
+                <option value="interrupted" {{ filter == 'interrupted' ? 'selected' : '' }}>przerwane</option>
+            </select>
+            <button type="submit">Pokaż</button>
+        </form>
+
+        <table>
+            <thead>
+                <tr><th>Start</th><th>Hash</th><th>Źródło</th><th>Płytka</th><th>GUI-Generic</th><th>SuplaDevice</th><th>Język</th><th>Czas</th><th>Wynik</th></tr>
+            </thead>
+            <tbody>
+                {% for run in history %}
+                    <tr>
+                        <td>{{ run.startedAt|date('Y-m-d H:i:s') }}</td>
+                        <td>
+                            <a href="{{ path('panel_build', {hash: run.hash}) }}" title="{{ run.hash }}"><code>{{ run.hash|slice(0, 8) }}</code></a>
+                            <button type="button" class="copy-button" data-copy="{{ run.hash }}" title="Kopiuj pełny hash">⧉</button>
+                        </td>
+                        <td class="build-source build-source-{{ run.source ?: 'brak' }}">{{ run.source|zrodlo_kompilacji }}</td>
+                        <td>{{ run.board }}</td>
+                        <td>{{ run.guiVer }}</td>
+                        <td>{{ run.suplaDeviceVer }}</td>
+                        <td>{{ run.lang }}</td>
+                        <td>{{ run.durationSeconds is null ? '—' : run.durationSeconds ~ ' s' }}</td>
+                        <td class="mon-result mon-result-{{ run.result }}">{{ run.result }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="9">Brak zapisanych kompilacji.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <p class="muted">Historia przechowywana przez {{ keepDays }} dni (ustawienie <code>monitoring.keep_days</code>).</p>
+    </section>
+
+    <section class="card">
+        <h2>Aktualizacje źródeł GUI-Generic</h2>
+        <table>
+            <thead><tr><th>Kiedy</th><th>Instancja</th><th>Z wersji</th><th>Na wersję</th><th>Commit</th><th>Wynik</th></tr></thead>
+            <tbody>
+                {% for update in updates %}
+                    <tr>
+                        <td>{{ update.updatedAt|date('Y-m-d H:i:s') }}</td>
+                        <td>{{ update.instance }}</td>
+                        <td>{{ update.fromVersion ?: '—' }}</td>
+                        <td>{{ update.toVersion ?: '—' }}</td>
+                        <td>{{ update.commit ? '<code>' ~ update.commit ~ '</code>'|raw : '—' }}</td>
+                        <td class="mon-result mon-result-{{ update.result }}">{{ update.result }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="6">Brak zapisanych aktualizacji.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+{% endblock %}

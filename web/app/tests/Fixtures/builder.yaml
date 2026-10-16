@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=../../config/builder.schema.json
+# Przykładowy plik opisu opcji — wszystkie pola znane builderowi (test zgodności ze schematem)
+version: '26.09.25'
+BOARDS:
+  esp8266: {}
+  esp32:
+    fqbn: 'esp32:esp32:d32'
+  esp32c5: {}
+compiler:
+  gglib:
+    - SuplaDevice
+BASIC:
+  SUPLA_RELAY:
+    name: Przekaźniki
+    desc: Obsługa przekaźników.
+    defOn: true
+    new: false
+    en:
+      name: Relays
+      desc: Relay support.
+  SUPLA_LAN_LAN8720:
+    name: LAN LAN8720
+    desc: Ethernet RMII.
+    soc:
+      only:
+        - esp32
+    alertOn: Tylko ESP32.
+    alertOff: Wyłączone.
+    alert: Zmiana.
+    depRel:
+      - SUPLA_LAN_W5500
+    de:
+      name: LAN LAN8720
+      alertOn: Nur ESP32.
+  SUPLA_LAN_W5500:
+    name: LAN W5500
+    soc:
+      exclude:
+        - esp8266
+    depRel:
+      - SUPLA_LAN_LAN8720
+CONTROL:
+  opts: CORE_DEBUG_LEVEL=0
+  SUPLA_BUTTON:
+    name: Przyciski
+    depOn:
+      - SUPLA_RELAY
+    depOff:
+      - SUPLA_RELAY
+    depOpt:
+      - SUPLA_RELAY
+  SUPLA_RGBW:
+    name: RGBW
+    replaces:
+      - SUPLA_CCT
+  SUPLA_ZIGBEE_GATEWAY:
+    name: Zigbee Gateway
+    test: true
+    build: true
+    libs: Z2S_Library
+    opts: ZIGBEE_MODE_ZCZR
+    es:
+      name: Zigbee Gateway
+    fr:
+      name: Zigbee Gateway
+SECTIONS:
+  BASIC:
+    pl: Podstawowe
+    en: Basic
+  CONTROL:
+    pl: Sterowanie
+    en: Control

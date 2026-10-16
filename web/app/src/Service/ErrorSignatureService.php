@@ -1,0 +1,90 @@
+<?php
+/**
+ * GUI-Generic Builder
+ * ErrorSignatureService.php — normalizuje treść error.log do sygnatury MD5
+ * Sygnatura jest niezależna od hasha kompilacji, dzięki czemu ten sam błąd
+ * w wielu kompilacjach daje identyczną sygnaturę.
+ * @author Goral64
+ */
+
+namespace App\Service;
+
+use function array_filter;
+use function array_values;
+use function implode;
+use function md5;
+use function preg_match;
+use function preg_replace;
+use function explode;
+use function str_starts_with;
+use function mb_strcut;
+use function trim;
+
+class ErrorSignatureService
+{
+    // Kolumna error_excerpt powiadomienia jest typu TEXT (64 KB)
+    private const EXCERPT_MAX_BYTES = 65535;
+
+    /**
+     * Oblicza sygnaturę MD5 znormalizowanego logu błędu.
+     * Usuwa nagłówki specyficzne dla danego hasha (OUTPUT, BOARD, OPTIONS itp.)
+     * oraz ścieżki build-specific — tak żeby ten sam błąd kompilatora
+     * w różnych hashach i z różnymi opcjami dawał identyczną sygnaturę.
+     */
+    public function computeSignature(string $errorLogContent): string
+    {
+        $normalized = $this->normalize($errorLogContent);
+        return md5($normalized);
+    }
+
+    /**
+     * Log do treści emaila — cały (logi mają kilka kilobajtów, a pierwsze 3000 znaków często kończyły się przed
+     * właściwymi błędami kompilatora). Limit tylko dla kolumny TEXT powiadomienia, bez przecinania znaku UTF-8.
+     */
+    public function excerpt(string $errorLogContent): string
+    {
+        return mb_strcut(trim($errorLogContent), 0, self::EXCERPT_MAX_BYTES, 'UTF-8');
+    }
+
+    private function normalize(string $content): string
+    {
+        $lines = explode("\n", $content);
+
+        // Usuń linie nagłówkowe specyficzne dla danego hasha/buildu
+        $skipPrefixes = ['OUTPUT ', 'BOARD ', 'BOARD_NAME', 'TEMPLATE_JSON', 'JSON_DEFINITION', 'OPTIONS '];
+        $lines = array_values(array_filter($lines, static function (string $line) use ($skipPrefixes): bool {
+            foreach ($skipPrefixes as $prefix) {
+                if (str_starts_with(trim($line), $prefix)) {
+                    return false;
+                }
+            }
+            // Pomiń puste linie informacyjne (np. "Multiple libraries were found...")
+            if (preg_match('/^(Multiple libraries were found|Used:|Not used:)/', trim($line))) {
+                return false;
+            }
+            return true;
+        }));
+
+        $content = implode("\n", $lines);
+
+        // Usuń nazwę katalogu i pliku buildu: GUI-Generic_[test_]bv..._gv..._lang_{hash32}[/ lub .ino] —
+        // od włączenia komunikatów kompilatora do error.log występuje też w nazwie pliku (…_{hash32}.ino:123:4)
+        $content = preg_replace(
+            '#GUI-Generic_(?:test_)?(?:fork_)?bv[^/\s]+_gv[^/\s]+_[a-z]{2,5}_[0-9a-f]{32}#',
+            '{BUILD}',
+            $content
+        );
+
+        // Usuń ścieżki /app_data/bv.../gv.../lang/{hash32}
+        $content = preg_replace(
+            '#/app_data/(?:test/)?bv[^/\s]+/gv[^/\s]+/[a-z]{2,5}/[0-9a-f]{32}#',
+            '{DATA_PATH}',
+            $content
+        );
+
+        // Usuń samodzielne 32-znakowe hashe hex (na wszelki wypadek)
+        $content = preg_replace('/\b[0-9a-f]{32}\b/', '{HASH}', $content);
+
+        return trim((string) $content);
+    }
+}

@@ -1,0 +1,121 @@
+imports:
+    # Wersja buildera i wersja kompilacji (App\Builder\BuilderVersion)
+    - { resource: builder_version.yaml }
+
+parameters:
+    # Katalog danych aplikacji — fallback dla .env, nadpisywany przez Docker env
+    app.data_dir: '%env(DATA_DIR)%'
+    # Katalog kopii zapasowych w kontenerze (montowany z BACKUP_DIR na hoście)
+    app.backup_dir: '/backups'
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    # Event Subscribers
+    App\EventSubscriber\:
+        resource: '../src/EventSubscriber/'
+
+    # Kontrolery Symfony
+    App\Controller\:
+        resource: '../src/Controller/'
+        tags: ['controller.service_arguments']
+
+    # Komendy Symfony Console
+    App\Command\:
+        resource: '../src/Command/'
+        tags: ['console.command']
+
+    # Serwisy aplikacyjne
+    App\Service\:
+        resource: '../src/Service/'
+
+    # Ustawienia runtime (baza danych → zmienna środowiskowa → wartość domyślna)
+    App\Settings\:
+        resource: '../src/Settings/'
+        exclude:
+            - '../src/Settings/Settings.php'
+            - '../src/Settings/SettingDefinition.php'
+            - '../src/Settings/*Exception.php'
+            - '../src/Settings/StandaloneSettingsFactory.php'
+
+    # Pobierany z kontenera w App\Kernel::boot()
+    App\Settings\SettingsProvider:
+        public: true
+
+    # Stan aplikacji w bazie (katalog Arduino, synchronizacja źródeł, stan usług); pobierany z kontenera w App\Kernel::boot()
+    App\State\StateStore:
+        public: true
+
+    # Wersje źródeł (Config\Version, app:gui:update-recorded); pobierany z kontenera w App\Kernel::boot()
+    App\State\SourceVersionStore:
+        public: true
+
+    # Panel administracyjny (dziennik działań, akcje)
+    App\Panel\:
+        resource: '../src/Panel/'
+
+    # Repozytoria źródeł GUI-Generic (app:sources:sync)
+    App\Sources\:
+        resource: '../src/Sources/'
+        exclude:
+            - '../src/Sources/SourceTarget.php'
+            - '../src/Sources/SyncResult.php'
+            - '../src/Sources/SyncReport.php'
+
+    # ESP Web Tools (wersja pakietu na stronie i w panelu)
+    App\EspWebTools\:
+        resource: '../src/EspWebTools/'
+
+    # Monitoring: stan kontenerów, dysku i bazy (zbiera scheduler, czyta panel)
+    App\Monitoring\:
+        resource: '../src/Monitoring/'
+        exclude:
+            - '../src/Monitoring/ContainerState.php'
+            - '../src/Monitoring/QueuedBuild.php'
+            - '../src/Monitoring/GuiUpdateOutput.php'
+
+    # Weryfikacja reCAPTCHA (ochrona opcjonalna — bez kluczy formularz działa bez niej)
+    App\Security\:
+        resource: '../src/Security/'
+
+    # Kopie zapasowe bazy danych (usługa scheduler — wymaga dostępu do Dockera)
+    App\Backup\:
+        resource: '../src/Backup/'
+        exclude:
+            - '../src/Backup/BackupResult.php'
+
+    # Obsługa arduino-cli (listy rdzeni i płytek, szkice)
+    App\Arduino\:
+        resource: '../src/Arduino/'
+
+    # Harmonogram zadań (usługa scheduler)
+    App\Scheduler\:
+        resource: '../src/Scheduler/'
+        exclude:
+            - '../src/Scheduler/RunScheduledTask.php'
+            - '../src/Scheduler/SchedulerTick.php'
+
+    # Powiadomienia administracyjne (mail.admin)
+    App\Notification\:
+        resource: '../src/Notification/'
+
+    # Rozszerzenia Twig (AppExtension i inne w App\Twig\)
+    App\Twig\:
+        resource: '../src/Twig/'
+
+    # Repozytoria Doctrine
+    App\Repository\:
+        resource: '../src/Repository/'
+
+    # Klasy arduino_cli jako serwisy (autowiring)
+    # Options wyłączone — singleton z protected __construct (używany przez Options::get())
+    arduino_cli\:
+        resource: '../src/arduino_cli/'
+        exclude:
+            - '../src/arduino_cli/Options.php'
+
+    # Klasy Config jako serwisy (na razie używane statycznie — DI przygotowane na Etap 4)
+    Config\:
+        resource: '../src/Config/'

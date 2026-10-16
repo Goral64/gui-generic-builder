@@ -1,0 +1,29 @@
+security:
+    password_hashers:
+        App\Entity\AdminUser:
+            algorithm: auto
+
+    providers:
+        admin_users:
+            entity:
+                class: App\Entity\AdminUser
+                property: username
+
+    firewalls:
+        dev:
+            pattern: ^/(_(profiler|wdt)|css|images|js)/
+            security: false
+
+        panel:
+            pattern: ^/set-panel
+            provider: admin_users
+            user_checker: App\Panel\AdminUserChecker
+            http_basic:
+                realm: 'GUI-Generic Builder'
+            entry_point: http_basic
+
+        main:
+            security: false
+
+    access_control:
+        - { path: ^/set-panel, roles: ROLE_ADMIN }

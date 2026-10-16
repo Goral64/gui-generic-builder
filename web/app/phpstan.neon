@@ -1,0 +1,15 @@
+includes:
+    - phpstan-baseline.neon
+
+parameters:
+    paths:
+        - src
+        - tests
+    level: max
+    bootstrapFiles:
+        - phpstan-bootstrap.php
+    # Stałe zależne od ustawień runtime i trybu (/test, fork) — wartość z analizy nie może zawężać typów
+    dynamicConstantNames:
+        - GITHUB_TOKEN
+        - TEST
+        - FORK

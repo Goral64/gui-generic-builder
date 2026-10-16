@@ -1,0 +1,97 @@
+{% extends 'panel/layout.html.twig' %}
+
+{% block title %}Płytki{% endblock %}
+{% block heading %}Płytki{% endblock %}
+
+{% block content %}
+    <nav class="tabs">
+        {% for value, tab in tabs %}
+            <a href="{{ path('panel_boards_mode', {tryb: value}) }}" class="tab{{ value == mode.value ? ' active' : '' }}">
+                {{ tab.url }} <span class="muted">{{ tab.label }} — {{ tab.state }}</span>
+            </a>
+        {% endfor %}
+    </nav>
+
+    {% if catalogTask.requestedAt %}
+        <div class="flash flash-info">Odświeżenie katalogu zlecone {{ catalogTask.requestedAt|date('Y-m-d H:i:s') }} — scheduler wykona je w ciągu minuty.</div>
+    {% endif %}
+
+    {% if not declared %}
+    <section class="card">
+        <p>Tryb <code>{{ mode.urlPrefix }}/</code> nie ma ustawień źródeł albo sklonowanego repozytorium
+            ({{ tabs[mode.value].state }}) — płytek nie da się skonfigurować. Źródła ustawia się w panelu na stronie GitHub.</p>
+    </section>
+    {% else %}
+    {% if missing is not empty %}
+        <div class="flash flash-error">
+            Firmware trybu <code>{{ mode.urlPrefix }}/</code> deklaruje płytki, których nie ma w zainstalowanych rdzeniach:
+            <code>{{ missing|join(', ') }}</code> — nie pojawią się w formularzu (sprawdź wersję rdzenia na stronie
+            Rdzenie Arduino albo odśwież katalog).
+        </div>
+    {% endif %}
+
+    <section class="card">
+        <p>Ustawienia formularza trybu <code>{{ mode.urlPrefix }}/</code> ({{ tabs[mode.value].source }}).
+            {% if fallbackList %}Firmware nie ma sekcji <code>BOARDS</code> w <code>builder.json/yaml</code> — lista zapasowa (dotychczasowe siedem płytek).{% endif %}</p>
+        <form method="post" action="{{ path('panel_boards_save', {tryb: mode.value}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('panel_boards') }}">
+            <table class="list boards">
+                <thead>
+                <tr><th>Włączona</th><th>Płytka</th><th>Nazwa w formularzu</th><th>Kolejność</th><th>Beta</th></tr>
+                </thead>
+                {% for fqbn, row in rows %}
+                    <tbody class="board-group">
+                    <tr>
+                        <td><input type="checkbox" name="plytki[{{ fqbn }}][enabled]" value="1" {{ row.settings.enabled ? 'checked' : '' }}></td>
+                        <td>
+                            {{ row.catalogName }}<span class="key">{{ fqbn }}</span>
+                            <span class="muted">układ {{ row.soc ?: '?' }}, bootloader {{ row.bootloader }}</span>
+                        </td>
+                        <td><input type="text" name="plytki[{{ fqbn }}][label]" value="{{ row.settings.label }}" maxlength="60" class="input-label"></td>
+                        <td><input type="number" name="plytki[{{ fqbn }}][order]" value="{{ row.settings.order }}" step="1" class="input-narrow"></td>
+                        <td><input type="checkbox" name="plytki[{{ fqbn }}][beta]" value="1" {{ row.settings.beta ? 'checked' : '' }}></td>
+                    </tr>
+                    <tr class="board-flash">
+                        <td></td>
+                        <td colspan="4">
+                            <span class="muted">Rozmiary pamięci:</span>
+                            {% for sizeLabel, size in row.flashSizes %}
+                                <label class="check-inline">
+                                    <input type="checkbox" name="plytki[{{ fqbn }}][flash][]" value="{{ size }}" {{ size in row.settings.flash ? 'checked' : '' }}>
+                                    {{ sizeLabel }}
+                                </label>
+                            {% else %}
+                                <span class="muted">brak opcji pamięci w rdzeniu</span>
+                            {% endfor %}
+                        </td>
+                    </tr>
+                    </tbody>
+                {% endfor %}
+            </table>
+            <p>
+                <label for="domyslna">Płytka i pamięć domyślna w formularzu:</label>
+                <select name="domyslna" id="domyslna">
+                    {% for value, label in defaults %}
+                        <option value="{{ value }}" {{ value == defaultChoice ? 'selected' : '' }}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </p>
+            <p class="muted">
+                Formularz tego trybu pokazuje płytki zadeklarowane przez jego firmware (sekcja <code>BOARDS</code>
+                w <code>builder.json/yaml</code>; bez niej dotychczasowe siedem), obecne w rdzeniach i włączone tutaj.
+                Ustawienia każdego trybu są osobne. Płytki bez deklaracji zostają w katalogu, żeby stare zamówienia
+                dalej się kompilowały. Oznaczenie beta dopisuje do nazwy „(⚠️beta)”.
+            </p>
+            <p><button type="submit" class="primary">Zapisz</button></p>
+        </form>
+    </section>
+    {% endif %}
+
+    <section class="card">
+        <form method="post" action="{{ path('panel_boards_refresh') }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('panel_boards') }}">
+            <input type="hidden" name="tryb" value="{{ mode.value }}">
+            <p><button type="submit">Odśwież katalog płytek z rdzeni</button> <span class="muted">(katalog wspólny dla wszystkich trybów)</span></p>
+        </form>
+    </section>
+{% endblock %}

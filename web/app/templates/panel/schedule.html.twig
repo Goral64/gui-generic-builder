@@ -1,0 +1,68 @@
+{% extends 'panel/layout.html.twig' %}
+
+{% block title %}Harmonogram{% endblock %}
+{% block heading %}Harmonogram zadań{% endblock %}
+
+{% block content %}
+    {% if alive %}
+        <div class="flash flash-success">Scheduler działa — ostatnie sprawdzenie zleceń: {{ lastTick|date('Y-m-d H:i:s') }}.</div>
+    {% else %}
+        <div class="flash flash-error">
+            Scheduler nie odpowiada{{ lastTick ? ' od ' ~ lastTick|date('Y-m-d H:i:s') : '' }} — sprawdź kontener <code>scheduler</code>.
+        </div>
+    {% endif %}
+
+    <section class="card">
+        <table class="list">
+            <thead>
+            <tr><th>Zadanie</th><th>Harmonogram</th><th>Następne uruchomienie</th><th>Ostatnie uruchomienie</th><th>Wynik</th><th></th></tr>
+            </thead>
+            <tbody>
+            {% for task in tasks %}
+                {% set status = task.status %}
+                <tr>
+                    <td>{{ task.label }}<span class="key">{{ task.key }}</span></td>
+                    <td><code>{{ task.cron ?: '—' }}</code>{% if task.cron == '' %} <span class="muted">wyłączone</span>{% endif %}</td>
+                    <td>{{ task.next ? task.next|date('Y-m-d H:i') : '—' }}</td>
+                    <td>
+                        {% if status and status.lastStartedAt %}
+                            {{ status.lastStartedAt|date('Y-m-d H:i:s') }}<br>
+                            <span class="muted">{{ status.lastActor }}{{ status.lastDurationMs is not null ? ', ' ~ (status.lastDurationMs / 1000)|round(1) ~ ' s' : '' }}</span>
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if status is null or status.lastStartedAt is null %}
+                            <span class="muted">jeszcze nie uruchamiane</span>
+                        {% elseif status.running %}
+                            <strong>w toku</strong>
+                        {% elseif status.lastOk %}
+                            OK
+                        {% else %}
+                            <strong class="error">BŁĄD</strong>
+                        {% endif %}
+                        {% if status and status.lastMessage %}
+                            <details><summary class="muted">szczegóły</summary><pre class="output">{{ status.lastMessage }}</pre></details>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if status and status.requestedAt %}
+                            <span class="muted">zlecone ({{ status.requestedBy }})</span>
+                        {% else %}
+                            <form method="post" action="{{ path('panel_schedule_run', {task: task.key}) }}" class="inline">
+                                <input type="hidden" name="_token" value="{{ csrf_token('panel_schedule') }}">
+                                <button type="submit" class="link">uruchom teraz</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        <p class="muted">
+            Czasy zadań zmienia się w <a href="{{ path('panel_settings') }}">ustawieniach</a> (grupa Harmonogram, strefa Europe/Warsaw);
+            po zapisie scheduler uruchamia się ponownie z nowymi czasami. Zlecenia „uruchom teraz” wykonywane są w ciągu minuty.
+        </p>
+    </section>
+{% endblock %}

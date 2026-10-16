@@ -1,0 +1,2 @@
+# Kod aplikacji jest podmontowany w kontenerze, nie trafia do obrazu
+app/

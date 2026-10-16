@@ -1,0 +1,26 @@
+{% extends 'panel/layout.html.twig' %}
+
+{% block title %}Konfiguracja budowy{% endblock %}
+{% block heading %}Konfiguracja budowy kontenerów{% endblock %}
+
+{% block content %}
+    <section class="card">
+        <p class="muted">
+            Wartości z pliku <code>{{ file }}</code> — tylko do odczytu. Zmiana wymaga edycji pliku <code>.env</code> w katalogu projektu
+            na serwerze i wdrożenia (<code>deploy/deploy.sh</code>), a przy zmianie obrazów także ich przebudowy.
+            Wartości haseł, tokenów i kluczy są ukryte.
+        </p>
+        {% if not available %}
+            <div class="flash flash-info">Plik nie jest podmontowany do kontenera.</div>
+        {% else %}
+            <table class="list">
+                <thead><tr><th>Zmienna</th><th>Wartość</th></tr></thead>
+                <tbody>
+                {% for name, value in values %}
+                    <tr><td><code>{{ name }}</code></td><td>{{ value }}</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </section>
+{% endblock %}

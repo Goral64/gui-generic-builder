@@ -1,0 +1,4 @@
+[submodule "esp-web-tools"]
+	path = esp-web-tools
+	url = https://github.com/Goral64/esp-web-tools.git
+	branch = ggb

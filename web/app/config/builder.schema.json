@@ -1,0 +1,270 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "Opis opcji firmware dla GUI-Generic Builder (builder.yaml / builder.json)",
+    "description": "Sekcje formularza z opcjami SUPLA_* (flagi -D przy kompilacji), układy obsługiwane przez firmware i nazwy sekcji. Każda zmiana pliku wymaga podbicia pola version — builder wczytuje plik tylko po zmianie wersji.",
+    "type": "object",
+    "required": [
+        "version"
+    ],
+    "properties": {
+        "version": {
+            "type": "string",
+            "description": "Wersja pliku. GUI-Generic: ostatnia pozycja (6.1.0 → 6.1.1); SuplaDeviceGUI: data RR.MM.DD, kolejna zmiana tego samego dnia — .1, .2 … W YAML zawsze w cudzysłowie (26.09 bez cudzysłowu to liczba).",
+            "pattern": "^[0-9A-Za-z.+]+$"
+        },
+        "Opis struktury": {
+            "description": "Dawny opis formatu w builder.json — w builder.yaml zastępują go komentarze i opisy tego schematu. Builder go pomija."
+        },
+        "BOARDS": {
+            "type": "object",
+            "description": "Układy obsługiwane przez firmware — lista płytek formularza. Klucz: identyfikator układu (jak w polu soc).",
+            "patternProperties": {
+                "^(esp8266|esp8285|esp32|esp32[a-z][0-9]+)$": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                        "fqbn": {
+                            "type": "string",
+                            "description": "Płytka arduino-cli (np. esp32:esp32:d32) zamiast dobranej przez builder.",
+                            "pattern": "^[a-z0-9_]+:[a-z0-9_]+:[a-z0-9_]+$"
+                        }
+                    }
+                }
+            },
+            "additionalProperties": false
+        },
+        "SECTIONS": {
+            "type": "object",
+            "description": "Nazwy sekcji formularza w językach interfejsu. Klucz: nazwa sekcji (jak klucz sekcji opcji).",
+            "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                    "pl": {
+                        "type": "string"
+                    },
+                    "en": {
+                        "type": "string"
+                    },
+                    "es": {
+                        "type": "string"
+                    },
+                    "de": {
+                        "type": "string"
+                    },
+                    "fr": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "compiler": {
+            "type": "object",
+            "description": "Ustawienia kompilacji wspólne dla wszystkich opcji.",
+            "additionalProperties": false,
+            "properties": {
+                "gglib": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "description": "Biblioteki z katalogu lib/ repozytorium przekazywane do arduino-cli (--library)."
+                }
+            }
+        },
+        "opts": {
+            "$ref": "#/$defs/opts",
+            "description": "Wczytywane, ale nieużywane przez builder przy kompilacji."
+        }
+    },
+    "additionalProperties": {
+        "$ref": "#/$defs/section"
+    },
+    "$defs": {
+        "soc": {
+            "type": "string",
+            "description": "Układ: esp8266, esp8285, esp32 albo esp32 z literą i numerem (esp32c3, esp32c5, esp32c6, esp32s2, esp32s3 …).",
+            "pattern": "^(esp8266|esp8285|esp32|esp32[a-z][0-9]+)$"
+        },
+        "optionName": {
+            "type": "string",
+            "description": "Nazwa opcji SUPLA_* — flaga -D przy kompilacji.",
+            "pattern": "^SUPLA_[A-Za-z0-9_]+$"
+        },
+        "optionList": {
+            "type": "array",
+            "items": {
+                "$ref": "#/$defs/optionName"
+            },
+            "uniqueItems": true
+        },
+        "opts": {
+            "oneOf": [
+                {
+                    "type": "string"
+                },
+                {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            ]
+        },
+        "texts": {
+            "type": "object",
+            "description": "Teksty opcji w danym języku (brak — tekst polski).",
+            "additionalProperties": false,
+            "properties": {
+                "name": {
+                    "type": "string"
+                },
+                "desc": {
+                    "type": "string"
+                },
+                "alert": {
+                    "type": "string"
+                },
+                "alertOn": {
+                    "type": "string"
+                },
+                "alertOff": {
+                    "type": "string"
+                }
+            }
+        },
+        "section": {
+            "type": "object",
+            "description": "Sekcja formularza: opcja SUPLA_* → jej opis.",
+            "properties": {
+                "opts": {
+                    "$ref": "#/$defs/opts",
+                    "description": "Wczytywane, ale nieużywane przez builder przy kompilacji."
+                }
+            },
+            "patternProperties": {
+                "^SUPLA_[A-Za-z0-9_]+$": {
+                    "$ref": "#/$defs/option"
+                }
+            },
+            "additionalProperties": false
+        },
+        "option": {
+            "type": "object",
+            "required": [
+                "name"
+            ],
+            "additionalProperties": false,
+            "properties": {
+                "name": {
+                    "type": "string",
+                    "description": "Nazwa w formularzu (po polsku)."
+                },
+                "desc": {
+                    "type": "string",
+                    "description": "Opis w formularzu (po polsku)."
+                },
+                "alert": {
+                    "type": "string",
+                    "description": "Komunikat przy zmianie opcji."
+                },
+                "alertOn": {
+                    "type": "string",
+                    "description": "Komunikat przy zaznaczeniu opcji."
+                },
+                "alertOff": {
+                    "type": "string",
+                    "description": "Komunikat przy odznaczeniu opcji."
+                },
+                "defOn": {
+                    "type": "boolean",
+                    "description": "Zaznaczona domyślnie w formularzu."
+                },
+                "new": {
+                    "type": "boolean",
+                    "description": "Oznaczenie „nowa” w formularzu."
+                },
+                "test": {
+                    "type": "boolean",
+                    "description": "Opcja testowa — tylko w trybie /test."
+                },
+                "build": {
+                    "description": "Pole czytane przez builder przy budowie listy opcji (zachowane dla zgodności)."
+                },
+                "depOn": {
+                    "$ref": "#/$defs/optionList",
+                    "description": "Zaznacza tę opcję, gdy zaznaczona jest którakolwiek z listy."
+                },
+                "depOff": {
+                    "$ref": "#/$defs/optionList",
+                    "description": "Odznacza tę opcję, gdy żadna z listy nie jest zaznaczona (tylko formularz)."
+                },
+                "depOpt": {
+                    "$ref": "#/$defs/optionList",
+                    "description": "Zaznaczenie tej opcji zaznacza opcje z listy."
+                },
+                "depRel": {
+                    "$ref": "#/$defs/optionList",
+                    "description": "Zaznaczenie tej opcji odznacza opcje z listy (np. warianty wykluczające się)."
+                },
+                "soc": {
+                    "type": "object",
+                    "description": "Układy, na których opcja jest dostępna: only (tylko te) albo exclude (wszystkie poza tymi).",
+                    "additionalProperties": false,
+                    "properties": {
+                        "only": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/$defs/soc"
+                            },
+                            "minItems": 1
+                        },
+                        "exclude": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/$defs/soc"
+                            },
+                            "minItems": 1
+                        }
+                    },
+                    "oneOf": [
+                        {
+                            "required": [
+                                "only"
+                            ]
+                        },
+                        {
+                            "required": [
+                                "exclude"
+                            ]
+                        }
+                    ]
+                },
+                "replaces": {
+                    "$ref": "#/$defs/optionList",
+                    "description": "Opcje wycofane, które zastępuje ta opcja (ponowienie zamówienia przez GUID zaznacza ją zamiast nich)."
+                },
+                "opts": {
+                    "$ref": "#/$defs/opts",
+                    "description": "Wczytywane, ale nieużywane przez builder przy kompilacji."
+                },
+                "libs": {
+                    "type": "string",
+                    "description": "Ignorowane przez builder (tylko compiler.gglib)."
+                },
+                "en": {
+                    "$ref": "#/$defs/texts"
+                },
+                "es": {
+                    "$ref": "#/$defs/texts"
+                },
+                "de": {
+                    "$ref": "#/$defs/texts"
+                },
+                "fr": {
+                    "$ref": "#/$defs/texts"
+                }
+            }
+        }
+    }
+}

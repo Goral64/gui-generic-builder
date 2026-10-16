@@ -1,0 +1,26 @@
+{% extends 'panel/layout.html.twig' %}
+
+{% block title %}Wyszukiwanie kompilacji{% endblock %}
+{% block heading %}Kompilacje zaczynające się od <code>{{ prefix }}</code>{% endblock %}
+
+{% block content %}
+    <p><a href="{{ path('panel_monitoring') }}">← Monitoring</a></p>
+    <section class="card">
+        <table>
+            <thead><tr><th>Hash</th><th>Płytka</th><th>GUI-Generic</th><th>Język</th><th>Zamówiono</th><th>Status</th></tr></thead>
+            <tbody>
+                {% for build in builds %}
+                    <tr>
+                        <td><a href="{{ path('panel_build', {hash: build.hash}) }}"><code>{{ build.hash }}</code></a></td>
+                        <td>{{ build.board }}</td>
+                        <td>{{ build.guiVer }}</td>
+                        <td>{{ build.lang }}</td>
+                        <td>{{ build.createdAt|date('Y-m-d H:i:s') }}</td>
+                        <td class="mon-result mon-result-{{ build.status }}">{{ build.status }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% if builds|length >= 50 %}<p class="muted">Pokazano pierwsze 50 — podaj dłuższy fragment hasha.</p>{% endif %}
+    </section>
+{% endblock %}

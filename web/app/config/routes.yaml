@@ -1,0 +1,66 @@
+# Panel administracyjny (trasy w atrybutach kontrolerów App\Controller\Panel)
+panel:
+    resource: ../src/Controller/Panel/
+    type: attribute
+    prefix: /set-panel   # App\Panel\Panel::PATH_PREFIX
+
+# POST / → obsługa żądań AJAX (build, changeBoard, getFromGuid, getFromJson)
+ajax:
+    path: /
+    controller: App\Controller\FirmwareController::handleAjax
+    methods: [POST]
+
+# GET / ?manifest=... → manifest JSON dla ESP Web Tools
+manifest:
+    path: /
+    controller: App\Controller\FirmwareController::manifest
+    methods: [GET]
+    condition: "request.query.has('manifest')"
+
+# GET / ?binaries=... → pliki binarne dla OTA i ESP Web Tools
+binaries:
+    path: /
+    controller: App\Controller\FirmwareController::binaries
+    methods: [GET]
+    condition: "request.query.has('binaries')"
+
+# GET / ?firmware_gz=... → pobieranie firmware skompresowanego gzip
+firmware_gz:
+    path: /
+    controller: App\Controller\FirmwareController::downloadGz
+    methods: [GET]
+    condition: "request.query.has('firmware_gz')"
+
+# GET / ?firmware=...&ver=... → sprawdzenie dostępności aktualizacji
+# GET / ?update_gz=...&ver=... → sprawdzenie aktualizacji (OTA gz)
+update_status:
+    path: /
+    controller: App\Controller\FirmwareController::updateStatus
+    methods: [GET]
+    condition: "(request.query.has('firmware') or request.query.has('update_gz')) and request.query.has('ver')"
+
+# GET / ?firmware=...&error → wyświetlenie błędu kompilacji
+firmware_error:
+    path: /
+    controller: App\Controller\FirmwareController::showError
+    methods: [GET]
+    condition: "request.query.has('firmware') and request.query.has('error')"
+
+# GET / ?firmware=... → pobieranie firmware (z opcjonalnym ?type=gz/bin)
+firmware_download:
+    path: /
+    controller: App\Controller\FirmwareController::download
+    methods: [GET]
+    condition: "request.query.has('firmware')"
+
+# GET / → strona główna
+main:
+    path: /
+    controller: App\Controller\FirmwareController::index
+    methods: [GET]
+
+# GET /firmware → strona ESP Web Tools (zastąpienie public/firmware/index.php)
+firmware_page:
+    path: /firmware
+    controller: App\Controller\EspWebToolsController::index
+    methods: [GET]

@@ -1,0 +1,89 @@
+{% extends 'panel/layout.html.twig' %}
+
+{% block title %}Konta{% endblock %}
+{% block heading %}Konta administratorów{% endblock %}
+
+{% block content %}
+    {% if not canManage %}
+        <div class="flash flash-info">
+            Kontami zarządza supervisor. Możesz zmienić tylko własne hasło.
+        </div>
+    {% endif %}
+
+    <section class="card">
+        <h2>Lista kont</h2>
+        <table class="list">
+            <thead>
+            <tr><th>Login</th><th>Nazwa</th><th>Rola</th><th>Stan</th><th>Utworzone</th><th>Ostatnie logowanie</th><th>Działania</th></tr>
+            </thead>
+            <tbody>
+            {% for account in accounts %}
+                <tr>
+                    <td>{{ account.username }}</td>
+                    <td>{{ account.displayName }}</td>
+                    <td>{{ account.supervisor ? 'supervisor' : 'administrator' }}</td>
+                    <td>{{ account.active ? 'aktywne' : 'wyłączone' }}</td>
+                    <td>{{ account.createdAt|date('Y-m-d H:i') }}</td>
+                    <td>{{ account.lastLoginAt ? account.lastLoginAt|date('Y-m-d H:i') ~ ' (' ~ account.lastLoginIp ~ ')' : '—' }}</td>
+                    <td>
+                        {% if account.supervisor %}
+                            <span class="muted">{{ consoleOnly }}</span>
+                        {% elseif canManage and account.username != current.username %}
+                            <form method="post" action="{{ path('panel_accounts_status') }}" class="inline">
+                                <input type="hidden" name="_token" value="{{ csrf_token('panel_accounts') }}">
+                                <input type="hidden" name="login" value="{{ account.username }}">
+                                <input type="hidden" name="wlacz" value="{{ account.active ? '0' : '1' }}">
+                                <button type="submit" class="link"
+                                        data-confirm="{{ account.active ? 'Wyłączyć konto ' ~ account.username ~ '?' : 'Włączyć konto ' ~ account.username ~ '?' }}">
+                                    {{ account.active ? 'wyłącz' : 'włącz' }}
+                                </button>
+                            </form>
+                        {% else %}
+                            <span class="muted">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        <p class="muted">
+            Rola supervisora nadawana jest wyłącznie z konsoli (<code>app:admin:supervisor &lt;login&gt;</code>).
+            Konta supervisora nie zmieni w panelu nikt poza nim samym.
+        </p>
+    </section>
+
+    <div class="panel-columns">
+        {% if canManage %}
+            <section class="card">
+                <h2>Nowe konto</h2>
+                <form method="post" action="{{ path('panel_accounts_add') }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('panel_accounts') }}">
+                    <p><label for="a-login">Login</label><input type="text" id="a-login" name="login" required maxlength="50"></p>
+                    <p><label for="a-nazwa">Nazwa wyświetlana</label><input type="text" id="a-nazwa" name="nazwa" maxlength="100"></p>
+                    <p><label for="a-haslo">Hasło</label><input type="password" id="a-haslo" name="haslo" required minlength="{{ minPasswordLength }}" autocomplete="new-password"></p>
+                    <button type="submit" class="primary">Utwórz konto</button>
+                </form>
+            </section>
+        {% endif %}
+
+        <section class="card">
+            <h2>Zmiana hasła</h2>
+            <form method="post" action="{{ path('panel_accounts_password') }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('panel_accounts') }}">
+                <p>
+                    <label for="p-login">Konto</label>
+                    <select id="p-login" name="login">
+                        {% for account in accounts %}
+                            {% if account.username == current.username or (canManage and not account.supervisor) %}
+                                <option value="{{ account.username }}">{{ account.username }}{{ account.username == current.username ? ' (własne)' : '' }}</option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+                </p>
+                <p><label for="p-haslo">Nowe hasło</label><input type="password" id="p-haslo" name="haslo" required minlength="{{ minPasswordLength }}" autocomplete="new-password"></p>
+                <button type="submit" class="primary">Zmień hasło</button>
+            </form>
+            <p class="muted">Hasło musi mieć co najmniej {{ minPasswordLength }} znaków. Po zmianie własnego hasła przeglądarka poprosi o ponowne zalogowanie.</p>
+        </section>
+    </div>
+{% endblock %}

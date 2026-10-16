@@ -1,0 +1,105 @@
+{% extends 'panel/layout.html.twig' %}
+
+{% block title %}Rdzenie Arduino{% endblock %}
+{% block heading %}Rdzenie Arduino{% endblock %}
+
+{% block content %}
+    {% if installTask.running %}
+        <div class="flash flash-info">Instalacja w toku (od {{ installTask.lastStartedAt|date('Y-m-d H:i:s') }}) — kolejka kompilacji jest wstrzymana.</div>
+    {% elseif installTask.requestedAt %}
+        <div class="flash flash-info">Instalacja zlecona {{ installTask.requestedAt|date('Y-m-d H:i:s') }} — scheduler rozpocznie ją w ciągu minuty.</div>
+    {% endif %}
+    {% if last %}
+        <div class="flash {{ last.status == 'error' ? 'flash-error' : (last.status == 'ok' ? 'flash-success' : 'flash-info') }}">
+            Ostatnia instalacja ({{ last.at }}): <pre class="build-pre">{{ last.message }}</pre>
+            {% if last.status == 'error' and pending is not empty %}
+                Harmonogram nie ponawia jej sam — zapisz wybór ponownie, aby spróbować jeszcze raz.
+            {% endif %}
+        </div>
+    {% endif %}
+
+    <section class="card">
+        <form method="post" action="{{ path('panel_cores_save') }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('panel_cores') }}">
+            <table class="list">
+                <thead>
+                <tr><th>Składnik</th><th>Zainstalowana</th><th>W repozytorium</th><th>Najnowsza</th><th>Wybrana wersja</th></tr>
+                </thead>
+                <tbody>
+                {% for key, core in cores %}
+                    <tr>
+                        <td>{{ core.label }}<span class="key">{{ core.id }}</span></td>
+                        <td><strong>{{ core.installed ?: '—' }}</strong></td>
+                        <td>
+                            {% set repo = repoCore[key] ?? '' %}
+                            {{ repo ?: '—' }}
+                            {% if repo and core.installed and repo != core.installed %}<span class="muted">(inna niż zainstalowana)</span>{% endif %}
+                        </td>
+                        <td>
+                            {{ core.latest ?: '—' }}
+                            {% if core.latest and core.installed and core.latest != core.installed %}<span class="muted">(dostępna nowsza)</span>{% endif %}
+                        </td>
+                        <td>
+                            <select name="wersja[{{ key }}]">
+                                {% for version in core.available|reverse %}
+                                    <option value="{{ version }}" {{ version == (core.desired ?: core.installed) ? 'selected' : '' }}>
+                                        {{ version }}{{ version == core.installed ? ' — zainstalowana' : '' }}{{ version == (repoCore[key] ?? '') ? ' — z repozytorium' : '' }}{{ version == core.base ? ' — bazowa' : '' }}{{ version == core.latest ? ' — najnowsza' : '' }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            {% if pending[key] is defined %}<span class="muted">czeka na instalację {{ pending[key].desired }}</span>{% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            <p class="muted">
+                Do wyboru: dwie wersje starsze od niższej z wersji zainstalowanej i bazowej (z obrazu, <code>.env</code>)
+                oraz wszystkie nowsze, bez wersji wstępnych — do wersji bazowej zawsze wrócisz jednym wyborem.
+                Instalacja wstrzymuje kolejkę kompilacji i czeka na trwające kompilacje; rdzenie leżą na wolumenie
+                <code>arduino_data</code>, więc wybór przetrwa odtworzenie kontenera. Nowe kompilacje użyją nowej wersji,
+                istniejące pliki firmware się nie zmieniają. Tryb <code>/test</code> korzysta z tych samych rdzeni.
+            </p>
+            <button type="submit" class="primary">Zapisz wybór i zainstaluj</button>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>Wersje w repozytoriach GUI-Generic (platformio.ini)</h2>
+        <table class="list">
+            <thead>
+            <tr><th>Źródło</th><th>ESP8266 (platforma)</th><th>ESP8266 — rdzeń</th><th>ESP32 (pakiet)</th><th>ESP32 — rdzeń</th></tr>
+            </thead>
+            <tbody>
+            {% for name, source in sources %}
+                <tr>
+                    <td>{{ source.label }}<span class="key">{{ name }}</span></td>
+                    <td>{{ source.esp8266 ?: '—' }}</td>
+                    <td>{{ source.esp8266core ?: '—' }}</td>
+                    <td>{{ source.esp32 ? source.esp32|split('/download/')|last|split('/')|first : '—' }}</td>
+                    <td>{{ source.esp32core ?: '—' }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="5">Brak pobranych repozytoriów.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        <p class="muted">
+            Repozytorium buduje się w PlatformIO, a builder kompiluje przez arduino-cli. Wersja rdzenia ESP32 wynika
+            z nazwy wydania pakietu pioarduino (np. <code>55.03.37</code> = 3.3.7), a dla ESP8266 z pliku
+            <code>platform.json</code> platformy (pakiet <code>framework-arduinoespressif8266</code>,
+            np. <code>~3.30102.0</code> = 3.1.2). Odczyt odświeża zadanie <code>make_cores</code>.
+        </p>
+    </section>
+
+    <section class="card">
+        <form method="post" action="{{ path('panel_cores_refresh') }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('panel_cores') }}">
+            <p>
+                Lista wersji pochodzi z katalogu rdzeni (zadanie <code>make_cores</code>, codziennie; arduino-cli — wydania z GitHuba).
+                Ostatnie odświeżenie: {{ catalogTask.lastFinishedAt ? catalogTask.lastFinishedAt|date('Y-m-d H:i:s') : '—' }}.
+            </p>
+            <button type="submit">Odśwież listę wersji</button>
+        </form>
+    </section>
+{% endblock %}

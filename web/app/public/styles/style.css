@@ -1,0 +1,517 @@
+:root {
+	--url-ikona-nowe: url('../img/new.png');
+	--url-ikona-test: url('../img/test.png');
+}
+
+body {
+	font-size: 14px;
+	font-family: HelveticaNeue, 'Helvetica Neue', HelveticaNeueRoman,
+		HelveticaNeue-Roman, 'Helvetica Neue Roman', TeXGyreHerosRegular,
+		Helvetica, Tahoma, Geneva, Arial, sans-serif;
+	font-weight: 400;
+	font-stretch: normal !important;
+	background: #171b24;
+	color: #fff;
+	line-height: 20px;
+	padding: 0
+}
+
+.s {
+	width: 460px;
+	margin: calc(50vh - 340px) auto 0;
+	border: solid 3px #fff;
+	padding: 0 10px 10px;
+	border-radius: 3px;
+	background: #00d151 !important;
+}
+
+#l {
+	display: block;
+	max-width: 150px;
+	height: 155px;
+	margin: -80px auto 20px;
+	background: none !important;
+	padding-right: 5px
+}
+
+#l path {
+	fill: #fff !important;
+	stroke: #171b24 !important;
+}
+
+.w {
+	margin: 3px 0 16px;
+	padding: 5px 0;
+	border-radius: 3px;
+	background: #fff;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, .3)
+}
+
+h1, h3 {
+	margin: 10px 8px;
+	font-family: HelveticaNeueLight, HelveticaNeue-Light,
+		'Helvetica Neue Light', HelveticaNeue, 'Helvetica Neue',
+		TeXGyreHerosRegular, Helvetica, Tahoma, Geneva, Arial, sans-serif;
+	font-weight: 300;
+	font-stretch: normal;
+	color: #000;
+	font-size: 23px
+}
+
+h1 {
+	margin-bottom: 14px;
+	color: #fff
+}
+
+span {
+	display: block;
+	margin: 10px 7px 14px
+}
+
+i {
+	display: block;
+	font-style: normal;
+	position: relative;
+	border-bottom: solid 1px #00d151;
+	height: 42px
+}
+
+i:last-child {
+	border: none
+}
+
+label {
+	position: absolute;
+	display: inline-block;
+	top: 0;
+	left: 8px;
+	color: #00d151;
+	line-height: 41px;
+}
+
+i input, select {
+	width: calc(100% - 150px);
+	border: none;
+	font-size: 16px;
+	line-height: 40px;
+	border-radius: 0;
+	letter-spacing: -.5px;
+	background: #fff;
+	color: #000;
+	padding-left: 143px;
+	-webkit-appearance: none;
+	-moz-appearance: none;
+	appearance: none;
+	outline: 0 !important;
+	height: 40px
+}
+
+select {
+	padding: 0;
+	float: right;
+	margin: 1px 3px 1px 2px
+}
+
+button {
+	width: 100%;
+	border: 0;
+	background: #000;
+	padding: 5px 10px;
+	font-size: 16px;
+	line-height: 40px;
+	color: #fff;
+	border-radius: 3px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, .3);
+	cursor: pointer
+}
+
+.c {
+	background: #ffe836;
+	position: fixed;
+	width: 100%;
+	color: #000;
+	padding-top: 20px;
+	top: 0;
+	left: 0;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, .3);
+	text-align: center;
+	font-size: 26px;
+	z-index: 3;
+}
+
+.closebtn {
+	margin-left: 15px;
+	color: black;
+	font-weight: bold;
+	float: right;
+	font-size: 32px;
+	line-height: 20px;
+	cursor: pointer;
+	transition: 0.3s;
+}
+
+.closebtn:hover {
+	color: green;
+}
+
+.onoff {
+	display: inline-block;
+	vertical-align: middle;
+	position: relative;
+	margin-left: 16px;
+	cursor: pointer;
+	width: 55px;
+	height: 30px;
+	line-height: 30px;
+	font-size: 14px;
+	font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+.onoff label {
+	position: absolute;
+	top: 6px;
+	left: 380px;
+	width: 100%;
+	height: 100%;
+	cursor: pointer;
+	background: #cd3c3c;
+	border-radius: 5px;
+	font-weight: bold;
+	color: #FFF;
+	transition: background 0.3s, text-indent 0.3s;
+	text-indent: 27px;
+	box-shadow: 0 0 5px rgba(0, 0, 0, 0.4) inset;
+	line-height: 30px;
+}
+
+.onoff label:after {
+	display: block;
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	font-size: 12px;
+	color: #591717;
+	text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+	z-index: 1;
+	content: '';
+}
+
+.onoff label:before {
+	content: '';
+	width: 15px;
+	height: 24px;
+	border-radius: 3px;
+	background: #FFF;
+	position: absolute;
+	z-index: 2;
+	top: 3px;
+	left: 3px;
+	display: block;
+	transition: left 0.3s;
+	box-shadow: 0 0 5px rgba(0, 0, 0, 0.4);
+}
+
+.onoff input:checked+label {
+	background: #378b2c;
+	text-indent: 8px;
+}
+
+.onoff input:checked+label:after {
+	color: #091707;
+}
+
+.onoff input:checked+label:before {
+	left: 37px;
+}
+
+.onoff input {
+	height: 0;
+	width: 0;
+}
+
+.new_option:after {
+	content: var(--url-ikona-nowe);
+	margin-left: 8px;
+	vertical-align: sub;
+}
+
+.test_option:after {
+	content: var(--url-ikona-test);
+	margin-left: 8px;
+	vertical-align: sub;
+}
+
+iframe {
+	margin: auto;
+	display: block;
+}
+
+.formcenter {
+	color: #000;
+	width: 50%;
+	margin: 25px auto 25px auto;
+}
+
+label[data-title]:hover:after, a[data-title]:hover:after {
+	color: black;
+	font-size: 0.8rem;
+	font-weight: normal;
+	display: block;
+	position: absolute;
+	left: 4em;
+	bottom: 2em;
+	content: attr(data-title);
+	background-color: #00d151;
+	width: 350px;
+	padding: 6px;
+	line-height: 1.2rem;
+	z-index: 10;
+	border-style: double;
+}
+
+.flag-icon {
+	cursor: pointer;
+}
+
+.top-info {
+	position: absolute;
+	width: 460px;
+}
+
+.linki {
+	height: 40px;
+	width: 100%;
+}
+
+#paypal {
+	position: absolute;
+	width: 214px;
+}
+
+.flags {
+	text-align: right;
+	line-height: 1.2em;
+}
+
+.flash-info {
+	text-align: right;
+	line-height: 1.2em;
+}
+
+.flags-and-flash-info {
+	float: right;
+	width: 170px;
+}
+
+.powered-by {
+	width: 460px;
+	margin: -16px auto;
+	text-align: right;
+	font-size: 0.9em;
+}
+
+#sel-firmware {
+	width: 100%;
+	margin: unset;
+	padding-left: 8px;
+}
+
+esp-web-install-button {
+	background-color: black;
+	color: white;
+	display: block;
+}
+
+esp-web-install-button i {
+	height: unset;
+}
+
+esp32-web-install-button {
+	background-color: black;
+	color: white;
+	display: block;
+}
+
+esp32-web-install-button i {
+	height: unset;
+}
+
+.msgBoxInstall {
+	font-size: 14px;
+	width: 700px;
+	margin: 0 auto;
+}
+
+@media screen and (max-height:920px) {
+	.s {
+		margin-top: 80px
+	}
+}
+
+/* Option elements */
+/* Opcja niedostępna na układzie wybranej płytki (pole „soc” w builder.json) — powód w podpowiedzi */
+.option-unsupported > label,
+.option-unsupported .onoff {
+	opacity: 0.45;
+}
+.option-unsupported .onoff label {
+	cursor: not-allowed;
+}
+option.option-disabled {
+	font-style: italic;
+}
+
+/* Klasy narzędziowe — zgodność z CSP */
+.hidden { display: none; }
+.d-inline { display: inline; }
+.float-left { float: left; }
+.float-right { float: right; }
+.text-right { text-align: right; }
+.clearfix { clear: both; }
+.version-tag { display: inline; font-size: 0.8em; }
+.new-version-notice { margin: 0 7px 14px; padding: 8px 10px; border-radius: 3px; background: #fff3cd; color: #000; font-weight: bold; line-height: 18px; }
+.new-version-notice a { color: #0645ad; white-space: nowrap; }
+.icon-inline { height: 16px; vertical-align: middle; margin-right: 6px; }
+.icon-inline-right { height: 16px; vertical-align: middle; margin-left: 6px; }
+.copy-icon { vertical-align: middle; margin-left: 6px; cursor: pointer; }
+.link-plain { color: black; text-decoration: none; }
+.link-white { color: #ffffff !important; }
+.link-dark { color: #333333 !important; font-weight: 600; }
+.link-black-bold { color: #000 !important; font-weight: 600; }
+.donation-label { font-style: italic; font-weight: bold; font-size: 0.5em; }
+.img-donation-lg { width: 150px; }
+.img-donation-sm { width: 100px; }
+.paypal-label { font-style: italic; font-weight: bold; }
+.steps-list { text-align: left; color: black; }
+.espwt-slot { background-color: black; text-align: center; }
+.msg-box-inner { overflow: auto; max-height: 100%; }
+.ajax-loader { vertical-align: middle; height: 32px; }
+.hr-slim { width: 30%; }
+.tasmota-link { position: absolute; left: 110px; top: 10px; }
+
+/* SweetAlert2 — dostosowana stylizacja alertów */
+.gg-alert-dialog .swal2-popup {
+	background-color: #00d151;
+	border-radius: 3px;
+}
+
+.gg-alert-dialog .swal2-title {
+	color: #000;
+	font-size: 18px;
+	font-weight: bold;
+}
+
+.gg-alert-dialog .swal2-html-container {
+	color: #000;
+	font-size: 14px;
+}
+
+.gg-alert-dialog .swal2-confirm {
+	background-color: #000;
+	color: #fff;
+	border-radius: 3px;
+	padding: 5px 10px;
+}
+
+.gg-alert-dialog .swal2-confirm:hover {
+	background-color: #333;
+}
+
+@media screen and (max-width:480px) {
+	.s {
+		width: calc(100% - 20px);
+		margin-top: 40px;
+		border: none;
+		padding: 0 8px;
+		border-radius: 0
+	}
+	#l {
+		max-width: 80px;
+		height: auto;
+		margin-top: -30px;
+		margin-right: 0;
+	}
+	h1, h3 {
+		font-size: 19px
+	}
+	i {
+		border: none;
+		height: auto
+	}
+	label {
+		display: block;
+		margin: 4px 0 12px;
+		color: #00d151;
+		font-size: 13px;
+		position: relative;
+		line-height: 18px
+	}
+	i input, select {
+		width: calc(100% - 10px);
+		font-size: 16px;
+		line-height: 28px;
+		padding: 0 5px;
+		border-bottom: solid 1px #00d151
+	}
+	select {
+		width: 100%;
+		float: none;
+		margin: 0
+	}
+	.onoff {
+		margin-left: -30px;
+		margin-top: -80px;
+	}
+	.onoff label {
+		left: 340px;
+	}
+	.grecaptcha-badge {
+		position: absolute !important;
+		bottom: unset !important;
+	}
+	.linki {
+		height: 80px;
+	}
+	#paypal {
+		position: unset;
+	}
+	.flags-and-flash-info {
+		float: unset;
+		width: 370px;
+	}
+	.flags {
+		margin-top: 5px;
+	}
+	.flash-info {
+		display: none;
+	}
+	.check-row {
+		height: 30px;
+	}
+	.onoff-new_option, .onoff-test_option {
+		margin-top: -102px;
+	}
+	.powered-by {
+		width: calc(100% - 20px);
+	}
+	#sel-firmware {
+		padding-left: 0;
+	}
+	.msgBoxInstall {
+		width: calc(100% - 20px);
+	}
+}
+
+/* Etykiety przełącznika TAK/NIE — per język (zastępuje inline CSS generowany przez PHP) */
+/* Dla języków bez tłumaczenia F() zwraca klucz — domyślnie polskie TAK/NIE */
+.lang-pl .onoff label:after  { content: 'NIE'; }
+.lang-pl .onoff input:checked + label:after { content: 'TAK'; }
+.lang-en .onoff label:after  { content: 'NO'; }
+.lang-en .onoff input:checked + label:after { content: 'YES'; }
+.lang-de .onoff label:after  { content: 'NEIN'; }
+.lang-de .onoff input:checked + label:after { content: 'JA'; }
+.lang-fr .onoff label:after  { content: 'NON'; }
+.lang-fr .onoff input:checked + label:after { content: 'OUI'; }
+.lang-es .onoff label:after  { content: 'NO'; }
+.lang-es .onoff input:checked + label:after { content: 'SÍ'; }

@@ -1,0 +1,6 @@
+framework:
+    # Harmonogram zadań (App\Scheduler\MaintenanceSchedule) — transport scheduler_default tworzony automatycznie,
+    # worker: php bin/console messenger:consume scheduler_default (usługa scheduler w docker-compose.yml)
+    messenger:
+        buses:
+            messenger.bus.default: ~

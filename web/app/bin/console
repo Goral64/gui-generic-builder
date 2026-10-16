@@ -1,0 +1,22 @@
+#!/usr/bin/env php
+<?php
+
+use App\Kernel;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
+
+if (!is_file(dirname(__DIR__).'/vendor/autoload_runtime.php')) {
+    throw new LogicException('Symfony Runtime is missing. Try running "composer require symfony/runtime".');
+}
+
+// Konsola działa jako root (docker exec), a aplikacja webowa jako www-data — pliki cache muszą być zapisywalne dla obu.
+umask(0000);
+
+require_once dirname(__DIR__).'/vendor/autoload_runtime.php';
+
+return function (array $context) {
+    /** @var string $environment */
+    $environment = $context['APP_ENV'];
+    $kernel = new Kernel($environment, (bool) $context['APP_DEBUG']);
+
+    return new Application($kernel);
+};
