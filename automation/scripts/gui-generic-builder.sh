@@ -1,0 +1,155 @@
+#!/bin/bash
+if [ ! ${1} ]; then
+        SLEEP=0
+else
+        SLEEP=${1}
+fi
+
+if [ -z "${DATA_DIR}" ]; then
+  DATA_DIR=/app_data
+fi
+
+# Limit równoległych kompilacji z ustawienia compile.max_parallel (plik zapisuje scheduler co minutę)
+MAX_PARALLEL=5
+if [ -f "${DATA_DIR}/runtime/compile.env" ]; then
+  . "${DATA_DIR}/runtime/compile.env"
+fi
+
+sleep ${SLEEP}
+
+SLEEP="`date +'%H:%M'`:${SLEEP}"
+
+# Skrypt aktualizacji źródeł trybu i katalog jego repozytorium
+GITPULLS="guiVer:gg guiVerTest:gg-test guiVerFork:gg-fork guiVerTestFork:gg-fork-test"
+
+for ENTRY in ${GITPULLS}
+do
+	GITPULL=${ENTRY%%:*}
+	NVER=${DATA_DIR}/${GITPULL}.sh
+	# Przejęcie skryptu zmianą nazwy (atomowa) — skrypt kolejki rusza co 10 s i przy wolnym pobieraniu kolejne
+	# uruchomienie wykonywało tę samą aktualizację drugi raz; .sh.pull oznacza też dla strony „aktualizacja trwa”
+	if [ -f "${NVER}" ] && mv "${NVER}" "${NVER}.pull" 2>/dev/null; then
+        echo "(${SLEEP}) START GIT PULL ${GITPULL} `date '+%Y-%m-%d %H:%M:%S'`"
+        echo "(${SLEEP}) Informacja o nowej wersji GUI, uruchamiam git pull ..."
+        # Ta sama blokada co aktualizacja źródeł testowych przed kompilacją
+        UPDATE_OUT=$(flock -w 120 "${DATA_DIR}/github/${ENTRY#*:}/.git/ggb-update.lock" "${NVER}.pull" 2>&1)
+        UPDATE_RC=$?
+        echo "${UPDATE_OUT}"
+        rm -f "${NVER}.pull"
+        # Wynik aktualizacji trafia do historii (panel); przy błędzie idzie powiadomienie na mail.admin
+        printf '%s' "${UPDATE_OUT}" | docker exec -i "${DOCKER_PREFIX}_web" \
+            php bin/console app:gui:update-recorded "${GITPULL}" --exit-code=${UPDATE_RC} > /dev/null 2>&1 \
+            || echo "(${SLEEP}) UWAGA: nie zapisano wyniku aktualizacji ${GITPULL}"
+        echo "(${SLEEP}) END GIT PULL ${GITPULL} `date '+%Y-%m-%d %H:%M:%S'`"
+	fi
+done
+
+# Zadania przerwane w trakcie (restart kontenera, brak miejsca na dysku): .sh.run bez procesu w arduino_cli zajmowało
+# miejsce w limicie równoległych kompilacji i kolejka stawała. Obsługa: app:build:interrupted (ponowienie albo porzucenie).
+# Pod blokadą (skrypt rusza kilka razy na minutę); tylko zadania przejęte ponad 5 min temu — ctime zmienia mv przy
+# przejęciu (mtime zostaje z zamówienia), a tryby testowe przed kompilacją aktualizują źródła (blokada + fetch do 240 s).
+(
+    flock -n 8 || exit 0
+    for RUN in ${DATA_DIR}/*bv*.sh.run; do
+        [ -f "${RUN}" ] || continue
+        [ $(( $(date +%s) - $(stat -c %Z "${RUN}") )) -ge 300 ] || continue
+        # Brak dostępu do kontenera kompilacji — nie wiadomo, czy proces żyje, więc nic nie ruszamy
+        PROC=$(docker exec "${DOCKER_PREFIX}_arduino_cli" ps -eo args 2>/dev/null) || continue
+        JOB=$(basename "${RUN}")
+        if ! printf '%s\n' "${PROC}" | grep -qF "${JOB}"; then
+            echo "(${SLEEP}) Przerwane zadanie bez procesu kompilacji: ${JOB}"
+            docker exec "${DOCKER_PREFIX}_web" php bin/console app:build:interrupted "${JOB}" \
+                || echo "(${SLEEP}) UWAGA: nie obsłużono przerwanego zadania ${JOB}"
+        fi
+    done
+) 8>"${DATA_DIR}/runtime/interrupted.lock"
+
+PRUN=`ls -1 ${DATA_DIR}/*bv*.sh.run 2>/dev/null | grep -c 'sh.run'`
+PWAIT=`ls -1 ${DATA_DIR}/*bv*.sh 2>/dev/null | grep -c 'sh'`
+POL=`ls -1 ${DATA_DIR}/*bv*.sh 2>/dev/null | head -1`
+TESTWAIT=`ls -1 ${DATA_DIR}/*bv*.sh.test 2>/dev/null | grep -c 'sh.test'`
+
+if [ ${PRUN} -ge ${MAX_PARALLEL} ]; then
+        echo "(${SLEEP}) START `date '+%Y-%m-%d %H:%M:%S'`"
+        echo "(${SLEEP}) Wykonuje się ${PRUN} proces(ów), oczekuje ${PWAIT}, testowych ${TESTWAIT}"
+        if [ ${PWAIT} -ne 0 ]; then
+                echo "(${SLEEP}) Następny w kolejce ${POL}"
+        fi
+        echo "(${SLEEP}) KONIEC `date '+%Y-%m-%d %H:%M:%S'`"
+        exit 0
+else
+        if [ ${PWAIT} -eq 0 ]; then
+                if [ ${TESTWAIT} -ne 0 ]; then
+                        echo "(${SLEEP}) START `date '+%Y-%m-%d %H:%M:%S'`"
+                        TEST=`ls -1 ${DATA_DIR}/*.sh.test 2>/dev/null | head -1`
+                        rename 's/\.test//' ${TEST}
+                        echo "(${SLEEP}) Testowy następny w kolejce ${TEST}"
+                        echo "(${SLEEP}) KONIEC `date '+%Y-%m-%d %H:%M:%S'`"
+                fi
+        fi
+fi
+
+if [ ${POL} ]; then
+    ZADANIE=`ls -la --full-time ${POL} | cut -f1 -d'.' | cut -f6,7 -d' '`
+    # Przejęcie zadania od razu (zmiana nazwy jest atomowa) — skrypt rusza co 10 s, a bez tego kolejne uruchomienie
+    # mogło wziąć to samo zadanie przed zmianą nazwy w skrypcie kompilacji i uruchomić je drugi raz
+    if ! mv "${POL}" "${POL}.run" 2>/dev/null; then
+        echo "(${SLEEP}) Zadanie ${POL} przejęte przez inne uruchomienie"
+        exit 0
+    fi
+		echo "(${SLEEP}) ZADANIE WYGENEROWANO ${ZADANIE}"
+    STARTCOMP=`date '+%Y-%m-%d %H:%M:%S'`
+    echo "(${SLEEP}) START COMPILE ${STARTCOMP}"
+    # Historia kompilacji: wpis otwierany przed startem, zamykany przez app:build:set-status
+    HASH_START=$(basename "${POL}" .sh | rev | cut -d'_' -f1 | rev)
+    docker exec "${DOCKER_PREFIX}_web" php bin/console app:build:started "${HASH_START}" --file="${POL}.run" > /dev/null 2>&1 \
+        || echo "(${SLEEP}) UWAGA: nie zapisano rozpoczęcia kompilacji ${HASH_START}"
+    # Tryby testowe (/test, /fork-test) kompilują HEAD gałęzi z chwili zamówienia — pobranie przed kompilacją
+    # sprowadza ten commit i odświeża źródła lokalne (formularz); blokada, żeby równoległe kompilacje testowe nie
+    # przełączały repozytorium jednocześnie. Przy błędzie pobrania kompilacja idzie na źródłach lokalnych.
+    REFRESH=0
+    case "$(basename "${POL}")" in
+        test_*) GITDIR="${DATA_DIR}/github/gg-test"; REFRESH=1 ;;
+        fork-test_*) GITDIR="${DATA_DIR}/github/gg-fork-test"; REFRESH=1 ;;
+        fork_*) GITDIR="${DATA_DIR}/github/gg-fork" ;;
+        *) GITDIR="${DATA_DIR}/github/gg" ;;
+    esac
+    if [ ${REFRESH} -eq 1 ] && [ -d "${GITDIR}/.git" ]; then
+        (
+            flock -w 120 9 || { echo "(${SLEEP}) UWAGA: brak blokady ${GITDIR} — kompilacja na źródłach lokalnych"; exit 0; }
+            BRANCH=$(git -C "${GITDIR}" rev-parse --abbrev-ref HEAD)
+            if ! GIT_TERMINAL_PROMPT=0 timeout 120 git -C "${GITDIR}" fetch -q origin; then
+                echo "(${SLEEP}) UWAGA: git fetch ${GITDIR} nie powiódł się — kompilacja na źródłach lokalnych"
+            elif [ "$(git -C "${GITDIR}" rev-parse HEAD)" != "$(git -C "${GITDIR}" rev-parse "origin/${BRANCH}")" ]; then
+                git -C "${GITDIR}" checkout -q -f -B "${BRANCH}" "origin/${BRANCH}" \
+                    && echo "(${SLEEP}) Źródła testowe zaktualizowane: $(git -C "${GITDIR}" log -1 --format='%h %s')"
+            fi
+        ) 9>"${GITDIR}/.git/ggb-update.lock"
+    fi
+    # Źródła zamówienia: commit zapisany przy składaniu zamówienia (ZRODLA_COMMIT), rozpakowany do katalogu zadania —
+    # aktualizacja źródeł trybu w trakcie oczekiwania albo kompilacji nie zmienia kodu zamówienia. Bez commitu
+    # (zadanie sprzed zmiany) albo przy błędzie skrypt kompilacji bierze bieżące źródła trybu.
+    COMMIT=$(sed -n 's/^ZRODLA_COMMIT=\([0-9a-f]\{40\}\)$/\1/p' "${POL}.run" | head -1)
+    SNAPSHOT="${DATA_DIR}/code/zrodla_$(basename "${POL}" .sh)"
+    rm -rf "${SNAPSHOT}"
+    if [ -n "${COMMIT}" ]; then
+        if mkdir -p "${SNAPSHOT}" && ( set -o pipefail; git -C "${GITDIR}" archive "${COMMIT}" | tar -x -C "${SNAPSHOT}" ); then
+            echo "(${SLEEP}) Źródła zamówienia: commit ${COMMIT:0:8}"
+        else
+            echo "(${SLEEP}) UWAGA: nie rozpakowano commitu ${COMMIT:0:8} z ${GITDIR} — kompilacja na bieżących źródłach"
+            rm -rf "${SNAPSHOT}"
+        fi
+    fi
+    echo "(${SLEEP}) Uruchamiam ${POL} w kontenerze ${DOCKER_PREFIX}_arduino_cli..."
+    docker exec "${DOCKER_PREFIX}"_arduino_cli bash -c "${POL}.run"
+    ENDCOMP=`date '+%Y-%m-%d %H:%M:%S'`
+    echo "(${SLEEP}) END COMPILE ${ENDCOMP}"
+    TIMECOMP=$(($(date +%s -d "${ENDCOMP}")-$(date +%s -d "${STARTCOMP}")))
+    TIMETOTAL=$(($(date +%s -d "${ENDCOMP}")-$(date +%s -d "${ZADANIE}")))
+    echo "(${SLEEP}) Czas kompilacji: ${TIMECOMP}s (ogolem: ${TIMETOTAL}s)"
+
+    BUILD_HASH=$(basename "${POL}" .sh | rev | cut -d'_' -f1 | rev)
+    echo "(${SLEEP}) Aktualizacja statusu kompilacji ${BUILD_HASH}..."
+    docker exec "${DOCKER_PREFIX}_web" php bin/console app:build:set-status "${BUILD_HASH}"
+    echo
+fi

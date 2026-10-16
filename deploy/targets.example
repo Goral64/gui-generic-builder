@@ -1,0 +1,6 @@
+# Wzór pliku celów dla deploy/remote.sh — skopiuj do ~/.config/ggb-deploy/targets i uzupełnij.
+# nazwa      host_ssh             katalog_aplikacji_na_serwerze
+test-old     user@test-host       /home/user/gui-generic-builder
+test-new     user@test-host       /home/user/gui-generic-builder-new
+prod-old     user@prod-host       /home/user/gui-generic-builder
+prod-new     user@prod-host       /home/user/gui-generic-builder-new

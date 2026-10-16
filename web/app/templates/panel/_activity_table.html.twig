@@ -1,0 +1,19 @@
+<table class="list">
+    <thead>
+    <tr><th>Czas</th><th>Kto</th><th>Działanie</th><th>Czego dotyczy</th><th>Szczegóły</th><th>Adres IP</th></tr>
+    </thead>
+    <tbody>
+    {% for entry in entries %}
+        <tr>
+            <td>{{ entry.createdAt|date('Y-m-d H:i:s') }}</td>
+            <td>{{ entry.actor }}</td>
+            <td><code>{{ entry.action }}</code></td>
+            <td>{{ entry.subject }}</td>
+            <td>{{ entry.details }}</td>
+            <td>{{ entry.ip }}</td>
+        </tr>
+    {% else %}
+        <tr><td colspan="6">Brak wpisów.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>

@@ -1,0 +1,141 @@
+{% extends 'panel/layout.html.twig' %}
+
+{% block title %}Stan{% endblock %}
+{% block heading %}Stan aplikacji{% endblock %}
+
+{% block content %}
+    {% if not databaseAvailable %}
+        <div class="flash flash-error">Baza ustawień jest niedostępna — obowiązują zmienne środowiskowe i wartości domyślne.</div>
+    {% endif %}
+    {% if problems is not empty %}
+        <div class="flash flash-error">
+            <strong>Problemy konfiguracji:</strong>
+            <ul>{% for key, problem in problems %}<li>{{ key }}: {{ problem }}</li>{% endfor %}</ul>
+        </div>
+    {% endif %}
+    {% if not notificationsEnabled %}
+        <div class="flash flash-info">Powiadomienia administracyjne są wyłączone — ustaw <code>mail.admin</code> i <code>mail.from</code>.</div>
+    {% endif %}
+
+    <div class="panel-columns">
+        <section class="card">
+            <h2>Wersje</h2>
+            <table class="list">
+                <thead><tr><th>Tryb</th><th>GUI-Generic</th><th>builder.json/yaml</th><th>Sprawdzono</th></tr></thead>
+                <tbody>
+                {% for mode in versions.modes %}
+                    <tr>
+                        <td>{{ mode.label }} <span class="muted">{{ mode.url }}</span></td>
+                        <td>{{ mode.gui ?? '—' }}</td>
+                        <td>{{ mode.json ?? '—' }}</td>
+                        <td>{{ mode.checkedAt ?? '—' }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            <table>
+                <tr><th>Wersja buildera</th><td>{{ versions.builder ?? '—' }}</td></tr>
+                <tr><th>Wersja kompilacji</th><td>{{ versions.build ?? '—' }}</td></tr>
+                <tr>
+                    <th>ESP Web Tools</th>
+                    <td>
+                        {{ espWebTools.version ?? '?' }}
+                        {% if espWebTools.describe and espWebTools.describe != espWebTools.version %}
+                            <span class="muted">({{ espWebTools.describe }}{{ espWebTools.commit_date ? ', ' ~ espWebTools.commit_date : '' }})</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            </table>
+        </section>
+
+        <section class="card">
+            <h2>Rdzenie Arduino</h2>
+            <table>
+                <tr><th></th><th>zainstalowana</th><th>najnowsza</th></tr>
+                {% for core in cores %}
+                    <tr>
+                        <th>{{ core.label }}</th>
+                        <td>{{ core.installed ?: '—' }}</td>
+                        <td>{{ core.latest ?: '—' }}{% if core.latest and core.installed and core.latest != core.installed %} <span class="muted">(nowsza)</span>{% endif %}</td>
+                    </tr>
+                {% endfor %}
+            </table>
+            <p><a href="{{ path('panel_cores') }}">Wybór wersji →</a></p>
+            <p class="muted">Aktywnych kont administratorów: {{ activeAccounts }}</p>
+        </section>
+    </div>
+
+    <section class="card">
+        <h2>Źródła GUI-Generic</h2>
+        <table class="list">
+            <thead><tr><th>Tryb</th><th>Adres</th><th>Źródło</th><th>Stan</th></tr></thead>
+            <tbody>
+            {% for mode in sourceModes %}
+                <tr>
+                    <td>{{ mode.label }}</td>
+                    <td>{% if mode.state == 'aktywny' %}<a href="{{ mode.url }}">{{ mode.url }}</a>{% else %}{{ mode.url }}{% endif %}</td>
+                    <td>{{ mode.source }}</td>
+                    <td class="{{ mode.state == 'aktywny' ? '' : 'muted' }}">{{ mode.state }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% if sourcesRequest is not null %}
+            <div class="flash flash-info">Synchronizacja zlecona ({{ sourcesRequest }}) — czeka na automation.</div>
+        {% endif %}
+        {% if sourcesStatus is null %}
+            <p class="muted">Brak zapisanego wyniku synchronizacji.</p>
+        {% else %}
+            <p>
+                Ostatnia synchronizacja: {{ sourcesStatus.finished_at }} ({{ sourcesStatus.actor }}) —
+                <strong class="{{ sourcesStatus.ok ? '' : 'error' }}">{{ sourcesStatus.ok ? 'poprawna' : 'z błędami' }}</strong>
+            </p>
+            <table class="list">
+                <thead><tr><th>Repozytorium</th><th>Wynik</th><th>SuplaDevice</th><th>Szczegóły</th></tr></thead>
+                <tbody>
+                {% for result in sourcesStatus.results %}
+                    <tr>
+                        <td>{{ result.name }}</td>
+                        <td class="{{ result.ok ? '' : 'error' }}">{{ result.ok ? 'OK' : 'BŁĄD' }}</td>
+                        <td>{{ suplaDeviceVersions[result.name] ?? '—' }}</td>
+                        <td>{{ result.message }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+        <form method="post" action="{{ path('panel_action', {action: 'sources-sync'}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('panel_action') }}">
+            <p><button type="submit">Synchronizuj źródła</button></p>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>Akcje</h2>
+        <div class="actions">
+            <form method="post" action="{{ path('panel_action', {action: 'mail-test'}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('panel_action') }}">
+                <button type="submit">Wyślij testowy e-mail</button>
+            </form>
+            <form method="post" action="{{ path('panel_action', {action: 'github-test'}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('panel_action') }}">
+                <button type="submit">Sprawdź dostęp do GitHuba</button>
+            </form>
+            <form method="post" action="{{ path('panel_action', {action: 'maintenance'}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('panel_action') }}">
+                <input type="hidden" name="enabled" value="{{ maintenance ? '0' : '1' }}">
+                <button type="submit" class="{{ maintenance ? 'primary' : 'danger' }}"
+                        data-confirm="{{ maintenance ? 'Wyłączyć przerwę techniczną?' : 'Włączyć przerwę techniczną? Strona przestanie być dostępna dla użytkowników.' }}">
+                    {{ maintenance ? 'Wyłącz przerwę techniczną' : 'Włącz przerwę techniczną' }}
+                </button>
+            </form>
+        </div>
+        <p class="muted">Przerwa techniczna jest {{ maintenance ? 'włączona' : 'wyłączona' }}. Panel działa również w jej trakcie.</p>
+    </section>
+
+    <section class="card">
+        <h2>Ostatnie działania</h2>
+        {% include 'panel/_activity_table.html.twig' with {entries: recent} %}
+        <p><a href="{{ path('panel_activity') }}">Pełny dziennik</a></p>
+    </section>
+{% endblock %}

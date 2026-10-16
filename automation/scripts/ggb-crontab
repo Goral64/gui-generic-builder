@@ -1,0 +1,15 @@
+SHELL=/bin/bash
+BASH_ENV=/etc/environment
+MAILTO=""
+
+# Zadania okresowe (czyszczenie, powiadomienia, listy rdzeni i płytek, synchronizacja źródeł)
+# wykonuje usługa scheduler według ustawień schedule.* — tutaj tylko kolejka kompilacji.
+
+0 0 * * *  echo -n /var/log/cron/day_`date +\%d`.log 2>&1 | tee /var/log/cron/day_`date +\%d`.log >> /var/log/cron.log
+
+*/1 * * * *  /automation/scripts/gui-generic-builder.sh 0 2>&1 | tee -a /var/log/cron/day_`date +\%d`.log >> /var/log/cron.log
+*/1 * * * *  /automation/scripts/gui-generic-builder.sh 10 2>&1 | tee -a /var/log/cron/day_`date +\%d`.log >> /var/log/cron.log
+*/1 * * * *  /automation/scripts/gui-generic-builder.sh 20 2>&1 | tee -a /var/log/cron/day_`date +\%d`.log >> /var/log/cron.log
+*/1 * * * *  /automation/scripts/gui-generic-builder.sh 30 2>&1 | tee -a /var/log/cron/day_`date +\%d`.log >> /var/log/cron.log
+*/1 * * * *  /automation/scripts/gui-generic-builder.sh 40 2>&1 | tee -a /var/log/cron/day_`date +\%d`.log >> /var/log/cron.log
+*/1 * * * *  /automation/scripts/gui-generic-builder.sh 50 2>&1 | tee -a /var/log/cron/day_`date +\%d`.log >> /var/log/cron.log

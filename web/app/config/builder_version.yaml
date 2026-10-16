@@ -1,0 +1,11 @@
+# Wersja buildera — plik czytany przez Symfony (parametry) i przez App\Builder\BuilderVersion (stary kod).
+parameters:
+    # Wersja buildera — podbijana przy każdym wdrożeniu (RR.MM.DD, kolejny etap tego samego dnia: .1, .2 …).
+    # deploy.sh odmawia wdrożenia zmian kodu bez jej podbicia (świadome pominięcie: --bez-wersji).
+    builder.version: '26.10.16.5'
+    # Wersja kompilacji — segment bv ścieżki firmware (bv<build_version>-<wersja builder.json>). Zmieniać tylko,
+    # gdy zmiana może zmienić firmware (skrypt kompilacji, flagi, płytki, partycje): wtedy = builder.version,
+    # a zamówienia kompilują się od nowa. Pilnuje tego test BuildScriptRevisionTest.
+    builder.build_version: '26.10.03'
+    # Odcisk kodu skryptu kompilacji dla build_version (BuildScriptRevisionTest)
+    builder.build_fingerprint: '292f6884581a0573093a8cd44983149501451b85'

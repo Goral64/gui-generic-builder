@@ -1,0 +1,161 @@
+<?php
+
+/**
+ * GUI-Generic Builder
+ * PartitionTable.php — tabela partycji ESP32 (plik CSV jak w rdzeniu i w katalogu partitions/ firmware)
+ *
+ * Z tabeli builder bierze trzy rzeczy: rozmiar pamięci, którą zajmuje (nagłówek obrazu i merged.bin muszą ją objąć),
+ * czy firmware da się aktualizować przez OTA (otadata, partycja ota_N i druga partycja aplikacji, do której trafia
+ * nowa wersja — „no_ota” rdzenia ma otadata i jedno ota_0) oraz największą partycję aplikacji (limit rozmiaru
+ * firmware przy kompilacji).
+ * Odcisk układu (nazwy, typy, adresy, rozmiary, flagi) pozwala rozpoznać tabelę firmware identyczną ze schematem
+ * rdzenia — taka nie dostaje osobnej pozycji na liście pamięci, żeby to samo firmware nie miało dwóch hashy.
+ *
+ * @author Goral64
+ */
+
+namespace arduino_cli;
+
+use function ctype_digit;
+use function explode;
+use function file_get_contents;
+use function hexdec;
+use function implode;
+use function is_array;
+use function is_bool;
+use function is_file;
+use function is_int;
+use function is_string;
+use function max;
+use function md5;
+use function preg_match;
+use function preg_split;
+use function str_starts_with;
+use function strtolower;
+use function strtoupper;
+use function substr;
+use function trim;
+
+final readonly class PartitionTable
+{
+    /** Opcja aktualizacji firmware przez sieć — wymaga partycji OTA */
+    public const OTA_OPTION = 'SUPLA_HTTP_UPDATE';
+
+    private function __construct(
+        public int $flashMb,
+        public bool $ota,
+        public int $appSize,
+        public string $layout = '',
+    ) {}
+
+    /**
+     * Tabela z treści pliku CSV; null — brak partycji (pusty lub błędny plik).
+     */
+    public static function fromCsv(string $csv): ?self
+    {
+        $end = 0;
+        $next = 0;
+        $appSize = 0;
+        $otadata = false;
+        $otaSlot = false;
+        $apps = 0;
+        $rows = [];
+        foreach (preg_split('/\R/', $csv) ?: [] as $line) {
+            $fields = explode(',', explode('#', $line, 2)[0]);
+            if (!isset($fields[4])) {
+                continue;
+            }
+            $size = self::number($fields[4]);
+            if ($size === null) {
+                continue;
+            }
+            // Pusty adres — partycja zaraz za poprzednią (jak w gen_esp32part)
+            $offset = self::number($fields[3]) ?? $next;
+            $next = $offset + $size;
+            $end = max($end, $next);
+            $type = strtolower(trim($fields[1]));
+            $subtype = strtolower(trim($fields[2]));
+            if ($type === 'app') {
+                $appSize = max($appSize, $size);
+                $apps++;
+                $otaSlot = $otaSlot || preg_match('/^ota_\d+$/', $subtype) === 1;
+            }
+            $otadata = $otadata || ($type === 'data' && $subtype === 'ota');
+            $rows[] = implode(',', [trim($fields[0]), $type, $subtype, $offset, $size, strtolower(trim($fields[5] ?? ''))]);
+        }
+
+        return $end > 0 ? new self(self::flashMb($end), $otadata && $otaSlot && $apps > 1, $appSize, md5(implode("\n", $rows))) : null;
+    }
+
+    public static function fromFile(string $path): ?self
+    {
+        $csv = is_file($path) ? file_get_contents($path) : false;
+
+        return is_string($csv) ? self::fromCsv($csv) : null;
+    }
+
+    /**
+     * Zapis w katalogu płytek (app_state) — tablica zamiast obiektu.
+     *
+     * @return array{flash: int, ota: bool, app: int, layout: string}
+     */
+    public function toArray(): array
+    {
+        return ['flash' => $this->flashMb, 'ota' => $this->ota, 'app' => $this->appSize, 'layout' => $this->layout];
+    }
+
+    /**
+     * Ta sama tabela fizycznie. Zapis bez odcisku (katalog sprzed jego dodania) — porównanie rozmiaru pamięci, OTA
+     * i aplikacji; zgodne traktujemy jak identyczne, żeby nie wystawić drugiej pozycji dla tej samej tabeli.
+     */
+    public function sameAs(self $other): bool
+    {
+        if ($this->layout !== '' && $other->layout !== '') {
+            return $this->layout === $other->layout;
+        }
+
+        return $this->flashMb === $other->flashMb && $this->ota === $other->ota && $this->appSize === $other->appSize;
+    }
+
+    /**
+     * Odczyt zapisu z katalogu płytek; null — brak albo niepełny wpis.
+     */
+    public static function fromArray(mixed $data): ?self
+    {
+        if (!is_array($data) || !is_int($data['flash'] ?? null) || !is_bool($data['ota'] ?? null) || !is_int($data['app'] ?? null)) {
+            return null;
+        }
+
+        return new self($data['flash'], $data['ota'], $data['app'], is_string($data['layout'] ?? null) ? $data['layout'] : '');
+    }
+
+    /**
+     * Liczba z tabeli partycji: szesnastkowo (0x…) albo dziesiętnie z opcjonalnym K / M.
+     */
+    private static function number(string $value): ?int
+    {
+        $value = trim($value);
+        if (str_starts_with(strtolower($value), '0x')) {
+            return preg_match('/^0x[0-9a-f]+$/i', $value) === 1 ? (int) hexdec(substr($value, 2)) : null;
+        }
+        $unit = strtoupper(substr($value, -1));
+        $multiplier = ['K' => 1024, 'M' => 1024 * 1024][$unit] ?? 1;
+        $digits = $multiplier === 1 ? $value : substr($value, 0, -1);
+
+        return $digits !== '' && ctype_digit($digits) ? (int) $digits * $multiplier : null;
+    }
+
+    /**
+     * Koniec ostatniej partycji zaokrąglony w górę do rozmiaru pamięci: 1, 2, 4, 8, 16 albo 32 MB.
+     */
+    private static function flashMb(int $end): int
+    {
+        foreach ([1, 2, 4, 8, 16, 32] as $mb) {
+            if ($end <= $mb * 1024 * 1024) {
+                return $mb;
+            }
+        }
+
+        return 32;
+    }
+}

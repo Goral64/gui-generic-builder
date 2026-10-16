@@ -1,0 +1,142 @@
+{% extends 'panel/layout.html.twig' %}
+
+{% block title %}Kompilacja {{ build.hash|slice(0, 8) }}{% endblock %}
+{% block heading %}Kompilacja <code>{{ build.hash }}</code>{% endblock %}
+
+{% block content %}
+    <p>
+        <a href="{{ path('panel_monitoring') }}">← Monitoring</a>
+        · <button type="button" class="link-button" data-copy="{{ build.hash }}">kopiuj hash</button>
+        · <a href="/?manifest={{ build.hash }}" target="_blank" rel="noopener">manifest ESP Web Tools</a>
+    </p>
+
+    <div class="panel-columns">
+        <section class="card">
+            <h2>Zamówienie</h2>
+            <table>
+                <tr><th>Status</th><td class="mon-result mon-result-{{ build.status }}">{{ build.status }}</td></tr>
+                <tr><th>Płytka</th><td>{{ build.board }}</td></tr>
+                {% if build.boardName or build.boardModel %}
+                    <tr><th>Model</th><td>{{ build.boardName ?: build.boardModel }}</td></tr>
+                {% endif %}
+                <tr><th>Pamięć flash</th><td>{{ build.flashSize ?: '—' }}</td></tr>
+                {% if build.fcpu %}<tr><th>Taktowanie</th><td>{{ build.fcpu }}</td></tr>{% endif %}
+                <tr><th>Rodzina</th><td>{{ build.mode }}</td></tr>
+                <tr><th>Język</th><td>{{ build.lang }}</td></tr>
+                <tr><th>Tryb testowy</th><td>{{ build.testMode ? 'tak' : 'nie' }}</td></tr>
+                <tr><th>GUI-Generic / builder</th><td>{{ build.guiVer }} / {{ build.builderVer }}</td></tr>
+                <tr><th>Zamówiono</th><td>{{ build.createdAt|date('Y-m-d H:i:s') }}</td></tr>
+                <tr><th>Kompilacje / pobrania / instalacje</th><td>{{ build.compilations }} / {{ build.downloads }} / {{ build.installs }}</td></tr>
+            </table>
+        </section>
+
+        <section class="card">
+            <h2>Opcje ({{ build.options|length }})</h2>
+            {% if build.options is empty %}
+                <p class="muted">Brak zapisanych opcji.</p>
+            {% else %}
+                <ul class="build-options">
+                    {% for option in build.options %}<li><code>{{ option }}</code></li>{% endfor %}
+                </ul>
+            {% endif %}
+            {% if build.flags %}
+                <details><summary>Flagi kompilatora</summary><pre class="build-pre">{{ build.flags }}</pre></details>
+            {% endif %}
+            {% if build.jsonDefinition|length > 2 %}
+                <details><summary>Definicja płytki (JSON)</summary><pre class="build-pre">{{ build.jsonDefinition }}</pre></details>
+            {% endif %}
+            {% if build.jsonBoard|length > 2 %}
+                <details><summary>Płytka (JSON)</summary><pre class="build-pre">{{ build.jsonBoard }}</pre></details>
+            {% endif %}
+        </section>
+    </div>
+
+    <section class="card">
+        <h2>Wersje ({{ versions|length }})</h2>
+        {% for item in versions %}
+            {% set version = item.entity %}
+            <div class="build-version">
+                <h3>
+                    <span class="mon-result mon-result-{{ version.status }}">{{ version.status }}</span>
+                    GUI-Generic {{ version.guiVer }} · builder {{ version.builderVer }} · {{ version.lang }}{{ version.testMode ? ' · test' : '' }}
+                </h3>
+                <p class="muted">
+                    <code>{{ version.path }}</code> · utworzono {{ version.createdAt|date('Y-m-d H:i:s') }}
+                    {% if version.buildSource %}· ostatnie zlecenie: {{ version.buildSource|zrodlo_kompilacji }}{% endif %}
+                    · pobrania {{ version.downloads }} · instalacje {{ version.installs }}
+                </p>
+
+                {% if item.queueState == 'running' %}
+                    <p class="muted">Trwa kompilacja — pliki firmware pojawią się po jej zakończeniu.</p>
+                {% elseif item.queueState == 'waiting' %}
+                    <p class="muted">Kompilacja czeka w kolejce — pliki firmware pojawią się po jej zakończeniu.</p>
+                {% elseif item.queueState == 'test' %}
+                    <p class="muted">Kompilacja testowa czeka w kolejce (rusza, gdy zwykła kolejka jest pusta).</p>
+                {% elseif item.files is empty %}
+                    <p class="muted">{{ version.status == 'error'
+                        ? 'Kompilacja zakończona błędem — brak plików firmware.'
+                        : 'Brak plików firmware na dysku — usunięte przy czyszczeniu.' }}</p>
+                {% else %}
+                    <table>
+                        <thead><tr><th>Plik firmware</th><th>Rozmiar</th><th>Zmieniony</th></tr></thead>
+                        <tbody>
+                            {% for file in item.files %}
+                                <tr>
+                                    <td><a href="{{ path('panel_build_file', {hash: build.hash, id: version.id, name: file.name}) }}">{{ file.name }}</a></td>
+                                    <td>{{ file.size|rozmiar }}</td>
+                                    <td>{{ file.modifiedAt|date('Y-m-d H:i:s') }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% endif %}
+
+                {% if item.errorLog is not null %}
+                    <details {{ version.status == 'error' ? 'open' : '' }}>
+                        <summary>Log błędu kompilacji{{ version.errorSignature ? ' · sygnatura ' ~ version.errorSignature|slice(0, 8) : '' }}</summary>
+                        <pre class="build-log">{{ item.errorLog }}</pre>
+                    </details>
+                {% elseif version.status == 'error' %}
+                    <p class="muted">Log błędu nie został zachowany — kompilacja sprzed zapisywania logów w bazie
+                        (21.09.2026), a plik z dysku usunęło już czyszczenie błędnych kompilacji.</p>
+                {% endif %}
+                {% if item.statusLog is not null %}
+                    <details>
+                        <summary>Wyjście kompilacji</summary>
+                        <pre class="build-log">{{ item.statusLog ?: '(puste)' }}</pre>
+                    </details>
+                {% endif %}
+                {% if item.buildScript is not null %}
+                    <details>
+                        <summary>Skrypt kompilacji</summary>
+                        <pre class="build-log">{{ item.buildScript }}</pre>
+                    </details>
+                {% endif %}
+            </div>
+        {% else %}
+            <p class="muted">Brak zapisanych wersji.</p>
+        {% endfor %}
+    </section>
+
+    <section class="card">
+        <h2>Przebiegi kompilacji</h2>
+        <table>
+            <thead><tr><th>Start</th><th>Źródło</th><th>W kolejce</th><th>Czas</th><th>GUI-Generic</th><th>SuplaDevice</th><th>Wynik</th></tr></thead>
+            <tbody>
+                {% for run in runs %}
+                    <tr>
+                        <td>{{ run.startedAt|date('Y-m-d H:i:s') }}</td>
+                        <td class="build-source build-source-{{ run.source ?: 'brak' }}">{{ run.source|zrodlo_kompilacji }}</td>
+                        <td>{{ run.queuedAt ? (run.startedAt.timestamp - run.queuedAt.timestamp) ~ ' s' : '—' }}</td>
+                        <td>{{ run.durationSeconds is null ? '—' : run.durationSeconds ~ ' s' }}</td>
+                        <td>{{ run.guiVer }}</td>
+                        <td>{{ run.suplaDeviceVer }}</td>
+                        <td class="mon-result mon-result-{{ run.result }}">{{ run.result }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="7">Brak zapisanych przebiegów (historia prowadzona od 2026-09-20).</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+{% endblock %}

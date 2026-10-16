@@ -1,0 +1,39 @@
+{% extends 'panel/layout.html.twig' %}
+
+{% block title %}Konwerter{% endblock %}
+{% block heading %}Zgłoszenia problemów z konwerterem{% endblock %}
+
+{% block content %}
+    <section class="card">
+        <form method="get" action="{{ path('panel_converter') }}" class="filters">
+            <label for="f-stan">Stan</label>
+            <select id="f-stan" name="stan">
+                <option value="new" {{ status == 'new' ? 'selected' : '' }}>nowe</option>
+                <option value="handled" {{ status == 'handled' ? 'selected' : '' }}>obsłużone</option>
+                <option value="" {{ status == '' ? 'selected' : '' }}>wszystkie</option>
+            </select>
+            <button type="submit">Pokaż</button>
+        </form>
+        <p class="muted">Pliki .dat są bez danych dostępowych. Zgłoszenia starsze niż 180 dni usuwa zadanie harmonogramu.</p>
+        <table class="list">
+            <thead>
+            <tr><th>#</th><th>Data</th><th>Wersja pliku</th><th>Procesor</th><th>Nick z forum</th><th>Opis</th><th>Stan</th></tr>
+            </thead>
+            <tbody>
+            {% for entry in entries %}
+                <tr>
+                    <td><a href="{{ path('panel_converter_show', {id: entry.id}) }}">{{ entry.id }}</a></td>
+                    <td>{{ entry.createdAt|date('Y-m-d H:i') }}</td>
+                    <td>{{ entry.generation ?? '?' }}</td>
+                    <td>{{ entry.arch ?? '?' }}</td>
+                    <td>{{ entry.forumNick ?? '—' }}</td>
+                    <td>{{ entry.description|length > 80 ? entry.description|slice(0, 80) ~ '…' : entry.description }}</td>
+                    <td>{{ entry.status == 'new' ? 'nowe' : 'obsłużone' }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="7" class="muted">Brak zgłoszeń.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </section>
+{% endblock %}

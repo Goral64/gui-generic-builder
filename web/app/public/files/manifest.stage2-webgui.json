@@ -1,0 +1,9 @@
+{
+  "name": "Stage2 Firmware Updater (WebGui)",
+  "builds": [
+    {
+      "chipFamily": "ESP8266",
+      "parts": [{ "path": "Stage2FirmwareUpdaterWebGui.bin", "offset": 0 }]
+    }
+  ]
+}

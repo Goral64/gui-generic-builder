@@ -1,0 +1,128 @@
+# Kontrola jakości aplikacji webowej (web/app): PHPUnit, PHPStan i php-cs-fixer dla zmienionych plików.
+name: CI
+
+on:
+  push:
+    branches:
+      - '**'
+  pull_request:
+
+# Nowszy przebieg dla tej samej gałęzi (osobno push i pull request) anuluje starszy
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  jakosc:
+    name: Testy i analiza (PHP 8.4)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web/app
+
+    steps:
+      - name: Pobranie kodu
+        uses: actions/checkout@v4
+        with:
+          # Pełna historia — potrzebna do wyznaczenia zmienionych plików
+          fetch-depth: 0
+
+      - name: Instalacja PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          # Rozszerzenia jak w obrazie web/Dockerfile
+          extensions: pdo_mysql, mysqli, zip, gd
+          tools: composer:v2
+          coverage: none
+
+      - name: Konfiguracja użytkownika git (testy tworzą repozytoria tymczasowe)
+        run: |
+          git config --global user.name "CI"
+          git config --global user.email "ci@example.invalid"
+
+      - name: Ustalenie katalogu cache composera
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache composera
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-${{ hashFiles('web/app/composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Instalacja zależności (composer install)
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Testy jednostkowe (PHPUnit)
+        run: vendor/bin/phpunit
+
+      - name: Analiza statyczna (PHPStan)
+        env:
+          # Jak w kontenerze (.env.dist) — baseline zawiera komunikaty z tą ścieżką w stałych
+          DATA_DIR: /app_data
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
+      - name: Wyznaczenie zmienionych plików PHP
+        id: zmiany
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            # Pull request: zmiany względem gałęzi bazowej
+            base=$(git merge-base "origin/$BASE_REF" "$SHA")
+          elif [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] \
+            && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            # Push: zmiany od poprzedniego stanu gałęzi
+            base="$BEFORE"
+          else
+            # Nowa gałąź lub przepisana historia: zmiany względem poprzedniego commita
+            base="$SHA~1"
+          fi
+          range="$base..$SHA"
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          echo "Zakres porównania: $range"
+          git diff --name-only --diff-filter=ACMR "$range" -- '*.php' \
+            | sed -n 's|^web/app/||p' > "$RUNNER_TEMP/zmienione.txt"
+          cat "$RUNNER_TEMP/zmienione.txt"
+          if [ -s "$RUNNER_TEMP/zmienione.txt" ]; then
+            echo "sa=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "Brak zmienionych plików PHP w web/app."
+            echo "sa=0" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Styl kodu zmienionych plików (php-cs-fixer)
+        if: steps.zmiany.outputs.sa == '1'
+        env:
+          BASE: ${{ steps.zmiany.outputs.base }}
+        run: |
+          # Stary plik, który przed zmianą też nie spełniał reguł (45 plików sprzed php-cs-fixera), jest pomijany —
+          # inaczej każda drobna poprawka w starym kodzie wymuszałaby przeformatowanie całego pliku
+          : > "$RUNNER_TEMP/sprawdzane.txt"
+          mkdir -p var/ci-baza
+          while IFS= read -r f; do
+            if git cat-file -e "$BASE:web/app/$f" 2>/dev/null; then
+              git show "$BASE:web/app/$f" > var/ci-baza/plik.php
+              if ! vendor/bin/php-cs-fixer fix --dry-run --config=.php-cs-fixer.dist.php --path-mode=override \
+                var/ci-baza/plik.php > /dev/null 2>&1; then
+                echo "Pomijam $f — przed zmianą też niezgodny z regułami"
+                continue
+              fi
+            fi
+            echo "$f" >> "$RUNNER_TEMP/sprawdzane.txt"
+          done < "$RUNNER_TEMP/zmienione.txt"
+          rm -rf var/ci-baza
+          if [ -s "$RUNNER_TEMP/sprawdzane.txt" ]; then
+            xargs -d '\n' vendor/bin/php-cs-fixer fix --dry-run --diff \
+              --config=.php-cs-fixer.dist.php --path-mode=intersection < "$RUNNER_TEMP/sprawdzane.txt"
+          else
+            echo "Brak plików do sprawdzenia."
+          fi

@@ -1,0 +1,12 @@
+/.idea/
+/app_data/*
+!/app_data/.gitignore
+/app_data/github/
+/app_data/github/gg/
+/app_data/github/gg-test/
+/app_data/github/gg-fork/
+/app_data/github/gg-fork-test/
+/.env
+/.env.local
+/resources/
+/backups

@@ -1,0 +1,70 @@
+{
+	"name" : "goral64/gui-generic-builder",
+	"description": "Project for generic GUI builder.",
+	"type": "project",
+	"license": "MIT",
+	"version": "1.0.0",
+	"authors": [
+		{
+			"name": "Goral64",
+			"email": "goral64@gmail.com"
+		}
+	],
+	"minimum-stability": "stable",
+	"prefer-stable": true,
+	"require": {
+		"php": "^8.4",
+		"doctrine/migrations": "^3.9",
+		"dragonmantank/cron-expression": "^3.4",
+		"monolog/monolog": "^3.4",
+		"symfony/dotenv": "7.4.*",
+		"symfony/expression-language": "7.4.*",
+		"symfony/framework-bundle": "7.4.*",
+		"symfony/mailer": "^8.0",
+		"symfony/messenger": "7.4.*",
+		"symfony/options-resolver": "7.4.*",
+		"symfony/orm-pack": "^2.7",
+		"symfony/process": "7.4.*",
+		"symfony/runtime": "7.4.*",
+		"symfony/scheduler": "7.4.*",
+		"symfony/security-bundle": "7.4.*",
+		"symfony/security-csrf": "7.4.*",
+		"symfony/twig-bundle": "^8.0",
+		"symfony/yaml": "7.4.*"
+	},
+	"autoload" : {
+		"psr-4" : {
+			"App\\" : "src/",
+			"arduino_cli\\" : "src/arduino_cli",
+			"page\\" : "src/page",
+			"Config\\" : "src/Config"
+		}
+	},
+	"require-dev": {
+		"friendsofphp/php-cs-fixer": "^3.23",
+		"justinrainbow/json-schema": "^6.13",
+		"phpstan/phpstan": "^2.1",
+		"phpunit/phpunit": "^10.5"
+	},
+	"autoload-dev": {
+		"psr-4": {
+			"App\\Tests\\": "tests/"
+		}
+	},
+	"extra": {
+		"symfony": {
+			"allow-contrib": false,
+			"require": "7.4.*"
+		}
+	},
+	"config": {
+		"optimize-autoloader": true,
+		"preferred-install": {
+			"*": "dist"
+		},
+		"sort-packages": true,
+		"allow-plugins": {
+			"symfony/runtime": true
+		}
+	}
+}

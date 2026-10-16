@@ -1,0 +1,42 @@
+{% extends 'panel/layout.html.twig' %}
+
+{% block title %}Zgłoszenie #{{ entry.id }}{% endblock %}
+{% block heading %}Zgłoszenie konwertera #{{ entry.id }}{% endblock %}
+
+{% block content %}
+    <section class="card">
+        <table class="settings">
+            <tr><th>Data</th><td>{{ entry.createdAt|date('Y-m-d H:i:s') }}</td></tr>
+            <tr><th>Nick z forum</th><td>{{ entry.forumNick ?? '—' }}</td></tr>
+            <tr><th>Wersja pliku / procesor</th><td>{{ entry.generation ?? '?' }} / {{ entry.arch ?? '?' }}</td></tr>
+            <tr><th>Action Trigger</th><td>{{ entry.actionTrigger ? 'tak' : 'nie' }}</td></tr>
+            <tr><th>Builder / język</th><td>{{ entry.builderVersion }} / {{ entry.lang }}</td></tr>
+            <tr><th>Plik .dat</th><td><a href="{{ path('panel_converter_file', {id: entry.id}) }}">zgloszenie-{{ entry.id }}.dat</a> ({{ entry.datSize }} B, bez danych dostępowych)</td></tr>
+            <tr><th>Stan</th><td>{{ entry.status == 'new' ? 'nowe' : 'obsłużone' }}</td></tr>
+        </table>
+    </section>
+
+    <section class="card">
+        <h2>Opis problemu</h2>
+        <pre class="converter-feedback">{{ entry.description }}</pre>
+    </section>
+
+    <section class="card">
+        <h2>Wynik konwersji w przeglądarce</h2>
+        <pre class="converter-feedback">{{ result }}</pre>
+    </section>
+
+    <section class="card">
+        {% if entry.status == 'new' %}
+        <form method="post" action="{{ path('panel_converter_handled', {id: entry.id}) }}" class="inline">
+            <input type="hidden" name="_token" value="{{ csrf_token('panel_converter') }}">
+            <button type="submit">Oznacz jako obsłużone</button>
+        </form>
+        {% endif %}
+        <form method="post" action="{{ path('panel_converter_delete', {id: entry.id}) }}" class="inline">
+            <input type="hidden" name="_token" value="{{ csrf_token('panel_converter') }}">
+            <button type="submit">Usuń zgłoszenie</button>
+        </form>
+        <a href="{{ path('panel_converter') }}">← lista zgłoszeń</a>
+    </section>
+{% endblock %}

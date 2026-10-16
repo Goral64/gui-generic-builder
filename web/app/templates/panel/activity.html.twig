@@ -1,0 +1,23 @@
+{% extends 'panel/layout.html.twig' %}
+
+{% block title %}Dziennik{% endblock %}
+{% block heading %}Dziennik działań{% endblock %}
+
+{% block content %}
+    <section class="card">
+        <form method="get" action="{{ path('panel_activity') }}" class="filters">
+            <label for="f-kto">Administrator</label>
+            <select id="f-kto" name="kto">
+                <option value="">wszyscy</option>
+                {% for name in actors %}<option value="{{ name }}" {{ name == actor ? 'selected' : '' }}>{{ name }}</option>{% endfor %}
+            </select>
+            <label for="f-rodzaj">Rodzaj</label>
+            <select id="f-rodzaj" name="rodzaj">
+                <option value="">wszystkie</option>
+                {% for value, label in actions %}<option value="{{ value }}" {{ value == action ? 'selected' : '' }}>{{ label }}</option>{% endfor %}
+            </select>
+            <button type="submit">Pokaż</button>
+        </form>
+        {% include 'panel/_activity_table.html.twig' with {entries: entries} %}
+    </section>
+{% endblock %}

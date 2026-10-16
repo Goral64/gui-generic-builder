@@ -1,0 +1,172 @@
+# Zmienne wspólne dla aplikacji Symfony: serwer WWW (web) i harmonogram (scheduler).
+# Konfiguracja runtime (GitHub, poczta, reCAPTCHA, harmonogram…) jest w bazie — panel /set-panel.
+x-app-environment: &app-environment
+  TZ: Europe/Warsaw
+  DATA_DIR: ${APP_DATA}
+  DOCKER_PREFIX: ${COMPOSE_PROJECT_NAME}
+  XDEBUG_MODE: ${XDEBUG_MODE}
+  XDEBUG_CLIENT: ${XDEBUG_CLIENT}
+  PHP_IDE_CONFIG: serverName=${COMPOSE_PROJECT_NAME}
+  GIT_CONFIG_GLOBAL: /etc/gitconfig_shared/.gitconfig
+  DATABASE_URL: "mysql://${MYSQL_USER}:${MYSQL_PASSWORD}@db:3306/${MYSQL_DATABASE}?serverVersion=mariadb-12.3.3&charset=utf8mb4"
+  # Klucz szyfrowania sekretów w tabeli settings (app:settings:generate-key)
+  SETTINGS_ENCRYPTION_KEY: ${SETTINGS_ENCRYPTION_KEY:-}
+
+services:
+  init:
+    build: ./init
+    container_name: ${COMPOSE_PROJECT_NAME}_init
+    restart: no
+    # Katalogi i uprawnienia app_data; repozytoria GUI-Generic synchronizuje app:sources:sync
+    environment:
+      - TZ=Europe/Warsaw
+      - DATA_DIR=${APP_DATA}
+    volumes:
+      - ./init/scripts:/scripts
+      - ./app_data:${APP_DATA}
+    networks:
+      - webnet
+
+  db:
+    build: ./db
+    container_name: ${COMPOSE_PROJECT_NAME}_db
+    restart: unless-stopped
+    environment:
+      TZ: Europe/Warsaw
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      # Po zmianie wersji obrazu: automatyczny mariadb-upgrade przy starcie
+      MARIADB_AUTO_UPGRADE: "1"
+    ports:
+      - "${DB_PORT}:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - webnet
+    depends_on:
+      - init
+
+  arduino-cli:
+    build:
+      context: ./arduino-cli
+      args:
+        ARDUINO_VERSION: ${ARDUINO_VERSION}
+        ESP8266_VERSION: ${ESP8266_VERSION}
+        ESP32_VERSION: ${ESP32_VERSION}
+    container_name: ${COMPOSE_PROJECT_NAME}_arduino_cli
+    restart: unless-stopped
+    environment:
+      - TZ=Europe/Warsaw
+      - ARDUINO_VERSION=${ARDUINO_VERSION}
+      - ESP8266_VERSION=${ESP8266_VERSION}
+      - ESP32_VERSION=${ESP32_VERSION}
+    volumes:
+      - ./arduino-cli/opt:/arduino-cli
+      - ./app_data:${APP_DATA}
+      # Rdzenie i program arduino-cli — wersje wybrane w panelu (Rdzenie Arduino), na start z obrazu (.env)
+      - arduino_data:/root/.arduino15
+    networks:
+      - webnet
+    depends_on:
+      - db
+
+  platformio:
+    build: ./platformio
+    container_name: ${COMPOSE_PROJECT_NAME}_platformio
+    restart: unless-stopped
+    environment:
+      - TZ=Europe/Warsaw
+    volumes:
+      - ./platformio/opt:/platformio
+      - ./app_data:${APP_DATA}
+    networks:
+      - webnet
+    depends_on:
+      - db
+
+  automation:
+    build: ./automation
+    container_name: ${COMPOSE_PROJECT_NAME}_automation
+    restart: unless-stopped
+    environment:
+      - TZ=Europe/Warsaw
+      - GIT_CONFIG_GLOBAL=/etc/gitconfig_shared/.gitconfig
+      - DOCKER_PREFIX=${COMPOSE_PROJECT_NAME}
+    volumes:
+      - ./automation/scripts:/automation/scripts
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./app_data:${APP_DATA}
+      - shared_gitconfig:/etc/gitconfig_shared
+    networks:
+      - webnet
+    depends_on:
+      - arduino-cli
+      - platformio
+
+  web:
+    image: ${COMPOSE_PROJECT_NAME}-web
+    build:
+      context: ./web
+      # dev (WSL: Xdebug, pakiety dev) lub prod (test i produkcja)
+      target: ${WEB_TARGET:-dev}
+    container_name: ${COMPOSE_PROJECT_NAME}_web
+    restart: unless-stopped
+    environment: *app-environment
+    ports:
+      - "${BUILDER_PORT}:80"
+      - "${BUILDER_PORT2}:80"
+    # Xdebug łączy się z IDE na maszynie z Dockerem (PhpStorm Remote Development w WSL)
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./web/app:/var/www/html
+      # Podgląd konfiguracji budowy w panelu (tylko do odczytu)
+      - ./.env:/run/ggb/build.env:ro
+      - shared_gitconfig:/etc/gitconfig_shared
+      - ./app_data:${APP_DATA}
+      # Dokumentacja (Grav). Puste GRAV_DIR = pusty katalog w app_data — inaczej montowanie jest nieprawidłowe
+      - ${GRAV_DIR:-./app_data/guide}:/var/www/html/public/guide
+    networks:
+      - webnet
+    depends_on:
+      - automation
+      - db
+
+  scheduler:
+    # Harmonogram zadań (Symfony Scheduler, App\Scheduler\MaintenanceSchedule) — ten sam obraz co web, bez Apache
+    image: ${COMPOSE_PROJECT_NAME}-web
+    pull_policy: never
+    container_name: ${COMPOSE_PROJECT_NAME}_scheduler
+    restart: unless-stopped
+    working_dir: /var/www/html
+    # Czeka na composer install wykonywany przy starcie web; --time-limit odświeża proces workera co godzinę
+    command: sh -c "until [ -f vendor/autoload_runtime.php ]; do sleep 2; done; exec php bin/console messenger:consume scheduler_default --time-limit=3600 -v"
+    environment:
+      <<: *app-environment
+      XDEBUG_MODE: "off"
+    volumes:
+      - ./web/app:/var/www/html
+      - ./app_data:${APP_DATA}
+      - shared_gitconfig:/etc/gitconfig_shared
+      # Kopie zapasowe (app:backup:database) — katalog na hoście spoza projektu
+      - ${BACKUP_DIR:-./backups}:/backups
+      # Plik .env projektu do kopii zapasowej (tylko do odczytu, jak w web)
+      - ./.env:/run/ggb/build.env:ro
+      # Polecenia w kontenerze arduino_cli (listy rdzeni i płytek, szkice, partycje)
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - webnet
+    depends_on:
+      - web
+      - db
+      - arduino-cli
+
+volumes:
+  db_data:
+  shared_gitconfig: {}
+  arduino_data: {}
+
+networks:
+  webnet:

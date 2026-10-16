@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+    <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgBAMAAACBVGfHAAAAB3RJTUUH5AUUCCQbIwTFfgAAAAlwSFlzAAALEgAACxIB0t1+/AAAAARnQU1BAACxjwv8YQUAAAAwUExURf7nNZuNIOvWMci2KWRbFJGEHnRpFy8rCdrGLSAdBgwLAod6G7inJkI8DVJLEKeYIg6cTsoAAAGUSURBVHjaY2CAAFUGNLCF4QAyl4mhmP8BB4LPcWtdAe+BEBiX9QD77Kzl24GKHCAC/OVZH5hkVyUCFQlCRJhnKjAwLVlVb8lQDOY/ZFrG8FDVQbVqbU8BWODc3BX8dbMMGJhfrUyAaOla+/dAP8jyncsbgJTKgVP/b+pOAUudegAkGMsrGZhE1EFyDGwLwNaucmZyl1TgKTdg4JvAwMBzn3txeKWrMwP7wQcMWiAtf2c9YDjUfYBJapsDw66bm4AiUesOnJty0/O9iwLDPI5EhhCD6/q3Chk4dgCleJYpAEOmfCkDB+sbsK1886YBRfgWMTBwbi896wR04YZuAyAH6OmzDCbr3RgYsj6A1HEBPXCfgWHONgaG6eUBII0LFTiA7jn+iIF/MbMTyEu3lphtAJtpvl4BTLPNWgVSySA+y28aWIDdyGtVBgNH5psshVawwHGGO+arLr7MYFoJjZr/zBPYj85a1sC4ulwAIsIdcJzh2qt1WReYBWBR48gxgd1ziQIi6hTYEsxR45pZwRU9+oWgNAB1F3c/H6bYqgAAAABJRU5ErkJggg==" type="image/x-png">
+    <title>{% block title %}{% endblock %}</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/flag-icon-css/0.8.2/css/flag-icon.min.css" rel="stylesheet" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet" crossorigin="anonymous">
+    <link href="/styles/sdg.css?t={{ 'now'|date('U') }}" rel="stylesheet">
+    <link href="/styles/style.css?t={{ 'now'|date('U') }}" rel="stylesheet">
+    {% block head %}{% endblock %}
+</head>
+<body class="lang-{{ lang }}">
+
+{# Okno komunikatów (statyczne $message/$error nieużywane w Twig — zawartość wypełnia JS) #}
+<div id="msgBox" class="c msg-box-inner hidden">
+    <span class="closebtn">&times;</span>
+    <span class="msgBoxContent"></span>
+    <br>
+    <div class="msgBoxInstall hidden">
+        <ol class="steps-list">
+            <li>{{ F('ESPWT_STEP1') }}</li>
+            <li>{{ F('ESPWT_STEP2') }}</li>
+            <li>{{ F('ESPWT_STEP3') }}</li>
+        </ol>
+        <div class="box">
+            <h3>{{ F('Instalacja GUI-Generic') }}</h3>
+            <esp-web-install-button id="inst">
+                <i slot="unsupported" class="espwt-slot">
+                    {{ F('ESPWT_UNSUPORTED') }}
+                    <span class="d-inline not-supported-i hidden">{{ F('ESPWT_UNSUPORTED_EXT') }}</span>.
+                </i>
+                <i slot="not-allowed" class="espwt-slot">{{ F('ESPWT_NOT_ALLOWED') }}</i>
+                <button slot="activate">{{ F('ESPWT_INSTALL') }}</button>
+            </esp-web-install-button>
+            <br>
+            <button id="btn_download" src="">{{ F('Pobierz') }}</button>
+            <br><br>
+            {{ F('Link do aktualizacji modułu') }}
+            <img src="/img/copy-link.png" title="{{ F('COPY_LINK') }}" alt="{{ F('COPY_LINK') }}" class="copy-icon" id="copy_ota_url">
+            <br>
+            <a href="" id="url_download_ota" class="link-plain"></a>
+        </div>
+        <div class="powered-by">{{ F('ESPWT_POWERED_BY') }} <a href="https://esphome.github.io/esp-web-tools/" target="_blank">ESP Web Tools</a></div>
+    </div>
+    <br>
+    <div class="msgBoxDonate hidden">
+        <span class="donation-label">
+            <hr class="hr-slim">
+            {{ F('PAYPAL') }}
+        </span>
+        {% if lang == 'pl' %}
+        <a href="https://buycoffee.to/gui-generic-and-builder" target="_blank" title="Postaw nam kawę na buycoffee.to">
+            <img src="/img/postaw_kawe.svg" alt="Postaw nam kawę na buycoffee.to" class="img-donation-lg">
+        </a>
+        {% else %}
+        <a href="https://www.buymeacoffee.com/guigenandbuild" target="_blank" title="Buy us a coffee at buymeacoffee.com">
+            <img src="/img/buy_us_a_coffee.svg" alt="Buy us a coffee at buymeacoffee.com" class="img-donation-lg">
+        </a>
+        {% endif %}
+        <br><br>
+    </div>
+</div>
+
+{% block body %}{% endblock %}
+
+</body>
+</html>

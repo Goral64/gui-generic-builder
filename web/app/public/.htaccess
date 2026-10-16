@@ -1,0 +1,32 @@
+RewriteEngine On
+
+# Blokada skanerów — odpowiedź 410 Gone bez angażowania PHP
+# Brak User-Agent (wyjątek: klienci OTA sprawdzający aktualizacje firmware)
+RewriteCond %{QUERY_STRING} !(firmware|firmware_gz|binaries|update_gz)=.*&ver= [NC]
+RewriteCond %{HTTP_USER_AGENT} ^-?$
+RewriteRule .* - [R=410,L]
+
+# Typowe ścieżki skanerów i exploitów
+RewriteCond %{REQUEST_URI} ^/(wp-admin|wp-login|wp-content|wp-includes|xmlrpc\.php|phpmyadmin|pma|myadmin|admin|\.env|\.git|\.svn|config\.php|setup\.php|install\.php|shell\.php|cmd\.php) [NC]
+RewriteRule .* - [R=410,L]
+
+# Znane złośliwe User-Agenty (wyjątek: klienci OTA sprawdzający aktualizacje firmware)
+RewriteCond %{QUERY_STRING} !(firmware|firmware_gz|binaries|update_gz)=.*&ver= [NC]
+RewriteCond %{HTTP_USER_AGENT} (zgrab|masscan|nikto|sqlmap|nmap|nessus|dirbuster|gobuster|nuclei|curl/7\.[0-2]|python-urllib|python-requests/2\.[0-6]|go-http-client/1\.1) [NC]
+RewriteRule .* - [R=410,L]
+
+# Przekierowanie HTTP→HTTPS (przez proxy, z wyjątkiem firmware i plików binarnych)
+RewriteCond %{HTTP:X-Forwarded-Proto} =http
+RewriteCond %{QUERY_STRING} !^(firmware=.+)$
+RewriteCond %{REQUEST_URI} !^/files/.+\.bin(\.gz)?$
+RewriteRule ^(.*) https://%{HTTP_HOST}/$1 [R=301,L]
+
+# Tryb testowy — /test i /test/* kierowane do test.php
+RewriteRule ^test(/.*)?$ test.php [QSA,L]
+# Tryby fork — /fork-test przed /fork (dostępne tylko przy kompletnych ustawieniach, inaczej 404)
+RewriteRule ^fork-test(/.*)?$ fork-test.php [QSA,L]
+RewriteRule ^fork(/.*)?$ fork.php [QSA,L]
+
+# Symfony front controller — przekazuj żądania do index.php (z wyjątkiem plików statycznych)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ index.php [QSA,L]

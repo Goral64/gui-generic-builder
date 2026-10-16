@@ -1,0 +1,8 @@
+FROM mariadb:12.3.3
+
+ENV MYSQL_ROOT_PASSWORD=ggbuilder
+ENV MYSQL_DATABASE=ggbuilder
+ENV MYSQL_USER=ggbuilder
+ENV MYSQL_PASSWORD=ggbuilder
+
+EXPOSE 3306

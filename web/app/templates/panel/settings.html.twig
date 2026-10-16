@@ -1,0 +1,62 @@
+{% extends 'panel/layout.html.twig' %}
+
+{% block title %}Ustawienia{% endblock %}
+{% block heading %}Ustawienia{% endblock %}
+
+{% block content %}
+    {% if not databaseAvailable %}
+        <div class="flash flash-error">Baza ustawień jest niedostępna — zapis nie jest możliwy.</div>
+    {% endif %}
+    {% if not secretsAvailable %}
+        <div class="flash flash-info">
+            Brak klucza <code>SETTINGS_ENCRYPTION_KEY</code> w pliku .env — pola sekretów są nieaktywne.
+            Klucz generuje komenda <code>php bin/console app:settings:generate-key</code>; po dopisaniu go do .env trzeba odtworzyć kontener web.
+        </div>
+    {% endif %}
+
+    {% for group, data in groups %}
+        <section class="card">
+            <h2>{{ data.label }}</h2>
+            <form method="post" action="{{ path('panel_settings_save', {group: group}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('panel_settings') }}">
+                <table class="settings">
+                    {% for item in data.items %}
+                        {% set definition = item.definition %}
+                        <tr class="{{ problems[definition.key] is defined ? 'row-problem' : '' }}">
+                            <th>
+                                <label for="f-{{ definition.key }}">{{ definition.label }}</label>
+                                <span class="key">{{ definition.key }}</span>
+                            </th>
+                            <td>
+                                {% if definition.type.value == 'boolean' %}
+                                    {# Ukryte pole zapewnia wartość, gdy checkbox jest odznaczony #}
+                                    <input type="hidden" name="ustawienia[{{ definition.key }}]" value="0">
+                                    <input type="checkbox" class="checkbox-setting" id="f-{{ definition.key }}"
+                                           name="ustawienia[{{ definition.key }}]" value="1"
+                                           {{ item.value == '1' ? 'checked' : '' }}>
+                                {% elseif definition.secret %}
+                                    <input type="password" id="f-{{ definition.key }}" name="ustawienia[{{ definition.key }}]"
+                                           autocomplete="new-password" {{ secretsAvailable ? '' : 'disabled' }}
+                                           placeholder="{{ secretsAvailable ? (item.isSet ? 'ustawione — wpisz, aby zmienić' : 'nieustawione') : 'wymaga klucza SETTINGS_ENCRYPTION_KEY' }}">
+                                    {% if not secretsAvailable %}<p class="muted">Zapis sekretu wymaga klucza <code>SETTINGS_ENCRYPTION_KEY</code> w pliku .env.</p>{% endif %}
+                                {% else %}
+                                    <input type="text" id="f-{{ definition.key }}" name="ustawienia[{{ definition.key }}]" value="{{ item.value }}">
+                                {% endif %}
+                                {% if definition.help %}<p class="muted">{{ definition.help }}</p>{% endif %}
+                                {% if problems[definition.key] is defined %}<p class="error">{{ problems[definition.key] }}</p>{% endif %}
+                            </td>
+                            <td class="source">
+                                {{ item.source.label }}
+                                {% if item.source.value == 'database' %}
+                                    <button type="submit" name="wyczysc[{{ definition.key }}]" value="1" class="link"
+                                            data-confirm="Przywrócić wartość ze zmiennej środowiskowej lub domyślną dla {{ definition.key }}?">wyczyść</button>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </table>
+                <button type="submit" class="primary">Zapisz grupę</button>
+            </form>
+        </section>
+    {% endfor %}
+{% endblock %}
