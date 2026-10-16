@@ -10,6 +10,7 @@ namespace Config;
 
 use App\Builder\BuilderVersion;
 use App\Sources\BuilderFile;
+use App\Sources\SourceIdentity;
 use App\Sources\SourceMode;
 use App\State\SourceVersionStore;
 use App\Sources\SuplaDeviceVersion;
@@ -116,7 +117,9 @@ final class Version
 echo \"GUI$test: " . $guiVer . ' => ' . $storedGui . "\"
 echo \"JSON$test: " . ($jsonVer !== '' ? $jsonVer : '-') . ' => ' . ($storedJson !== '' ? $storedJson : '-') . "\"
 echo \"cd $gitDir\"
-if cd {$gitDir} && git fetch origin && git checkout -f -B {$branch} {$remoteBranch}; then
+cd {$gitDir} && git fetch origin || { echo \"Aktualizacja kodu GUI-Generic nie powiodła się, przywracam poprzednią wersję...\"; exit 1; }
+" . SourceIdentity::shellCheck('origin/' . BRANCH) . " || { echo \"Gałąź {$branch} nie pochodzi od " . SourceIdentity::PROJECT . " — źródła bez zmian\"; exit 1; }
+if git checkout -f -B {$branch} {$remoteBranch}; then
     echo \"Kod GUI-Generic zaktualizowany: \$(git log -1 --format='%h %s')\"
 else
     echo \"Aktualizacja kodu GUI-Generic nie powiodła się, przywracam poprzednią wersję...\"

@@ -81,10 +81,7 @@ class FirmwareController extends AbstractController
             return null;
         }
 
-        return SourceUnavailablePage::response(
-            $mode->isConfigured() ? SourceUnavailablePage::PREPARING : SourceUnavailablePage::MISSING,
-            Languages::getCurrentLanguage(),
-        );
+        return SourceUnavailablePage::response($mode->unavailableReason($this->dataDir), Languages::getCurrentLanguage());
     }
 
     // ── Strona główna ──────────────────────────────────────────────────────

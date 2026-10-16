@@ -120,6 +120,11 @@ if [ ${POL} ]; then
             BRANCH=$(git -C "${GITDIR}" rev-parse --abbrev-ref HEAD)
             if ! GIT_TERMINAL_PROMPT=0 timeout 120 git -C "${GITDIR}" fetch -q origin; then
                 echo "(${SLEEP}) UWAGA: git fetch ${GITDIR} nie powiódł się — kompilacja na źródłach lokalnych"
+            elif ! ROOT=$(cat "${GITDIR}/.git/ggb-zrodla" 2>/dev/null) || [ -z "${ROOT}" ] \
+                || ! git -C "${GITDIR}" merge-base --is-ancestor "${ROOT}" "origin/${BRANCH}" 2>/dev/null; then
+                # Commit odniesienia zapisuje synchronizacja źródeł (App\Sources\SourceIdentity) — gałąź, która od niego
+                # nie pochodzi, to inny projekt
+                echo "(${SLEEP}) UWAGA: origin/${BRANCH} w ${GITDIR} nie pochodzi od commitu odniesienia — kompilacja na źródłach lokalnych"
             elif [ "$(git -C "${GITDIR}" rev-parse HEAD)" != "$(git -C "${GITDIR}" rev-parse "origin/${BRANCH}")" ]; then
                 git -C "${GITDIR}" checkout -q -f -B "${BRANCH}" "origin/${BRANCH}" \
                     && echo "(${SLEEP}) Źródła testowe zaktualizowane: $(git -C "${GITDIR}" log -1 --format='%h %s')"
@@ -132,7 +137,9 @@ if [ ${POL} ]; then
     COMMIT=$(sed -n 's/^ZRODLA_COMMIT=\([0-9a-f]\{40\}\)$/\1/p' "${POL}.run" | head -1)
     SNAPSHOT="${DATA_DIR}/code/zrodla_$(basename "${POL}" .sh)"
     rm -rf "${SNAPSHOT}"
-    if [ -n "${COMMIT}" ]; then
+    if [ -n "${COMMIT}" ] && ! git -C "${GITDIR}" merge-base --is-ancestor "$(cat "${GITDIR}/.git/ggb-zrodla" 2>/dev/null)" "${COMMIT}" 2>/dev/null; then
+        echo "(${SLEEP}) UWAGA: commit ${COMMIT:0:8} niedostępny albo nie pochodzi od commitu odniesienia — kompilacja na bieżących źródłach"
+    elif [ -n "${COMMIT}" ]; then
         if mkdir -p "${SNAPSHOT}" && ( set -o pipefail; git -C "${GITDIR}" archive "${COMMIT}" | tar -x -C "${SNAPSHOT}" ); then
             echo "(${SLEEP}) Źródła zamówienia: commit ${COMMIT:0:8}"
         else

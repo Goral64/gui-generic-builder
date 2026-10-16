@@ -59,7 +59,7 @@ class SourceModeSubscriber implements EventSubscriberInterface
             throw new NotFoundHttpException("Tryb {$mode->label()} jest wyłączony");
         }
         if (!$mode->isReady($this->dataDir, $this->settings)) {
-            $event->setResponse(SourceUnavailablePage::response(SourceUnavailablePage::PREPARING, Languages::getCurrentLanguage()));
+            $event->setResponse(SourceUnavailablePage::response($mode->unavailableReason($this->dataDir, $this->settings), Languages::getCurrentLanguage()));
 
             return;
         }

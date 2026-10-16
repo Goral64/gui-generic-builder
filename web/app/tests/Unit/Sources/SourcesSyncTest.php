@@ -11,7 +11,10 @@ use App\Settings\Section\BuilderSettings;
 use App\Settings\Section\GithubSettings;
 use App\Settings\SettingsCatalog;
 use App\Settings\SettingsProvider;
+use App\Sources\SourceIdentity;
+use App\Sources\SourceMode;
 use App\Sources\SourcesSync;
+use App\Sources\SourceUnavailablePage;
 use App\State\SourceVersionStore;
 use App\State\StateStore;
 use Doctrine\DBAL\Connection;
@@ -133,7 +136,7 @@ final class SourcesSyncTest extends TestCase
             $first = $commit('26.09.20', '6.1.12', 'start');
             $git('push', '-q', 'origin', 'main', 'main:devloop');
 
-            $sync = new SourcesSync($this->provider(), new ArduinoCli('ggb'), new StateStore($this->createStub(Connection::class), $dataDir), new SourceVersionStore(null, $dataDir), $dataDir);
+            $sync = new SourcesSync($this->provider(), new ArduinoCli('ggb'), new StateStore($this->createStub(Connection::class), $dataDir), new SourceVersionStore(null, $dataDir), $dataDir, [$first => 'test']);
             $head = static fn(string $name): string => trim((string) shell_exec('git -C ' . escapeshellarg($dataDir . '/github/' . $name) . ' rev-parse HEAD'));
             $sync->sync('test');
             self::assertSame($first, $head('gg'));
@@ -187,6 +190,80 @@ final class SourcesSyncTest extends TestCase
         } finally {
             exec('rm -rf ' . escapeshellarg($dataDir));
         }
+    }
+
+    public function testRepozytoriumInnegoProjektuJestOdrzucane(): void
+    {
+        $dataDir = sys_get_temp_dir() . '/ggb-zrodla-' . uniqid();
+        $_SERVER['GITHUB_GG'] = $dataDir . '/projekt.git';
+        $_SERVER['GITHUB_GG_BRANCH_TEST'] = '';
+        $_SERVER['GITHUB_GG_FORK'] = '';
+        $repo = static function (string $name, string $note) use ($dataDir): string {
+            $work = $dataDir . '/' . $name;
+            $git = 'git -C ' . escapeshellarg($work) . ' -c user.name=t -c user.email=t@t ';
+            mkdir($work, 0777, true);
+            file_put_contents($work . '/platformio.ini', "build_flags = -D BUILD_VERSION='\"GUI-Generic 26.10.16\"'\n");
+            file_put_contents($work . '/notatka.txt', $note);
+            exec('git init -q --bare ' . escapeshellarg($dataDir . '/' . $name . '.git'));
+            exec($git . 'init -q -b main && ' . $git . 'add -A && ' . $git . 'commit -q -m ' . escapeshellarg($note)
+                . ' && ' . $git . 'push -q ' . escapeshellarg($dataDir . '/' . $name . '.git') . ' main 2>&1', $out, $code);
+            self::assertSame(0, $code, implode("\n", $out));
+
+            return trim((string) shell_exec($git . 'rev-parse HEAD'));
+        };
+
+        try {
+            $root = $repo('projekt', 'projekt');
+            $repo('obcy', 'obcy projekt');
+            $sync = new SourcesSync($this->provider(), new ArduinoCli('ggb'), new StateStore($this->createStub(Connection::class), $dataDir), new SourceVersionStore(null, $dataDir), $dataDir, [$root => 'test']);
+            $gg = $dataDir . '/github/gg';
+
+            $sync->sync('test');
+            self::assertSame($root . "\n", file_get_contents($gg . '/.git/ggb-zrodla'));
+            self::assertTrue(SourceMode::Main->isReady($dataDir, $this->provider()));
+
+            // Zmiana ustawień na inny projekt: źródła i adres bez zmian, tryb niedostępny z powodem
+            $_SERVER['GITHUB_GG'] = $dataDir . '/obcy.git';
+            $report = $sync->sync('test')->toArray();
+            self::assertStringContainsString('nie jest projektem SuplaDeviceGUI ani jego forkiem', $this->message($report, 'gg'));
+            self::assertFalse($report['ok']);
+            self::assertSame($root, trim((string) shell_exec('git -C ' . escapeshellarg($gg) . ' rev-parse HEAD')));
+            self::assertSame($dataDir . '/projekt.git', trim((string) shell_exec('git -C ' . escapeshellarg($gg) . ' remote get-url origin')));
+            self::assertFileDoesNotExist($gg . '/.git/ggb-zrodla');
+            self::assertFalse(SourceMode::Main->isReady($dataDir, $this->provider()));
+            self::assertSame(SourceUnavailablePage::REJECTED, SourceMode::Main->unavailableReason($dataDir, $this->provider()));
+
+            // Powrót do właściwego repozytorium przywraca tryb
+            $_SERVER['GITHUB_GG'] = $dataDir . '/projekt.git';
+            $sync->sync('test');
+            self::assertTrue(SourceMode::Main->isReady($dataDir, $this->provider()));
+            self::assertFalse(SourceIdentity::isRejected($gg));
+
+            // Pierwsze klonowanie innego projektu nie zostawia katalogu
+            exec('rm -rf ' . escapeshellarg($gg));
+            $_SERVER['GITHUB_GG'] = $dataDir . '/obcy.git';
+            $report = $sync->sync('test')->toArray();
+            self::assertStringContainsString('nie jest projektem SuplaDeviceGUI', $this->message($report, 'gg'));
+            self::assertDirectoryDoesNotExist($gg);
+            self::assertSame(SourceUnavailablePage::PREPARING, SourceMode::Main->unavailableReason($dataDir, $this->provider()));
+        } finally {
+            exec('rm -rf ' . escapeshellarg($dataDir));
+        }
+    }
+
+    public function testKontrolaWPowloceRozpoznajePochodzenie(): void
+    {
+        $dataDir = sys_get_temp_dir() . '/ggb-zrodla-' . uniqid();
+        mkdir($dataDir);
+        $git = 'git -C ' . escapeshellarg($dataDir) . ' -c user.name=t -c user.email=t@t ';
+        try {
+            exec($git . 'init -q -b main && ' . $git . 'commit -q --allow-empty -m obcy');
+            exec('cd ' . escapeshellarg($dataDir) . ' && ' . SourceIdentity::shellCheck('main'), $out, $code);
+            self::assertNotSame(0, $code, 'repozytorium bez commitu odniesienia');
+        } finally {
+            exec('rm -rf ' . escapeshellarg($dataDir));
+        }
+        self::assertStringContainsString(array_key_first(SourceIdentity::ROOTS), SourceIdentity::shellCheck('origin/main'));
     }
 
     /**
