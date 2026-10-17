@@ -14,10 +14,10 @@ const { TEXTS } = await import(`./gg-sdg-converter-texts.js${new URL(import.meta
  * wyniku konwersji. SDG_MIN_VERSION: najstarszy firmware nowego GUI-Generic (BUILD_VERSION), który wczytuje wynik
  * zgodnie z opisem (polaryzacja przekaźników rolet od NEW26.10.06.4, 6 czujników direct links na ESP32 od NEW26.10.07.3,
  * stan przekaźnika po restarcie od NEW26.10.10.1, przekaźniki wirtualne od NEW26.10.10.2,
- * AHT10 od NEW26.10.11.3, HC-SR04 od NEW26.10.12, I2C z grupą magistrali od NEW26.10.12.1); SDG_SOURCE: commit krycha88/SuplaDeviceGUI,
+ * AHT10 od NEW26.10.11.3, wysokość BME280 od NEW26.10.11, HC-SR04 od NEW26.10.12, I2C z grupą magistrali od NEW26.10.12.1); SDG_SOURCE: commit krycha88/SuplaDeviceGUI,
  * z którym sprawdzono formaty (typy kanałów, ConfigData, OledConfigBlob, Backup / Restore).
  */
-export const CONVERTER_VERSION = '26.10.16.4';
+export const CONVERTER_VERSION = '26.10.17.1';
 export const SDG_MIN_VERSION = 'NEW26.10.12.1';
 export const SDG_SOURCE = '92b7065';
 
@@ -464,6 +464,7 @@ export function planChannels(cfg, options = {}) {
         directLinks: [],
         virtualRelays: [],
         ultrasonic: null,
+        bmeAltitude: null,
         warnings: [],
         uncertain: [],
     };
@@ -801,9 +802,18 @@ export function planChannels(cfg, options = {}) {
                 warn(T('bmxAddress', { label }));
             }
             const altitude = cfg.int('ALTITUDE_BMX280');
-            if (altitude !== 0) {
-                // ok. 0,12 hPa na metr w dolnej atmosferze
-                warn(T('bmxAltitude', { label, altitude, hpa: Math.round(altitude * 0.12) }));
+            if (altitude === 0) {
+                return;
+            }
+            // ok. 0,12 hPa na metr w dolnej atmosferze
+            const hpa = Math.round(altitude * 0.12);
+            // nowy GG ma wysokość (bme_alt, -500…9000 m) tylko dla BME280, przenoszony jest czujnik pod 0x76
+            const transferred = address === BMX280_ADDRESS_0X76 || address === 3;
+            if (type === I2C_SENSOR.BME280 && transferred && altitude >= -500 && altitude <= 9000) {
+                plan.bmeAltitude = altitude;
+                warn(T('bmeAltitude', { label, altitude, hpa }));
+            } else {
+                warn(T('bmxAltitude', { label, altitude, hpa }));
             }
         };
         // BME280: kanał temperatury i wilgotności + ciśnienie; BMP280: temperatura + ciśnienie
@@ -1217,6 +1227,11 @@ export function virtualRelayRecords(plan) {
     return [{ key: 'vRelay1', type: KV_TYPE.BLOB, value }];
 }
 
+/** Wysokość n.p.m. BME280 — int32 bme_alt w supla-dev.cfg (wspólna dla wszystkich BME280). */
+export function bmeAltitudeRecords(plan) {
+    return plan.bmeAltitude === null ? [] : [{ key: 'bme_alt', type: KV_TYPE.INT32, value: plan.bmeAltitude }];
+}
+
 /** Czujnik ultradźwiękowy — blob us_v4 w supla-dev.cfg: włączony, HC-SR04, tryb odległości. */
 export function ultrasonicRecords(plan) {
     if (!plan.ultrasonic) {
@@ -1373,7 +1388,7 @@ export function convert(input, options = {}) {
         plan.warnings.push(T('sslWarn'));
     }
     const files = [['supla-dev.cfg', writeKeyValue([...settingsRecords(cfg), ...dsSensorRecords(plan),
-        ...virtualRelayRecords(plan), ...ultrasonicRecords(plan)])]];
+        ...virtualRelayRecords(plan), ...ultrasonicRecords(plan), ...bmeAltitudeRecords(plan)])]];
     if (!cfg.variant.credentialsOnly) {
         files.push(['supla/cfg', writeChannelConfig(plan, cfg.variant.arch)]);
         if (plan.oled) {

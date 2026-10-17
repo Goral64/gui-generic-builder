@@ -173,7 +173,8 @@ test('prawdziwy plik GG 2.0.6 (BME280 + OLED z nazwami ekranów, dane podmienion
         [0, 'BME280 — temperatura i wilgotność', false], [1, 'BME280 — ciśnienie', false], [2, 'Przycisk OLED (GPIO0)', true]]);
     // przycisk konfiguracji GPIO0 steruje OLED: funkcja panelu PLUS (7 << 2), tryb konfiguracji włączony
     assert.deepEqual(plan.entries.find((e) => e.gpio === 0), { gpio: 0, type: SDG.BUTTON, group: 0, buttonType: 7 << 2, number: 2 });
-    assert.ok(plan.warnings.some((w) => w.includes('132 m') && w.includes('16 hPa')));
+    assert.ok(plan.warnings.some((w) => w.includes('132 m') && w.includes('16 hPa') && w.includes('26.10.11')));
+    assert.equal(readKeyValue(readTar(tar).get('supla-dev.cfg')).get('bme_alt'), 132);
     assert.ok(!plan.warnings.some((w) => w.includes('Przycisk trybu konfiguracji')));
     // pozostałości elementów MCP bez pary numer/funkcja to nie ekspander
     assert.equal(plan.uncertain.length, 0);
@@ -469,6 +470,24 @@ test('czujnik BME280 na I2C', () => {
     const blob = readTar(tar).get('supla/cfg');
     const i2c = 1 + 16 * 5;
     assert.deepEqual(Array.from(blob.subarray(i2c, i2c + 5)), [1, 3, 1, 0, 1]);
+});
+
+test('wysokość n.p.m.: BME280 — bme_alt w supla-dev.cfg, BMP280 i wartość spoza zakresu — tylko uwaga', () => {
+    const i2c = { 4: { nr: 0, fn: F.SDA }, 5: { nr: 0, fn: F.SCL } };
+    const altitude = (sensors, value) => {
+        const { tar, plan } = convert(makeDat('esp8266', { ACTIVE_SENSOR: sensors, ALTITUDE_BMX280: String(value) }, i2c));
+        return { kv: readKeyValue(readTar(tar).get('supla-dev.cfg')), plan };
+    };
+    const bme = altitude('1', -120);
+    assert.equal(bme.kv.get('bme_alt'), -120);
+    assert.ok(bme.plan.warnings.some((w) => w.includes('-120 m') && w.includes('26.10.11')));
+    const bmp = altitude(',,,,,,1', 250);
+    assert.equal(bmp.kv.has('bme_alt'), false);
+    assert.ok(bmp.plan.warnings.some((w) => w.includes('250 m') && w.includes('nie ma')));
+    const high = altitude('1', 9500);
+    assert.equal(high.kv.has('bme_alt'), false);
+    assert.ok(high.plan.warnings.some((w) => w.includes('9500 m')));
+    assert.equal(altitude('1', 0).kv.has('bme_alt'), false);
 });
 
 test('INA219 na I2C — kanał licznika energii pod adresem 0x40', () => {
