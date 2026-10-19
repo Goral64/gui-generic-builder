@@ -16,6 +16,7 @@ use function is_array;
 use function is_scalar;
 use function json_decode;
 use function json_encode;
+use function is_object;
 use function is_string;
 use function nl2br;
 use function preg_replace;
@@ -94,7 +95,10 @@ class JsonBoard
     protected function verifyJson($json): array
     {
         $result = [];
-        if($this->definition = json_decode($json)) {
+        // Niepoprawny JSON albo wartość prosta (liczba, tekst) — komunikat zamiast błędu przypisania do właściwości
+        $definition = is_string($json) ? json_decode($json) : null;
+        if(is_object($definition)) {
+            $this->definition = $definition;
             if($this->checkBoard()) {
                 $this->success = F("Definicja płytki w JSON:");
             }
@@ -189,7 +193,10 @@ class JsonBoard
             if($i == 13 && !in_array($this->cpu, [CPU::ESP32, CPU::ESP32C3, CPU::ESP32C5, CPU::ESP32C6, CPU::ESP32S2, CPU::ESP32S3])) {
                 $function = GPIO::A0[$this->format][$gpio] ?? $gpio;
                 if($gpio > 0 && $gpio != 15) {
-                    if($gpio == 2 || $gpio == 4736) {
+                    if($gpio == GPIO::ADC_PIN) {
+                        $this->options = array_merge($this->options, GPIO::OPTION["ADC Pin"]);
+                    }
+                    elseif($gpio == 2 || $gpio == 4736) {
                         $this->options = array_merge($this->options, ["SUPLA_NTC_10K"]);
                     }
                     else {
@@ -475,7 +482,10 @@ class JsonBoard
         foreach($board->GPIO as $i => $gpio) {
             if($i == 13 && !in_array($cpu, [CPU::ESP32, CPU::ESP32C3, CPU::ESP32C5, CPU::ESP32C6, CPU::ESP32S2, CPU::ESP32S3])) {
                 if($gpio > 0 && $gpio != 15) {
-                    if($gpio == 2 || $gpio == 4736) {
+                    if($gpio == GPIO::ADC_PIN) {
+                        $options = array_merge($options, GPIO::OPTION["ADC Pin"]);
+                    }
+                    elseif($gpio == 2 || $gpio == 4736) {
                         $options = array_merge($options, ["SUPLA_NTC_10K"]);
                     }
                     else {

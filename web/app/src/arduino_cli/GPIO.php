@@ -31,6 +31,8 @@ class GPIO
 									"14", "15", "16", "17", "18", "19", "20", "21", "33", "34", "35", "36", "37", "38",
 									"39", "40", "41", "42", "43", "44", "45", "46", "47", "48",],
 	];
+	// Funkcja szablonu „ADC Pin” (SUPLA_ADC) — kod własny SuplaDeviceGUI, na ESP8266 tylko A0, na ESP32 piny ADC1
+	public const ADC_PIN = 12000;
 	public const A0 = [
 		JsonBoard::FORMAT_OLD => [
 			0 => "None",
@@ -54,6 +56,7 @@ class GPIO
 			4864 => "Range",
 			4896 => "CT Power",
 			3328 => "Joystick",
+			12000 => "ADC Pin",
 			15 => "User",
 		],
 	];
@@ -299,6 +302,8 @@ class GPIO
 			1312 => "DS18x20",    // Dallas Semiconductor DS18b20 1-Wire temperature sensor
 			608 => "I2C SCL",    // I2C serial clock pin, used with any I2C component (sensors, displays, ...)
 			640 => "I2C SDA",    // I2C serial data pin, used with any I2C component (sensors, displays, ...)
+			609 => "I2C SCL 2",    // Druga magistrala I2C (np. ekspandery boneIO)
+			641 => "I2C SDA 2",    // Druga magistrala I2C (np. ekspandery boneIO)
 			1376 => "WS2812",    // Addressable LEDs such as WS281X or Neopixel
 			1056 => "IRsend",    // IR Transmitter LED
 			160 => "Switch 1",    // Switch, internal pull-up resistor
@@ -539,6 +544,7 @@ class GPIO
 			5731 => "Option a 4",    // Enable CCLoader using Zigbee Rx/Tx/Rst Gpios
 			// => "Ftc532",    // FTC532 touch controller serial input
 			6336 => "ADC pH",    // Analog PH sensor
+			12000 => "ADC Pin",    // Pomiar analogowy SuplaDeviceGUI (kod własny, nie Tasmota)
 			// => "Bs814 Clk",    // Bs814 Clock
 			// => "Bs814 Dat",    // Bs814 Data
 			// => "Wiegand D0",    // Wiegand data lines
@@ -730,10 +736,13 @@ class GPIO
 		//"Binary_i 4" => ["SUPLA_LIMIT_SWITCH"],
 		"I2C SCL" => [],
 		"I2C SDA" => [],
+		"I2C SCL 2" => [],
+		"I2C SDA 2" => [],
 		"ADE7953_IRQ" => ["SUPLA_ADE7953"],
 		"ETH POWER" => ["SUPLA_WT32_ETH01_LAN8720"],
 		"ETH MDC" => ["SUPLA_WT32_ETH01_LAN8720"],
 		"ETH MDIO" => ["SUPLA_WT32_ETH01_LAN8720"],
+		"ADC Pin" => ["SUPLA_ADC"],
 	];
 	//@formatter:on
 	
