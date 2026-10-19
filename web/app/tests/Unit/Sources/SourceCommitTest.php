@@ -80,14 +80,14 @@ final class SourceCommitTest extends TestCase
     public function testAdresApi(): void
     {
         self::assertSame(
-            'https://api.github.com/repos/krycha88/SuplaDeviceGUI/commits/main',
-            SourceCommit::apiUrl('https://github.com/krycha88/SuplaDeviceGUI.git', 'main'),
+            'https://api.github.com/repos/krycha88/GUI-Generic-NX/commits/main',
+            SourceCommit::apiUrl('https://github.com/krycha88/GUI-Generic-NX.git', 'main'),
         );
         self::assertSame(
-            'https://api.github.com/repos/Goral64/SuplaDeviceGUI/commits/fix/4-backup',
-            SourceCommit::apiUrl('https://github.com/Goral64/SuplaDeviceGUI', 'fix/4-backup'),
+            'https://api.github.com/repos/Goral64/GUI-Generic-NX/commits/fix/4-backup',
+            SourceCommit::apiUrl('https://github.com/Goral64/GUI-Generic-NX', 'fix/4-backup'),
         );
-        self::assertNull(SourceCommit::apiUrl('git@github.com:krycha88/SuplaDeviceGUI.git', 'main'));
-        self::assertNull(SourceCommit::apiUrl('https://github.com/krycha88/SuplaDeviceGUI.git', ''));
+        self::assertNull(SourceCommit::apiUrl('git@github.com:krycha88/GUI-Generic-NX.git', 'main'));
+        self::assertNull(SourceCommit::apiUrl('https://github.com/krycha88/GUI-Generic-NX.git', ''));
     }
 }

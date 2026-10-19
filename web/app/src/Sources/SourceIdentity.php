@@ -25,11 +25,11 @@ use function unlink;
 final class SourceIdentity
 {
     /** Nazwa projektu w komunikatach */
-    public const PROJECT = 'SuplaDeviceGUI';
+    public const PROJECT = 'GUI-Generic-NX';
 
     /** Początkowe commity projektu => skąd pochodzą */
     public const ROOTS = [
-        '418aee2c6ab0c04a5f49571d2d70d09c9bdb7441' => 'krycha88/SuplaDeviceGUI, Initial commit 2026-03-12',
+        '418aee2c6ab0c04a5f49571d2d70d09c9bdb7441' => 'krycha88/GUI-Generic-NX (dawniej SuplaDeviceGUI), Initial commit 2026-03-12',
     ];
 
     /** Plik w .git źródeł: commit odniesienia potwierdzony przy synchronizacji (czyta go skrypt kolejki) */

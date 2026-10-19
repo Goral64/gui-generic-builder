@@ -26,8 +26,8 @@ final class SourceTargetTest extends TestCase
 
     public function testCloneUrlWithToken(): void
     {
-        $target = new SourceTarget('gg', 'lib', 'https://github.com/krycha88/SuplaDeviceGUI.git', 'main', 'ghp_sekret');
+        $target = new SourceTarget('gg', 'lib', 'https://github.com/krycha88/GUI-Generic-NX.git', 'main', 'ghp_sekret');
 
-        self::assertSame('https://ghp_sekret@github.com/krycha88/SuplaDeviceGUI.git', $target->cloneUrl());
+        self::assertSame('https://ghp_sekret@github.com/krycha88/GUI-Generic-NX.git', $target->cloneUrl());
     }
 }

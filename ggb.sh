@@ -486,7 +486,7 @@ cmd_install() {
     info "Źródła GUI-Generic"
     local repository branch_gg token
     if [ "$branch" = "$BRANCH_NEW" ]; then
-        repository="https://github.com/krycha88/SuplaDeviceGUI"; branch_gg="main"
+        repository="https://github.com/krycha88/GUI-Generic-NX"; branch_gg="main"
     else
         repository="https://github.com/krycha88/GUI-Generic"; branch_gg="master"
     fi

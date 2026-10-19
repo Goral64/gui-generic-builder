@@ -225,7 +225,7 @@ final class SourcesSyncTest extends TestCase
             // Zmiana ustawień na inny projekt: źródła i adres bez zmian, tryb niedostępny z powodem
             $_SERVER['GITHUB_GG'] = $dataDir . '/obcy.git';
             $report = $sync->sync('test')->toArray();
-            self::assertStringContainsString('nie jest projektem SuplaDeviceGUI ani jego forkiem', $this->message($report, 'gg'));
+            self::assertStringContainsString('nie jest projektem GUI-Generic-NX ani jego forkiem', $this->message($report, 'gg'));
             self::assertFalse($report['ok']);
             self::assertSame($root, trim((string) shell_exec('git -C ' . escapeshellarg($gg) . ' rev-parse HEAD')));
             self::assertSame($dataDir . '/projekt.git', trim((string) shell_exec('git -C ' . escapeshellarg($gg) . ' remote get-url origin')));
@@ -243,7 +243,7 @@ final class SourcesSyncTest extends TestCase
             exec('rm -rf ' . escapeshellarg($gg));
             $_SERVER['GITHUB_GG'] = $dataDir . '/obcy.git';
             $report = $sync->sync('test')->toArray();
-            self::assertStringContainsString('nie jest projektem SuplaDeviceGUI', $this->message($report, 'gg'));
+            self::assertStringContainsString('nie jest projektem GUI-Generic-NX', $this->message($report, 'gg'));
             self::assertDirectoryDoesNotExist($gg);
             self::assertSame(SourceUnavailablePage::PREPARING, SourceMode::Main->unavailableReason($dataDir, $this->provider()));
         } finally {
