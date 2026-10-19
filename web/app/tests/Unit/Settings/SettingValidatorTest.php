@@ -68,13 +68,13 @@ final class SettingValidatorTest extends TestCase
      */
     public static function builderHosts(): iterable
     {
-        yield 'produkcja' => ['gui-generic-builder-dev.supla.io', true];
+        yield 'produkcja' => ['gui-generic-builder-new.supla.io', true];
         yield 'test' => ['gui-generic-builder.goral.me', true];
         yield 'port' => ['localhost:8017', true];
         yield 'adres IP' => ['192.0.2.10:8017', true];
         yield '63 znaki' => [str_repeat('a', 63), true];
         yield '64 znaki' => [str_repeat('a', 64), false];
-        yield 'z protokołem' => ['http://gui-generic-builder-dev.supla.io', false];
+        yield 'z protokołem' => ['http://gui-generic-builder-new.supla.io', false];
         yield 'z ukośnikiem' => ['localhost:8017/', false];
         yield 'podkatalog' => ['host.pl/ggb', false];
         yield 'cudzysłów' => ['a"b', false];

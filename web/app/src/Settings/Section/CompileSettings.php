@@ -52,8 +52,8 @@ final class CompileSettings implements SettingsSectionInterface
                 // (bufor hosta 64 B w firmware, static_assert w SDG); znaki ograniczone, bo wartość trafia do polecenia
                 // kompilacji
                 pattern: '#^(?=.{1,63}$)[A-Za-z0-9.-]+(:[0-9]{1,5})?$#',
-                help: 'Host, z którego firmware SuplaDeviceGUI pobiera aktualizacje (flaga OTA_BUILDER_HOST), np. '
-                    . 'gui-generic-builder-dev.supla.io albo localhost:8017 — bez protokołu i ukośnika, najwyżej 63 '
+                help: 'Host, z którego firmware GUI-Generic-NX pobiera aktualizacje (flaga OTA_BUILDER_HOST), np. '
+                    . 'gui-generic-builder-new.supla.io albo localhost:8017 — bez protokołu i ukośnika, najwyżej 63 '
                     . 'znaki. Protokół firmware dobiera samo (ESP32 https, ESP8266 i Stage2 http), port dotyczy tego '
                     . 'protokołu. Puste: adres wpisany w firmware. Zmiana dotyczy nowych kompilacji; gotowe firmware '
                     . 'zachowują poprzedni host do zmiany builder.build_version.',

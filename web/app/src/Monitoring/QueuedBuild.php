@@ -3,7 +3,8 @@
 /**
  * GUI-Generic Builder
  * QueuedBuild.php — zlecenie kompilacji odczytane z pliku w katalogu danych
- * Nazwa pliku: bv<wersja buildera>_gv<wersja GUI>_<język>_<hash>.sh[.run|.test]
+ * Nazwa pliku: [<tryb>_]bv<wersja buildera>_gv<wersja GUI>_<język>_<hash>.sh[.run|.test]
+ * (tryb: test, fork, fork-test; tryb główny bez przedrostka)
  * @author Goral64
  */
 
@@ -61,7 +62,7 @@ final readonly class QueuedBuild
             return null;
         }
 
-        if (preg_match('/^bv(?<builder>[^_]+)_gv(?<gui>[^_]+)_(?<lang>[^_]+)_(?<hash>[0-9a-f]+)\.sh/', $name, $matches) !== 1) {
+        if (preg_match('/^(?:[a-z-]+_)?bv(?<builder>[^_]+)_gv(?<gui>[^_]+)_(?<lang>[^_]+)_(?<hash>[0-9a-f]+)\.sh/', $name, $matches) !== 1) {
             return null;
         }
 

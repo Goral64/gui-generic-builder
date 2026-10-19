@@ -41,6 +41,18 @@ final class QueuedBuildTest extends TestCase
         self::assertSame('26.09.01', $item->guiVer);
     }
 
+    public function testZlecenieTrybuZPrzedrostkiem(): void
+    {
+        $item = QueuedBuild::fromFile('/app_data/fork-test_bv26.10.03-26.10.18_gvNEW26.10.19.1_en_15de976391cbdf26267cbfafa85770e7.sh.run', 1);
+
+        self::assertNotNull($item);
+        self::assertSame(QueuedBuild::STATE_RUNNING, $item->state);
+        self::assertSame('15de976391cbdf26267cbfafa85770e7', $item->hash);
+        self::assertSame('26.10.03-26.10.18', $item->builderVer);
+        self::assertSame('NEW26.10.19.1', $item->guiVer);
+        self::assertSame('en', $item->lang);
+    }
+
     public function testPlikiSpozaKolejkiSaPomijane(): void
     {
         self::assertNull(QueuedBuild::fromFile('/app_data/guiVer-rm.sh', 1), 'skrypt aktualizacji nie jest zleceniem');
