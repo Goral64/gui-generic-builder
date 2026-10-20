@@ -34,6 +34,8 @@ final class TaskRegistry
         'close_orphan_runs' => ['app:build:interrupted', '--orphans'],
         // Zgłoszenia problemów z konwerterem konfiguracji starsze niż 180 dni
         'clean_converter_feedback' => ['app:maintenance:clean-converter-feedback'],
+        // Tylko zlecenie — wdrożenie wykonuje deploy/auto-update.sh na hoście, wynik odbiera SchedulerTickHandler
+        'builder_update' => ['app:builder:update-request'],
     ];
 
     /**

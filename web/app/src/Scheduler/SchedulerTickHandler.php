@@ -3,21 +3,26 @@
 /**
  * GUI-Generic Builder
  * SchedulerTickHandler.php — co minutę: plik ustawień dla automation, stan usług dla panelu,
- * brakujący katalog Arduino w bazie, zlecenia synchronizacji źródeł i zlecenia „uruchom teraz” z panelu
+ * brakujący katalog Arduino w bazie, zlecenia synchronizacji źródeł i zlecenia „uruchom teraz” z panelu,
+ * wynik aktualizacji buildera z deploy/auto-update.sh
  * @author Goral64
  */
 
 namespace App\Scheduler;
 
 use App\Arduino\CoreInstaller;
+use App\Deploy\AutoUpdate;
 use App\Monitoring\StatusCollector;
 use App\Monitoring\StatusStore;
+use App\Notification\AdminNotifier;
+use App\Panel\ActivityLogger;
 use App\Repository\ScheduleTaskStatusRepository;
 use App\Settings\SettingsProvider;
 use App\Sources\SourcesSync;
 use App\State\StateStore;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
+use function mb_substr;
 
 #[AsMessageHandler]
 final class SchedulerTickHandler
@@ -36,6 +41,9 @@ final class SchedulerTickHandler
         private readonly StateStore $state,
         private readonly CompileLimit $compileLimit,
         private readonly CoreInstaller $coreInstaller,
+        private readonly AutoUpdate $autoUpdate,
+        private readonly ActivityLogger $activity,
+        private readonly AdminNotifier $notifier,
     ) {}
 
     public function __invoke(SchedulerTick $message): void
@@ -44,6 +52,7 @@ final class SchedulerTickHandler
         $this->state->reset();
         $this->compileLimit->write();
         $this->writeStatus();
+        $this->recordUpdateResult();
 
         // Pierwsze uruchomienie (świeża instalacja, wdrożenie P1) — katalogu Arduino nie ma jeszcze w bazie
         $catalog = ['make_cores' => StateStore::ARDUINO_CORES, 'make_boards' => StateStore::ARDUINO_BOARDS];
@@ -71,6 +80,32 @@ final class SchedulerTickHandler
                 $this->runner->run($status->getTask(), $requestedBy);
             }
         }
+    }
+
+    /**
+     * Wynik aktualizacji buildera wykonanej na hoście — do stanu zadania builder_update, dziennika i poczty
+     * (zlecający zwykle nie ma dostępu do serwera, więc wiadomość także po udanej aktualizacji).
+     */
+    private function recordUpdateResult(): void
+    {
+        if (!$this->settings->isDatabaseAvailable()) {
+            return;
+        }
+        $result = $this->autoUpdate->takeResult();
+        if ($result === null) {
+            return;
+        }
+
+        $message = $result['message'] . "\n\n" . $result['log'];
+        $status = $this->statuses->get('builder_update');
+        $status->finish($result['ok'], mb_substr($message, 0, 4000), $result['duration_ms']);
+        $this->statuses->save($status);
+
+        $this->activity->log($result['ok'] ? 'builder.updated' : 'builder.update_failed', $result['id'], $result['message'], $result['actor']);
+        $this->notifier->notify(
+            ($result['ok'] ? 'Aktualizacja buildera: ' : 'Błąd aktualizacji buildera: ') . $result['message'],
+            "Zlecenie: {$result['id']}\nZlecił: {$result['actor']}\n\n{$result['log']}",
+        );
     }
 
     /**

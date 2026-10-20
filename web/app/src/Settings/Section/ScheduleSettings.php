@@ -48,6 +48,7 @@ final class ScheduleSettings implements SettingsSectionInterface
             'clean_monitoring' => ['Czyszczenie historii monitoringu', '40 2 * * *'],
             'close_orphan_runs' => ['Zamykanie osieroconych wpisów historii kompilacji', '*/5 * * * *'],
             'clean_converter_feedback' => ['Usuwanie zgłoszeń konwertera starszych niż 180 dni', '45 2 * * *'],
+            'builder_update' => ['Aktualizacja buildera z GitHuba (wykonuje deploy/auto-update.sh z crona na hoście)', ''],
         ];
 
         $definitions = [];

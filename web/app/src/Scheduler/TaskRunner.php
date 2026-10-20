@@ -46,7 +46,7 @@ final class TaskRunner
     public function run(string $task, string $actor = self::SCHEDULE_ACTOR): bool
     {
         $command = $this->registry->command($task);
-        if ($task === 'sources_sync') {
+        if ($task === 'sources_sync' || $task === 'builder_update') {
             $command[] = '--actor=' . $actor;
         }
 
