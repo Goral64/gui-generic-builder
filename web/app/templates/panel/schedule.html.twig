@@ -21,7 +21,16 @@
             {% for task in tasks %}
                 {% set status = task.status %}
                 <tr>
-                    <td>{{ task.label }}<span class="key">{{ task.key }}</span></td>
+                    <td>
+                        {{ task.label }}<span class="key">{{ task.key }}</span>
+                        {% if task.key == 'builder_update' %}
+                            {% if updateRunnerAlive %}
+                                <span class="muted">skrypt na serwerze działa</span>
+                            {% else %}
+                                <strong class="error">skrypt na serwerze nie działa — zlecenie skończy się błędem</strong>
+                            {% endif %}
+                        {% endif %}
+                    </td>
                     <td><code>{{ task.cron ?: '—' }}</code>{% if task.cron == '' %} <span class="muted">wyłączone</span>{% endif %}</td>
                     <td>{{ task.next ? task.next|date('Y-m-d H:i') : '—' }}</td>
                     <td>
