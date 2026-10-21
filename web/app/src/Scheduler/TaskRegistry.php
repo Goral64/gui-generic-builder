@@ -32,6 +32,8 @@ final class TaskRegistry
         'clean_monitoring' => ['app:maintenance:clean-monitoring'],
         // Wpisy historii „w toku” bez zadania w kolejce (padł skrypt kolejki, kompilacja się dokończyła)
         'close_orphan_runs' => ['app:build:interrupted', '--orphans'],
+        // Tylko zlecenie — wdrożenie wykonuje deploy/auto-update.sh na hoście, wynik odbiera SchedulerTickHandler
+        'builder_update' => ['app:builder:update-request'],
     ];
 
     /**

@@ -47,6 +47,7 @@ final class ScheduleSettings implements SettingsSectionInterface
             'install_cores' => ['Instalacja wersji rdzeni Arduino (wybór na stronie Rdzenie Arduino)', ''],
             'clean_monitoring' => ['Czyszczenie historii monitoringu', '40 2 * * *'],
             'close_orphan_runs' => ['Zamykanie osieroconych wpisów historii kompilacji', '*/5 * * * *'],
+            'builder_update' => ['Aktualizacja buildera z GitHuba (wykonuje deploy/auto-update.sh z crona na hoście)', ''],
         ];
 
         $definitions = [];

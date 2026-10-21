@@ -68,6 +68,10 @@ services:
     App\EspWebTools\:
         resource: '../src/EspWebTools/'
 
+    # Aktualizacja buildera na zlecenie z panelu (wykonuje deploy/auto-update.sh na hoście)
+    App\Deploy\:
+        resource: '../src/Deploy/'
+
     # Monitoring: stan kontenerów, dysku i bazy (zbiera scheduler, czyta panel)
     App\Monitoring\:
         resource: '../src/Monitoring/'

@@ -8,6 +8,7 @@
 
 namespace App\Controller\Panel;
 
+use App\Deploy\AutoUpdate;
 use App\Panel\ActivityLogger;
 use App\Repository\ScheduleTaskStatusRepository;
 use App\Scheduler\MaintenanceSchedule;
@@ -38,6 +39,7 @@ class ScheduleController extends AbstractController
         private readonly ScheduleTaskStatusRepository $statuses,
         private readonly SettingsProvider $settings,
         private readonly ActivityLogger $activity,
+        private readonly AutoUpdate $autoUpdate,
         #[Autowire('%app.data_dir%')]
         private readonly string $dataDir,
     ) {}
@@ -71,6 +73,7 @@ class ScheduleController extends AbstractController
             'tasks' => $tasks,
             'lastTick' => $lastTick,
             'alive' => $lastTick !== null && time() - $lastTick < self::ALIVE_SECONDS,
+            'updateRunnerAlive' => $this->autoUpdate->runnerAlive(),
         ]);
     }
 
