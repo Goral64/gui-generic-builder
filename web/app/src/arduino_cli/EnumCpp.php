@@ -15,12 +15,19 @@ class EnumCpp
 		$index = 0;
 		foreach($enumArray as $enumLine)
 		{
-			if(\preg_match("/\s*([^\s]+)\s*=\s*(-*\d+),*/", $enumLine, $m))
+			// Linie preprocesora (#ifdef, #else, #endif) i komentarze nie są elementami enuma;
+			// przy #ifdef zostają wartości ze wszystkich gałęzi
+			$enumLine = trim((string) preg_replace("#//.*$#", "", $enumLine));
+			if($enumLine === "" || $enumLine[0] === "#")
+			{
+				continue;
+			}
+			if(\preg_match("/^([A-Za-z_]\w*)\s*=\s*(-?\d+)\s*,?$/", $enumLine, $m))
 			{
 				$enum[$m[2]] = $m[1];
 				$index = $m[2];
 			}
-			else if(\preg_match("/\s*([^\s]+)\s*,*/", $enumLine, $m))
+			else if(\preg_match("/^([A-Za-z_]\w*)\s*,?$/", $enumLine, $m))
 			{
 				$index++;
 				$enum[$index] = $m[1];

@@ -208,8 +208,8 @@ class JsonBoard
                 continue;
             }
             else {
-                $function = GPIO::IO[$this->format][$gpio] ?? $gpio;
-                if(isset(GPIO::getRegistered()[$this->format][$gpio])) {
+                $function = GPIO::getFunction($this->format, $gpio, $this->cpu);
+                if(GPIO::isRegistered($this->format, $gpio, $this->cpu)) {
                     if(isset(GPIO::OPTION[$function])) {
                         $this->options = array_merge($this->options, GPIO::OPTION[$function]);
                     }
@@ -497,7 +497,7 @@ class JsonBoard
                 continue;
             }
             else {
-                $function = GPIO::IO[$format][$gpio] ?? $gpio;
+                $function = GPIO::getFunction($format, $gpio, $cpu);
                 if(isset(GPIO::OPTION[$function])) {
                     $options = array_merge($options, GPIO::OPTION[$function]);
                 }

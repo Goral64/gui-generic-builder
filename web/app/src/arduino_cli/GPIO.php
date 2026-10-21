@@ -33,6 +33,10 @@ class GPIO
 	];
 	// Funkcja szablonu „ADC Pin” (SUPLA_ADC) — kod własny SuplaDeviceGUI, na ESP8266 tylko A0, na ESP32 piny ADC1
 	public const ADC_PIN = 12000;
+	// BL0942 Rx: kod zależny od układu (w SuplaDeviceGUI #ifdef ARDUINO_ARCH_ESP8266), obsługiwane 8 kolejnych kodów
+	public const BL0942_RX = [CPU::ESP8266 => 7520, CPU::ESP8285 => 7520];
+	public const BL0942_RX_ESP32 = 8160;
+	public const BL0942_RX_COUNT = 8;
 	public const A0 = [
 		JsonBoard::FORMAT_OLD => [
 			0 => "None",
@@ -447,7 +451,7 @@ class GPIO
 			3072 => "CSE7766 Tx",    // CSE7766 Single Phase Energy Monitor Chip Tx pin
 			3104 => "CSE7766 Rx",    // CSE7766 Single Phase Energy Monitor Chip Rx pin
 			3136 => "ALux IrRcv",    // AriLux RGB Controller IR receive (Input)
-			3200 => "Serial Tx",    // Serial Transfer pin
+			3200 => "BL0939 Tx",    // W Tasmocie Serial Tx; SuplaDeviceGUI używa tego kodu dla BL0939 Tx
 			3232 => "Serial Rx",    // Serial Receive pin
 			3264 => "Rotary A 1",    // Rotary Encoder (Mi Desk Lamp)
 			3296 => "Rotary B 1",    // Rotary Encoder (Mi Desk Lamp)
@@ -458,7 +462,7 @@ class GPIO
 			3456 => "ADE7953_IRQ",    // ADE7953 IRQ
 			544 => "LedLink",    // Device Status LED
 			576 => "LedLinki",    // Device Status LED, inverted
-			3168 => "ALux IrSel",    // For AriLux devices - switches between IR/RF mode
+			3168 => "ALux IrSel",   // For AriLux devices - switches between IR/RF mode
 			480 => "Buzzer",    // Sonoff iFan03 Buzzer
 			512 => "Buzzeri",    // Sonoff iFan03 Buzzer inverted
 			1024 => "OLED Reset",    // OLED Display Reset
@@ -545,6 +549,16 @@ class GPIO
 			// => "Ftc532",    // FTC532 touch controller serial input
 			6336 => "ADC pH",    // Analog PH sensor
 			12000 => "ADC Pin",    // Pomiar analogowy SuplaDeviceGUI (kod własny, nie Tasmota)
+			7296 => "CSE7761 Tx",    // CSE7761 Single Phase Energy Monitor Chip Tx pin
+			7328 => "CSE7761 Rx",    // CSE7761 Single Phase Energy Monitor Chip Rx pin
+			8128 => "BL0939 Rx",    // BL0939 Dual Channel Energy Monitor Chip Rx pin
+			// BL0942 Rx ma kod zależny od układu — GPIO::BL0942_RX
+			60000 => "SPI MOSI",    // Wyświetlacz TFT ILI9341 (kody własne SuplaDeviceGUI)
+			60001 => "SPI SCK",
+			60002 => "TFT CS",
+			60003 => "TFT DC",
+			60004 => "TFT RST",
+			60005 => "TFT BL",
 			// => "Bs814 Clk",    // Bs814 Clock
 			// => "Bs814 Dat",    // Bs814 Data
 			// => "Wiegand D0",    // Wiegand data lines
@@ -667,6 +681,7 @@ class GPIO
 		"Led_i 3" => ["SUPLA_RELAY"],
 		"Led_i 4" => ["SUPLA_RELAY"],
 		"PZEM0XX Tx" => ["SUPLA_PZEM"],
+		"PZEM004 Rx" => ["SUPLA_PZEM"],
 		"SDMx20 Tx" => ["SUPLA_SDM_ENERGU_METER"],
 		"SDMx20 Rx" => ["SUPLA_SDM_ENERGU_METER"],
 		"SDM630 Tx" => ["SUPLA_SDM_ENERGU_METER"],
@@ -704,6 +719,17 @@ class GPIO
 		"BL0937 CF" => ["SUPLA_HLW8012"],
 		"CSE7766 Tx" => ["SUPLA_CSE7766"],
 		"CSE7766 Rx" => ["SUPLA_CSE7766"],
+		"CSE7761 Tx" => ["SUPLA_CSE7761"],
+		"CSE7761 Rx" => ["SUPLA_CSE7761"],
+		"BL0939 Tx" => ["SUPLA_BL0939"],
+		"BL0939 Rx" => ["SUPLA_BL0939"],
+		"BL0942 Rx" => ["SUPLA_BL0942"],
+		"SPI MOSI" => ["SUPLA_TFT_ILI9341"],
+		"SPI SCK" => ["SUPLA_TFT_ILI9341"],
+		"TFT CS" => ["SUPLA_TFT_ILI9341"],
+		"TFT DC" => ["SUPLA_TFT_ILI9341"],
+		"TFT RST" => ["SUPLA_TFT_ILI9341"],
+		"TFT BL" => ["SUPLA_TFT_ILI9341"],
 		"LedLink" => [],
 		"LedLinki" => [],
 		"Button_d 1" => ["SUPLA_BUTTON"],
@@ -827,6 +853,52 @@ class GPIO
 	{
 		$new = [];
 		$this->new = $new;
+	}
+	
+	/**
+	 * Nazwa funkcji szablonu (klucz GPIO::OPTION) z uwzględnieniem kodów zależnych od układu;
+	 * nieznany kod wraca bez zmian.
+	 */
+	public static function getFunction(?string $format, mixed $gpio, ?string $cpu): mixed
+	{
+		if(self::isBl0942Rx($format, $gpio, $cpu))
+		{
+			return "BL0942 Rx";
+		}
+		if(!is_int($gpio) && !is_string($gpio))
+		{
+			return $gpio;
+		}
+		return self::IO[$format ?? ''][$gpio] ?? $gpio;
+	}
+	
+	/**
+	 * Czy firmware obsługuje kod funkcji szablonu (enumy w src/template/tasmota_functions.h).
+	 */
+	public static function isRegistered(?string $format, mixed $gpio, ?string $cpu): bool
+	{
+		$registered = self::getRegistered()[$format ?? ''] ?? [];
+		if(!is_array($registered) || (!is_int($gpio) && !is_string($gpio)))
+		{
+			return false;
+		}
+		if(self::isBl0942Rx($format, $gpio, $cpu))
+		{
+			return isset($registered[self::bl0942Rx($cpu)]);
+		}
+		// Kod BL0942 drugiego układu (parser bierze obie gałęzie #ifdef) — firmware go nie zna
+		return isset($registered[$gpio]) && $registered[$gpio] !== "NewBL0942Rx";
+	}
+	
+	public static function bl0942Rx(?string $cpu): int
+	{
+		return self::BL0942_RX[$cpu ?? ''] ?? self::BL0942_RX_ESP32;
+	}
+	
+	private static function isBl0942Rx(?string $format, mixed $gpio, ?string $cpu): bool
+	{
+		$base = self::bl0942Rx($cpu);
+		return $format === JsonBoard::FORMAT_NEW && is_int($gpio) && $gpio >= $base && $gpio < $base + self::BL0942_RX_COUNT;
 	}
 	
 	public static function translateFromOld2New(array $gpios, $flag): array
