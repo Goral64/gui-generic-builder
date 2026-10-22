@@ -47,7 +47,6 @@ final class Paths
     public static function initOther(): void
     {
         define("SRC_DIR", INSTALL_DIR . "/src");
-        define("LANG_DIR", SRC_DIR . "/language");
         define("CODE_DIR", DATA_DIR . "/code");
         define("GUI_GENERIC_LIBS", CODE_DIR . "/lib");
         define("GUI_GENERIC", CODE_DIR . "/GUI-Generic");

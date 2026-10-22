@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ F('CONV_TITLE') }}{{ isProduction ? '' : ' [DEV]' }}{{ isTest ? ' [TEST]' : '' }}{{ isFork ? ' [FORK]' : '' }}{% endblock %}
+{% block title %}{{ 'converter.title'|trans }}{{ isProduction ? '' : ' [DEV]' }}{{ isTest ? ' [TEST]' : '' }}{{ isFork ? ' [FORK]' : '' }}{% endblock %}
 
 {% block head %}
 <script src="/scripts/converter.js?ts={{ 'now'|date('U') }}" type="module"></script>
@@ -26,7 +26,7 @@
     {# Pasek z donacją i flagami języków #}
     <div class="top-info">
         <form action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_blank" id="paypal">
-            <em class="paypal-label">{{ F('PAYPAL') }}</em><br>
+            <em class="paypal-label">{{ 'donate.text'|trans }}</em><br>
             {% if lang == 'pl' %}
             <a href="https://buycoffee.to/gui-generic-and-builder" target="_blank">
                 <img src="/img/postaw_kawe.svg" alt="Postaw nam kawę na buycoffee.to" class="img-donation-sm">
@@ -37,7 +37,7 @@
             </a>
             {% endif %}
             <a href="https://paypal.me/GUIGenericIBuilder?country.x={{ paypalLang }}&locale.x={{ paypalLocale }}" target="_blank">
-                <img src="/img/paypal_btn.svg" alt="{{ F('PAYPAL_ALT') }}" class="img-donation-sm">
+                <img src="/img/paypal_btn.svg" alt="{{ 'donate.paypal_alt'|trans }}" class="img-donation-sm">
             </a>
         </form>
         <div class="flags-and-flash-info">
@@ -49,30 +49,30 @@
         </div>
     </div>
 
-    <h1>{{ F('CONV_TITLE') }}</h1>
+    <h1>{{ 'converter.title'|trans }}</h1>
 
     <div class="box">
-        <h3>{{ F('CONV_HOW') }}</h3>
-        <p class="converter-text">{{ F('CONV_INTRO') }}</p>
+        <h3>{{ 'converter.how'|trans }}</h3>
+        <p class="converter-text">{{ 'converter.intro'|trans }}</p>
         <ol class="steps-list converter-steps">
-            <li>{{ F('CONV_STEP1') }}</li>
-            <li>{{ F('CONV_STEP2') }}</li>
-            <li>{{ F('CONV_STEP3') }}</li>
-            <li>{{ F('CONV_STEP4') }}</li>
+            <li>{{ 'converter.step1'|trans }}</li>
+            <li>{{ 'converter.step2'|trans }}</li>
+            <li>{{ 'converter.step3'|trans }}</li>
+            <li>{{ 'converter.step4'|trans }}</li>
         </ol>
-        <p class="converter-text converter-important">{{ F('CONV_BACKUP') }}</p>
-        <p class="converter-text converter-important">{{ F('CONV_FLASH') }}</p>
-        <p class="converter-text converter-note">{{ F('CONV_PRIVACY') }}</p>
+        <p class="converter-text converter-important">{{ 'converter.backup'|trans }}</p>
+        <p class="converter-text converter-important">{{ 'converter.flash'|trans }}</p>
+        <p class="converter-text converter-note">{{ 'converter.privacy'|trans }}</p>
         <p class="converter-text converter-note" id="conv-version"></p>
     </div>
 
     <div class="box">
-        <h3>{{ F('CONV_FILE') }}</h3>
+        <h3>{{ 'converter.file'|trans }}</h3>
         <div class="form-field">
             <input type="file" id="conv-file" accept=".dat">
         </div>
         <div class="form-field right-checkbox hidden" id="conv-at-field">
-            <label for="conv-at">{{ F('CONV_AT') }}</label>
+            <label for="conv-at">{{ 'converter.at'|trans }}</label>
             <label>
                 <span class="switch">
                     <input type="checkbox" id="conv-at">
@@ -80,43 +80,43 @@
                 </span>
             </label>
         </div>
-        <p class="converter-text converter-note hidden" id="conv-at-note">{{ F('CONV_AT_DET') }}</p>
+        <p class="converter-text converter-note hidden" id="conv-at-note">{{ 'converter.at_det'|trans }}</p>
         <p class="converter-error hidden" id="conv-error"></p>
     </div>
 
     <div id="conv-result" class="hidden">
         <div class="box">
-            <h3>{{ F('CONV_SUMMARY') }}</h3>
+            <h3>{{ 'converter.summary'|trans }}</h3>
             <table class="converter-table" id="conv-summary"></table>
         </div>
 
         <div class="box">
-            <h3>{{ F('CONV_CHANNELS') }}</h3>
+            <h3>{{ 'converter.channels'|trans }}</h3>
             <table class="converter-table" id="conv-channels"></table>
         </div>
 
         <div class="box hidden" id="conv-warnings-box">
-            <h3>{{ F('CONV_WARNINGS') }}</h3>
+            <h3>{{ 'converter.warnings'|trans }}</h3>
             <ul class="converter-warnings" id="conv-warnings"></ul>
         </div>
 
-        <button type="button" id="conv-download">{{ F('CONV_DOWNLOAD') }}</button>
+        <button type="button" id="conv-download">{{ 'converter.download'|trans }}</button>
     </div>
 
     {# Zgłoszenie problemu — widoczne po wczytaniu pliku, także gdy konwersja się nie udała #}
     <div class="box hidden" id="conv-feedback">
-        <h3>{{ F('CONV_FB_TITLE') }}</h3>
-        <p class="converter-text">{{ F('CONV_FB_INTRO') }}</p>
+        <h3>{{ 'converter.fb_title'|trans }}</h3>
+        <p class="converter-text">{{ 'converter.fb_intro'|trans }}</p>
         <div class="form-field converter-field">
-            <label for="conv-fb-description">{{ F('CONV_FB_DESCRIPTION') }}</label>
-            <textarea id="conv-fb-description" maxlength="4000" rows="5" placeholder="{{ F('CONV_FB_DESCRIPTION_HINT') }}"></textarea>
+            <label for="conv-fb-description">{{ 'converter.fb_description'|trans }}</label>
+            <textarea id="conv-fb-description" maxlength="4000" rows="5" placeholder="{{ 'converter.fb_description_hint'|trans }}"></textarea>
         </div>
         <div class="form-field converter-field">
-            <label for="conv-fb-nick">{{ F('CONV_FB_NICK') }}</label>
+            <label for="conv-fb-nick">{{ 'converter.fb_nick'|trans }}</label>
             <input type="text" id="conv-fb-nick" maxlength="64" autocomplete="nickname">
         </div>
         <div class="form-field right-checkbox">
-            <label for="conv-fb-consent">{{ F('CONV_FB_CONSENT') }}</label>
+            <label for="conv-fb-consent">{{ 'converter.fb_consent'|trans }}</label>
             <label>
                 <span class="switch">
                     <input type="checkbox" id="conv-fb-consent">
@@ -124,13 +124,13 @@
                 </span>
             </label>
         </div>
-        <p class="converter-text"><a href="#" id="conv-fb-preview" class="converter-link">{{ F('CONV_FB_PREVIEW') }}</a></p>
+        <p class="converter-text"><a href="#" id="conv-fb-preview" class="converter-link">{{ 'converter.fb_preview'|trans }}</a></p>
         <div class="hidden" id="conv-fb-preview-box">
             <table class="converter-table" id="conv-fb-preview-table"></table>
-            <p class="converter-text converter-note"><a href="#" id="conv-fb-download" class="converter-link">{{ F('CONV_FB_DOWNLOAD') }}</a></p>
+            <p class="converter-text converter-note"><a href="#" id="conv-fb-download" class="converter-link">{{ 'converter.fb_download'|trans }}</a></p>
         </div>
         <div id="conv-fb-captcha"></div>
-        <button type="button" id="conv-fb-send">{{ F('CONV_FB_SEND') }}</button>
+        <button type="button" id="conv-fb-send">{{ 'converter.fb_send'|trans }}</button>
         <p class="converter-text hidden" id="conv-fb-status"></p>
     </div>
 

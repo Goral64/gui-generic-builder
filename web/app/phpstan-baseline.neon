@@ -1867,12 +1867,6 @@ parameters:
 			path: src/arduino_cli/Options.php
 
 		-
-			message: '#^Parameter \#1 \$key of method arduino_cli\\Translate\:\:addTranslation\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/arduino_cli/Options.php
-
-		-
 			message: '#^Parameter \#1 \$value of function count expects array\|Countable, mixed given\.$#'
 			identifier: argument.type
 			count: 1
@@ -2033,57 +2027,3 @@ parameters:
 			identifier: missingType.property
 			count: 1
 			path: src/arduino_cli/Options.php
-
-		-
-			message: '#^Function arduino_cli\\F\(\) has parameter \$tekst with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/arduino_cli/Translate.php
-
-		-
-			message: '#^Method arduino_cli\\Translate\:\:allTranslations\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/arduino_cli/Translate.php
-
-		-
-			message: '#^Method arduino_cli\\Translate\:\:getTranslation\(\) should return string but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/arduino_cli/Translate.php
-
-		-
-			message: '#^Parameter \#1 \$haystack of function str_contains expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/arduino_cli/Translate.php
-
-		-
-			message: '#^Parameter \#1 \$json of function json_decode expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/arduino_cli/Translate.php
-
-		-
-			message: '#^Parameter \#1 \$key of method arduino_cli\\Translate\:\:getTranslation\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/arduino_cli/Translate.php
-
-		-
-			message: '#^Parameter \#3 \$subject of function str_replace expects array\<string\>\|string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/arduino_cli/Translate.php
-
-		-
-			message: '#^Property arduino_cli\\Translate\:\:\$translations \(array\) does not accept mixed\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: src/arduino_cli/Translate.php
-
-		-
-			message: '#^Property arduino_cli\\Translate\:\:\$translations type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/arduino_cli/Translate.php

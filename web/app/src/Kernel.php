@@ -8,8 +8,10 @@ use App\Settings\SettingsProvider;
 use App\Settings\StandaloneSettingsFactory;
 use App\State\SourceVersionStore;
 use App\State\StateStore;
+use arduino_cli\Translate;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\HttpKernel\Kernel as BaseKernel;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 class Kernel extends BaseKernel
 {
@@ -45,6 +47,10 @@ class Kernel extends BaseKernel
         $versions = $container->has(SourceVersionStore::class) ? $container->get(SourceVersionStore::class) : null;
         if ($versions instanceof SourceVersionStore) {
             SourceVersionStore::setShared($versions);
+        }
+        $translator = $container->has('app.legacy_translator') ? $container->get('app.legacy_translator') : null;
+        if ($translator instanceof TranslatorInterface) {
+            Translate::setTranslator($translator);
         }
     }
 

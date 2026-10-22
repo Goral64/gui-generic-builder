@@ -29,7 +29,7 @@
     {# Pasek z donacją i flagami języków #}
     <div class="top-info">
         <form action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_blank" id="paypal">
-            <em class="paypal-label">{{ F('PAYPAL') }}</em><br>
+            <em class="paypal-label">{{ 'donate.text'|trans }}</em><br>
             {% if lang == 'pl' %}
             <a href="https://buycoffee.to/gui-generic-and-builder" target="_blank">
                 <img src="/img/postaw_kawe.svg" alt="Postaw nam kawę na buycoffee.to" class="img-donation-sm">
@@ -40,7 +40,7 @@
             </a>
             {% endif %}
             <a href="https://paypal.me/GUIGenericIBuilder?country.x={{ paypalLang }}&locale.x={{ paypalLocale }}" target="_blank">
-                <img src="/img/paypal_btn.svg" alt="{{ F('PAYPAL_ALT') }}" class="img-donation-sm">
+                <img src="/img/paypal_btn.svg" alt="{{ 'donate.paypal_alt'|trans }}" class="img-donation-sm">
             </a>
         </form>
         <div class="flags-and-flash-info">
@@ -58,34 +58,34 @@
 
     {# Kroki instalacji #}
     <div class="box">
-        <h3>{{ F('ESPWT_GUIDE') }}</h3>
+        <h3>{{ 'espwt.guide'|trans }}</h3>
         <ol class="steps-list">
-            <li>{{ F('ESPWT_STEP1') }}</li>
-            <li>{{ F('ESPWT_STEP2') }}</li>
-            <li>{{ F('ESPWT_STEP3') }}</li>
+            <li>{{ 'espwt.step1'|trans }}</li>
+            <li>{{ 'espwt.step2'|trans }}</li>
+            <li>{{ 'espwt.step3'|trans }}</li>
         </ol>
     </div>
 
     {# Wybór firmware #}
     <div class="box">
-        <h3>{{ F('ESPWT_SELECT_FIRMWARE') }}</h3>
+        <h3>{{ 'espwt.select_firmware'|trans }}</h3>
         <div class="form-field">
             <select name="board" id="sel-firmware">
-                <option disabled class="option-disabled">-- {{ F('ESP82xx') }} --</option>
-                <option value="/files/manifest.stage2-webgui.json">{{ F('Uploader dwuetapowy') }} (Stage2 WebGui)</option>
+                <option disabled class="option-disabled">-- ESP82xx --</option>
+                <option value="/files/manifest.stage2-webgui.json">{{ 'links.uploader'|trans }} (Stage2 WebGui)</option>
             </select>
         </div>
     </div>
 
     <esp-web-install-button id="inst">
         <i slot="unsupported" class="espwt-slot">
-            {{ F('ESPWT_UNSUPORTED') }}
-            <span class="d-inline not-supported-i hidden">{{ F('ESPWT_UNSUPORTED_EXT') }}</span>.
+            {{ 'espwt.unsupported'|trans }}
+            <span class="d-inline not-supported-i hidden">{{ 'espwt.unsupported_ios'|trans }}</span>.
         </i>
-        <button slot="activate">{{ F('ESPWT_INSTALL') }}</button>
+        <button slot="activate">{{ 'espwt.install'|trans }}</button>
     </esp-web-install-button>
 
-    <div class="powered-by">{{ F('ESPWT_POWERED_BY') }} <a href="https://esphome.github.io/esp-web-tools/" target="_blank">ESP Web Tools</a></div>
+    <div class="powered-by">{{ 'espwt.powered_by'|trans }} <a href="https://esphome.github.io/esp-web-tools/" target="_blank">ESP Web Tools</a></div>
 
 </div>
 

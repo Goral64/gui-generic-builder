@@ -52,6 +52,11 @@ services:
     App\State\SourceVersionStore:
         public: true
 
+    # Translator dla F() starego kodu (arduino_cli\Translate); pobierany z kontenera w App\Kernel::boot()
+    app.legacy_translator:
+        alias: translator
+        public: true
+
     # Panel administracyjny (dziennik działań, akcje)
     App\Panel\:
         resource: '../src/Panel/'

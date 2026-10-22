@@ -20,7 +20,6 @@ use App\Settings\StandaloneSettingsFactory;
 use App\State\SourceVersionStore;
 use App\State\StateStore;
 use arduino_cli\JsonBoardDefines;
-use arduino_cli\Translate;
 use Config\BoardVersions;
 use Config\Environment;
 use Config\ErrorHandler;
@@ -67,7 +66,6 @@ final class LegacyBootstrap
         Paths::initArduino();
         Paths::initOther();
         Version::init();
-        Translate::get(Languages::getCurrentLanguage());
         JsonBoardDefines::init();
     }
 

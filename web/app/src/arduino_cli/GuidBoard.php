@@ -56,18 +56,18 @@ class GuidBoard
             $guid = Guid::clean($guid);
             if($this->checkBoard($guid))
             {
-                $this->success = F("Płytka wg podanego GUID:" . Html::br() . Html::br() . Guid::format($guid,true));
+                $this->success = F('guid.board') . Html::br() . Html::br() . Guid::format($guid,true);
             }
             else
             {
-                $this->errors = F("BŁĄD: Brak płytki o podanym GUID") . Html::br() . Html::br() . $guid;
+                $this->errors = F('guid.not_found') . Html::br() . Html::br() . $guid;
             }
         }
         else
         {
-            $this->errors = F("BŁĄD: Nieprawidłowy GUID") . Html::br() . Html::br() . $guid;
-            $this->details[] = F("GUID powinien składać się z 32 znaków alfanumerycznych od 0 do 9 i od A do F (wielkość liter bez znaczenia)");
-            $this->details[] = "\n" . F("Przykładowo z łącznikami:") . "\n<strong>599b1630-2f0c-7db5-11ce-75fe16523045</strong>\n" . F("lub bez łączników:")
+            $this->errors = F('guid.invalid') . Html::br() . Html::br() . $guid;
+            $this->details[] = F('guid.format');
+            $this->details[] = "\n" . F('guid.example_hyphens') . "\n<strong>599b1630-2f0c-7db5-11ce-75fe16523045</strong>\n" . F('guid.example_plain')
                 . "\n<strong>599b16302f0c7db511ce75fe16523045</strong>";
         }
         if(!empty($this->success))
@@ -81,7 +81,7 @@ class GuidBoard
                 // Zamówienie z innego trybu — formularz przechodzi na stronę tamtego trybu albo pokazuje błąd
                 "mode" => $mode->value,
                 "modeUrl" => $mode->urlPrefix() . "/",
-                "modeError" => sprintf(F("Zamówienie pochodzi z trybu %s, który jest niedostępny."), $mode->urlPrefix() . "/"),
+                "modeError" => F('guid.mode_unavailable', ['mode' => $mode->urlPrefix() . "/"]),
                 "modeReady" => $mode->isReady(DATA_DIR),
                 // Układ płytki z GUID — formularz blokuje opcje na nim niedostępne
                 "soc" => BoardCatalog::current()->soc(is_string($this->cpu) ? $this->cpu : ""),
@@ -108,16 +108,16 @@ class GuidBoard
 
             if(glob(DATA_DIR . '/*_' . $guid . '.sh'))
             {
-                $this->details[] = F("Płytka oczekuje na nowe wygenerowanie.");
+                $this->details[] = F('guid.waiting_again');
             }
             else if(glob(DATA_DIR . '/*_' . $guid . '.sh.run'))
             {
-                $this->details[] = F("Płytka w trakcie nowego generowania.");
+                $this->details[] = F('guid.building_again');
             }
             else
             {
-                $this->details[] = sprintf(F("Płytka wygenerowana %s"),date("Y-m-d H:i",$stored->generatedAt ?? time())) . "\n";
-                $this->details[] = sprintf("GUI-Generic: %s, Builder: %s, Board %s: %s, Kod języka: %s",
+                $this->details[] = F('guid.built', ['date' => date("Y-m-d H:i",$stored->generatedAt ?? time())]) . "\n";
+                $this->details[] = sprintf("GUI-Generic: %s, Builder: %s, Board %s: %s, " . F('guid.language') . ": %s",
                     substr($path->gv ?? '', 1),
                     substr($path->bv ?? '', 1),
                     $build->getMode(), $build->getBoardVersion(),
@@ -141,22 +141,22 @@ class GuidBoard
             }
             foreach($carried->replaced as $old => $new)
             {
-                $this->details[] = sprintf(F("Opcja %s została zastąpiona przez %s."), $old, $new) . "\n";
+                $this->details[] = F('guid.option_replaced', ['old' => $old, 'new' => $new]) . "\n";
             }
             if($carried->missing !== [])
             {
-                $this->details[] = sprintf(F("UWAGA: zamówienie zawiera opcje, których już nie ma: %s."), implode(", ", $carried->missing)) . "\n";
+                $this->details[] = F('guid.options_removed', ['options' => implode(", ", $carried->missing)]) . "\n";
             }
         }
         else
         {
             if(glob(DATA_DIR . '/*_' . $guid . '.sh'))
             {
-                $this->details[] = F("Płytka oczekuje na pierwsze wygenerowanie.");
+                $this->details[] = F('guid.waiting_first');
             }
             else if(glob(DATA_DIR . '/*_' . $guid . '.sh.run'))
             {
-                $this->details[] = F("Płytka w trakcie pierwszego generowania.");
+                $this->details[] = F('guid.building_first');
             }
             else
             {

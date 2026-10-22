@@ -234,7 +234,6 @@ class Options
      */
     protected function setRegisteredFromConfig(?array $config): void
     {
-        $translate = Translate::get();
         $this->config = $config ?? [];
         if(isset($this->config["Opis struktury"])) {
             unset($this->config["Opis struktury"]);
@@ -243,7 +242,9 @@ class Options
             foreach($this->config["SECTIONS"] as $section => $sectionName) {
                 $names = is_array($sectionName) ? $sectionName : [];
                 $name = $names[Languages::getCurrentLanguage()] ?? $names['en'] ?? '';
-                $translate->addTranslation($section, is_string($name) ? $name : '');
+                if(is_string($section)) {
+                    Translate::addTranslation($section, is_string($name) ? $name : "");
+                }
             }
             unset($this->config["SECTIONS"]);
         }

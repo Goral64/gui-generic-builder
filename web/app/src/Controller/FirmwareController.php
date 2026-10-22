@@ -152,12 +152,12 @@ class FirmwareController extends AbstractController
                 'recaptchaSiteKey' => $this->recaptcha->siteKey(),
                 'recaptchaEnabled' => $this->recaptcha->isEnabled(),
                 'labels'           => [
-                    'generuj'           => F('Generuj'),
-                    'generuje'          => F('Generuję...'),
-                    'error'             => F('AJAX_ERROR'),
-                    'unknownError'      => F('Błąd niezidentyfikowany'),
-                    'copyLinkOk'        => F('COPY_LINK_OK'),
-                    'alertTitle'        => F('ALERT_TITLE_DET'),
+                    'generuj'           => F('form.generate'),
+                    'generuje'          => F('form.generating'),
+                    'error'             => F('request.server_error'),
+                    'unknownError'      => F('request.unknown_error'),
+                    'copyLinkOk'        => F('build.copy_link_ok'),
+                    'alertTitle'        => F('form.alert_title'),
                 ],
             ],
             'checkboxRules' => [
@@ -171,7 +171,7 @@ class FirmwareController extends AbstractController
                 // Pamięć bez partycji OTA (pozycja listy z data-ota="0") blokuje aktualizację przez sieć
                 'ota'      => [
                     'option' => PartitionTable::OTA_OPTION,
-                    'reason' => F('Wybrana pamięć FLASH nie ma partycji OTA — aktualizacja przez sieć jest niemożliwa.'),
+                    'reason' => F('form.no_ota_partition'),
                 ],
                 // Opcje dostępne tylko z wybranymi tabelami partycji firmware (np. Zigbee)
                 'partitions' => $this->partitionRulesForJs($options),
@@ -189,19 +189,19 @@ class FirmwareController extends AbstractController
         }
         if($this->hasInvalidBoard($request)) {
             return new JsonResponse([
-                'error'   => F('BŁĄD: Podano błędną płytkę.'),
+                'error'   => F('request.invalid_board'),
                 'details' => '',
             ]);
         }
         if($this->hasInvalidFlashSize($request)) {
             return new JsonResponse([
-                'error'   => F('BŁĄD: Podano błędny rozmiar pamięci FLASH.'),
+                'error'   => F('request.invalid_flash'),
                 'details' => '',
             ]);
         }
         if($this->hasInvalidGuiParameters($request)) {
             return new JsonResponse([
-                'error'   => F('BŁĄD: Nieprawidłowe parametry w żądaniu.'),
+                'error'   => F('request.invalid_params'),
                 'details' => '',
             ]);
         }
@@ -209,7 +209,7 @@ class FirmwareController extends AbstractController
             $validationError = $this->validateCheckboxOptions($request);
             if($validationError !== null) {
                 return new JsonResponse([
-                    'error'   => sprintf(F('BŁĄD: Nieprawidłowe opcje w żądaniu (%s).'), $validationError),
+                    'error'   => F('request.invalid_options', ['options' => $validationError]),
                     'details' => '',
                 ]);
             }
@@ -220,7 +220,7 @@ class FirmwareController extends AbstractController
         if($captchaToken !== '' || (!$this->recaptcha->isEnabled() && $request->request->has('build'))) {
             if(!$this->recaptcha->verify($captchaToken, $request->getClientIp())) {
                 return new JsonResponse([
-                    'error'   => F('BŁĄD: Brak weryfikacji CAPTCHA.'),
+                    'error'   => F('request.no_captcha'),
                     'details' => '',
                 ]);
             }
@@ -235,7 +235,7 @@ class FirmwareController extends AbstractController
         }
 
         return new JsonResponse([
-            'error'   => F('BŁĄD: Upłynął czas, powtórz generowanie za chwilę.'),
+            'error'   => F('request.timeout'),
             'details' => '',
         ]);
     }
@@ -445,7 +445,7 @@ class FirmwareController extends AbstractController
         foreach($options->getPartitionRules()->rules() as $option => $files) {
             $rules[$option] = array_map(static fn(string $file): string => PartitionDeclarations::PREFIX . $file, $files);
             $labels = array_map(static fn(string $file): string => $declarations->label($file, Languages::getCurrentLanguage()), $files);
-            $reasons[$option] = sprintf(F('Opcja dostępna tylko z pamięcią FLASH: %s.'), implode(', ', $labels));
+            $reasons[$option] = F('form.option_flash_only', ['sizes' => implode(', ', $labels)]);
         }
 
         return ['rules' => $rules, 'reasons' => $reasons];

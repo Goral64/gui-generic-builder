@@ -25,11 +25,11 @@ final class SocRules
 {
     /** Konkretne powody blokady (tekst do tłumaczenia, %s = nazwa układu); pozostałe opcje dostają powód ogólny */
     public const REASONS = [
-        'SUPLA_ETH01_LAN8720' => '%s nie ma wbudowanego kontrolera Ethernet (EMAC).',
-        'SUPLA_WT32_ETH01_LAN8720' => '%s nie ma wbudowanego kontrolera Ethernet (EMAC).',
+        'SUPLA_ETH01_LAN8720' => 'soc.no_emac',
+        'SUPLA_WT32_ETH01_LAN8720' => 'soc.no_emac',
     ];
 
-    public const GENERIC_REASON = 'Opcja niedostępna dla układu %s.';
+    public const GENERIC_REASON = 'soc.unavailable';
 
     /**
      * @param array<string, array{only: list<string>}|array{exclude: list<string>}> $rules
@@ -148,6 +148,6 @@ final class SocRules
      */
     public static function reasonTemplate(string $option): string
     {
-        return F(self::REASONS[$option] ?? self::GENERIC_REASON);
+        return F(self::REASONS[$option] ?? self::GENERIC_REASON, ['chip' => '%s']);
     }
 }

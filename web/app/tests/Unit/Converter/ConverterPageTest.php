@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Converter;
 
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Yaml\Yaml;
 
 /**
  * Strona konwertera konfiguracji GUI-Generic (.dat) → nowy GUI-Generic (.tar): trasa, skrypty bez kodu inline (CSP)
@@ -51,14 +52,16 @@ final class ConverterPageTest extends TestCase
         self::assertNotEmpty($keys);
 
         foreach (self::LANGUAGES as $lang) {
-            $translations = json_decode((string) file_get_contents(self::APP . "/src/language/{$lang}.json"), true);
+            $translations = Yaml::parseFile(self::APP . "/translations/messages+intl-icu.{$lang}.yaml");
             self::assertIsArray($translations);
             foreach ($keys as $key) {
-                $text = $translations[$key] ?? null;
-                self::assertIsString($text, "Brak tekstu {$key} w {$lang}.json");
-                self::assertNotSame('', $text, "Pusty tekst {$key} w {$lang}.json");
-                // F() zamienia apostrof i cudzysłów na encje, które Twig wyświetliłby dosłownie
-                self::assertDoesNotMatchRegularExpression('/[\'"]/', $text, "{$key} w {$lang}.json");
+                // Skrypt strony używa nazw CONV_*, słownik — converter.* (ConverterController::translationKey)
+                $id = 'converter.' . strtolower(substr($key, 5));
+                $text = $translations[$id] ?? null;
+                self::assertIsString($text, "Brak tekstu {$id} ({$lang})");
+                self::assertNotSame('', $text, "Pusty tekst {$id} ({$lang})");
+                // F() zamienia apostrof i cudzysłów na encje, które skrypt wyświetliłby dosłownie
+                self::assertDoesNotMatchRegularExpression('/[\'"]/', $text, "{$id} ({$lang})");
             }
         }
     }

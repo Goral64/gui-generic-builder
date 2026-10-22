@@ -4,13 +4,14 @@
 # Dokładna wersja PHP: zmiana tagu przebudowuje obraz przy wdrożeniu (deploy.sh) i wymusza pobranie nowego obrazu
 FROM php:8.4.27-apache AS base
 
-# git: synchronizacja repozytoriów GUI-Generic (app:sources:sync)
-RUN apt-get update && apt-get install -y libzip-dev unzip curl libpng-dev libjpeg-dev libfreetype6-dev \
+# git: synchronizacja repozytoriów GUI-Generic (app:sources:sync); libicu-dev: rozszerzenie intl (tłumaczenia ICU)
+RUN apt-get update && apt-get install -y libzip-dev unzip curl libpng-dev libjpeg-dev libfreetype6-dev libicu-dev \
     git postfix less htop mc nano net-tools telnet
 
 RUN docker-php-ext-install mysqli && docker-php-ext-enable mysqli \
     && docker-php-ext-install pdo_mysql && docker-php-ext-enable pdo_mysql \
     && docker-php-ext-install zip && docker-php-ext-enable zip \
+    && docker-php-ext-install intl && docker-php-ext-enable intl \
     && docker-php-ext-configure gd --with-freetype --with-jpeg && docker-php-ext-install gd && docker-php-ext-enable gd \
     && curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
 

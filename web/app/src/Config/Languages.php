@@ -36,7 +36,7 @@ final class Languages
         'pl' => 'Polski', 'en' => 'English', 'de' => 'Deutsch', 'fr' => 'Français', 'es' => 'Español',
         'it' => 'Italiano', 'pt' => 'Português', 'cs' => 'Čeština', 'sk' => 'Slovenčina', 'nl' => 'Nederlands',
         'hu' => 'Magyar', 'ro' => 'Română', 'sl' => 'Slovenščina', 'lt' => 'Lietuvių', 'el' => 'Ελληνικά',
-        'ru' => 'Русский', 'uk' => 'Українська', 'nb' => 'Norsk bokmål', 'az' => 'Azərbaycanca', 'vi' => 'Tiếng Việt',
+        'uk' => 'Українська', 'nb' => 'Norsk bokmål', 'az' => 'Azərbaycanca', 'vi' => 'Tiếng Việt',
     ];
     /** Flaga (kod kraju flag-icon-css) dla języków, których kod nie jest kodem kraju */
     private const FLAGS = ['en' => 'gb', 'cs' => 'cz', 'el' => 'gr', 'uk' => 'ua', 'sl' => 'si', 'nb' => 'no', 'vi' => 'vn'];

@@ -14,6 +14,7 @@ use App\Sources\SourceMode;
 use Config\Languages;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Yaml\Yaml;
 
 final class LanguagesTest extends TestCase
 {
@@ -104,22 +105,61 @@ final class LanguagesTest extends TestCase
     {
         foreach (Languages::SUPPORTED_LANGUAGES as $lang) {
             self::assertArrayHasKey($lang, Languages::LANGUAGE_NAMES);
-            self::assertFileExists(__DIR__ . '/../../../src/language/' . $lang . '.json');
+            self::assertFileExists(self::translationFile($lang));
         }
     }
 
     public function testSlownikiMajaTeSameKlucze(): void
     {
-        $dir = __DIR__ . '/../../../src/language/';
-        $keys = static function (string $lang) use ($dir): array {
-            $data = json_decode((string) file_get_contents($dir . $lang . '.json'), true, 512, JSON_THROW_ON_ERROR);
-            $list = array_keys(is_array($data) ? $data : []);
-            sort($list);
-
-            return $list;
-        };
+        $keys = array_keys(self::translations('en'));
+        sort($keys);
         foreach (Languages::SUPPORTED_LANGUAGES as $lang) {
-            self::assertSame($keys('en'), $keys($lang), "Słownik {$lang}.json ma inne klucze niż en.json");
+            $langKeys = array_keys(self::translations($lang));
+            sort($langKeys);
+            self::assertSame($keys, $langKeys, "Słownik {$lang} ma inne klucze niż en");
         }
+    }
+
+    /**
+     * Klucze wpisane w kodzie: F('…') w PHP i '…'|trans w szablonach.
+     */
+    public function testUzywaneKluczeSaWSlowniku(): void
+    {
+        $app = __DIR__ . '/../../..';
+        $files = [
+            ...glob($app . '/src/*/*.php') ?: [],
+            ...glob($app . '/src/*.php') ?: [],
+            ...glob($app . '/templates/*/*.twig') ?: [],
+            ...glob($app . '/templates/*.twig') ?: [],
+        ];
+        $used = [];
+        foreach ($files as $file) {
+            $source = (string) file_get_contents($file);
+            preg_match_all("/\\bF\\('([a-z_]+\\.[a-z0-9_.]+)'/", $source, $php);
+            preg_match_all("/'([a-z_]+\\.[a-z0-9_.]+)'\\|trans\\b/", $source, $twig);
+            foreach ([...$php[1], ...$twig[1]] as $key) {
+                $used[$key] = basename($file);
+            }
+        }
+        self::assertNotEmpty($used);
+        $translations = self::translations('en');
+        foreach ($used as $key => $file) {
+            self::assertArrayHasKey($key, $translations, "Klucz {$key} ({$file}) bez tłumaczenia");
+        }
+    }
+
+    private static function translationFile(string $lang): string
+    {
+        return __DIR__ . '/../../../translations/messages+intl-icu.' . $lang . '.yaml';
+    }
+
+    /**
+     * @return array<mixed>
+     */
+    private static function translations(string $lang): array
+    {
+        $data = Yaml::parseFile(self::translationFile($lang));
+
+        return is_array($data) ? $data : [];
     }
 }

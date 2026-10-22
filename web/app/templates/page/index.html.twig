@@ -32,7 +32,7 @@
     {# Pasek z donacją i flagami języków #}
     <div class="top-info">
         <form action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_blank" id="paypal">
-            <em class="paypal-label">{{ F('PAYPAL') }}</em><br>
+            <em class="paypal-label">{{ 'donate.text'|trans }}</em><br>
             {% if lang == 'pl' %}
             <a href="https://buycoffee.to/gui-generic-and-builder" target="_blank">
                 <img src="/img/postaw_kawe.svg" alt="Postaw nam kawę na buycoffee.to" class="img-donation-sm">
@@ -43,7 +43,7 @@
             </a>
             {% endif %}
             <a href="https://paypal.me/GUIGenericIBuilder?country.x={{ paypalLang }}&locale.x={{ paypalLocale }}" target="_blank">
-                <img src="/img/paypal_btn.svg" alt="{{ F('PAYPAL_ALT') }}" class="img-donation-sm">
+                <img src="/img/paypal_btn.svg" alt="{{ 'donate.paypal_alt'|trans }}" class="img-donation-sm">
             </a>
         </form>
         <div class="flags-and-flash-info">
@@ -53,7 +53,7 @@
                 {% endfor %}
             </div>
             {% if firmwareLang != lang %}
-            <p class="firmware-lang-info">{{ F('FIRMWARE_LANG_FALLBACK') }}</p>
+            <p class="firmware-lang-info">{{ 'form.firmware_english'|trans }}</p>
             {% endif %}
         </div>
     </div>
@@ -82,36 +82,36 @@
                     <a href="https://forum.supla.org/viewtopic.php?t=18328" class="btn-small" target="_blank" rel="noopener noreferrer">GUI-Generic</a>
                 </div>
                 <div class="links-row">
-                    <img src="/img/icon.png" alt="{{ F('Uploader dwuetapowy') }}" class="icon-inline">
-                    <span class="link-dark">{{ F('Uploader dwuetapowy') }}</span>
-                    <a href="/files/Stage2FirmwareUpdaterWebGui.bin" class="btn-small" download>{{ F('Pobierz') }}</a>
-                    <a href="/firmware" class="btn-small" target="_blank" rel="noopener">{{ F('Zainstaluj') }}</a>
+                    <img src="/img/icon.png" alt="{{ 'links.uploader'|trans }}" class="icon-inline">
+                    <span class="link-dark">{{ 'links.uploader'|trans }}</span>
+                    <a href="/files/Stage2FirmwareUpdaterWebGui.bin" class="btn-small" download>{{ 'build.download'|trans }}</a>
+                    <a href="/firmware" class="btn-small" target="_blank" rel="noopener">{{ 'build.install'|trans }}</a>
                 </div>
                 <div class="links-row">
-                    <img src="/img/icon.png" alt="{{ F('CONV_TITLE') }}" class="icon-inline">
-                    <span class="link-dark">{{ F('CONV_TITLE') }}</span>
-                    <a href="{{ baseUrl|trim('/', 'right') }}/converter" class="btn-small" target="_blank" rel="noopener">{{ F('CONV_OPEN') }}</a>
+                    <img src="/img/icon.png" alt="{{ 'converter.title'|trans }}" class="icon-inline">
+                    <span class="link-dark">{{ 'converter.title'|trans }}</span>
+                    <a href="{{ baseUrl|trim('/', 'right') }}/converter" class="btn-small" target="_blank" rel="noopener">{{ 'converter.open'|trans }}</a>
                 </div>
             </div>
         </div>
 
         {# Ustawienia kompilacji #}
         <div class="box">
-            <h3>{{ F('Ustawienia kompilacji') }}</h3>
+            <h3>{{ 'form.compile_settings'|trans }}</h3>
 
             {# Wybór płytki #}
             <div class="form-field">
-                <label for="board" data-title="{{ F('BOARD_DET') ~ ' ' ~ boardLabel ~ '.' }}">{{ F('Płytka') }}</label>
+                <label for="board" data-title="{{ 'form.board_help'|trans({board: boardLabel}) }}">{{ 'form.board'|trans }}</label>
                 <select name="board" id="board">
-                    <option disabled class="option-disabled">-- {{ F('Uniwersalne') }} --</option>
+                    <option disabled class="option-disabled">-- {{ 'form.board_group_generic'|trans }} --</option>
                     {% for name, boardData in boards %}
                     <option value="{{ boardData.id }}"{% if boardData.id == board %} selected{% endif %}>{{ name }}</option>
                     {% endfor %}
-                    <option disabled class="option-disabled">-- {{ F('Użytkownika') }} --</option>
-                    <option value="GUID_DEFINED">{{ F('Zdefiniowana przez GUID') }}</option>
-                    <option value="JSON_DEFINED">{{ F('Zdefiniowana jako JSON') }}</option>
+                    <option disabled class="option-disabled">-- {{ 'form.board_group_user'|trans }} --</option>
+                    <option value="GUID_DEFINED">{{ 'form.board_guid'|trans }}</option>
+                    <option value="JSON_DEFINED">{{ 'form.board_json'|trans }}</option>
                     {% if jsonBoardsList %}
-                    <option disabled class="option-disabled">-- {{ F('Predefiniowane jako JSON') }} --</option>
+                    <option disabled class="option-disabled">-- {{ 'form.board_group_templates'|trans }} --</option>
                     {% for jb in jsonBoardsList %}
                     <option value="{{ jb.key }}"{% if jb.key == board %} selected{% endif %}>{{ jb.name }}</option>
                     {% endfor %}
@@ -122,14 +122,14 @@
 
             {# Pole GUID #}
             <div class="form-field hidden" id="row_GUID">
-                <label for="guid_definition" data-title="{{ F('GUID_DEFINITION_DET') }}">{{ F('GUID') }}</label>
+                <label for="guid_definition" data-title="{{ 'form.guid_help'|trans }}">GUID</label>
                 <input type="text" name="guid_definition" id="guid_definition" value="">
             </div>
 
             {# Pole JSON #}
             <div class="form-field hidden" id="row_JSON">
-                <label for="json_definition" data-title="{{ F('JSON_DEFINITION_DET') }}">{{ F('JSON') }}</label>
-                <a href="https://templates.blakadder.com/" class="tasmota-link" target="_blank" data-title="{{ F('JSON_TASMOTA_DET') }}">
+                <label for="json_definition" data-title="{{ 'form.json_help'|trans }}">JSON</label>
+                <a href="https://templates.blakadder.com/" class="tasmota-link" target="_blank" data-title="{{ 'form.tasmota_help'|trans }}">
                     <img src="/img/tasmota.png" alt="Tasmota">
                 </a>
                 <input type="text" name="json_definition" id="json_definition" value="">
@@ -137,7 +137,7 @@
 
             {# Wybór CPU #}
             <div class="form-field" id="row_CPU">
-                <label for="board-model" data-title="{{ F('BOARD_MODEL_DET') ~ '.' }}">{{ F('Procesor') }}</label>
+                <label for="board-model" data-title="{{ 'form.cpu_help'|trans }}">{{ 'form.cpu'|trans }}</label>
                 <select name="board-model" id="board-model">
                     {% for cpu in boardCpu %}
                     <option value="{{ cpu.id }}">{{ cpu.name }}</option>
@@ -147,7 +147,7 @@
 
             {# Rozmiar pamięci FLASH #}
             <div class="form-field" id="row_FLASH">
-                <label for="flash-size" data-title="{{ F('BOARD_FLASH_SIZE_DET') ~ ' ' ~ boardFlashSizeLabel ~ '.' }}">{{ F('Pamięć FLASH') }}</label>
+                <label for="flash-size" data-title="{{ 'form.flash_help'|trans({flash: boardFlashSizeLabel}) }}">{{ 'form.flash'|trans }}</label>
                 <select name="flash-size" id="flash-size">
                     {% for name, id in flashSizes %}
                     <option value="{{ id }}"{% if id == boardFlashSize %} selected{% endif %}{% if id in flashSizesWithoutOta %} data-ota="0"{% endif %}>{{ name }}</option>
@@ -156,7 +156,7 @@
             </div>
         </div>
 
-        <h1>{{ F('Dostępne opcje dla modułu') }}</h1>
+        <h1>{{ 'form.options'|trans }}</h1>
 
         {# Boksy z opcjami (checkboxy) #}
         {% for boxName, boxContent in options.available %}
@@ -186,8 +186,8 @@
         </div>
         {% endfor %}
 
-        <button id="gg-submit" class="{{ config.recaptchaEnabled ? 'g-recaptcha' : '' }}" data-callback="onSubmit" data-action="submit">{{ F('Generuj') }}</button>
-        <p class="form-summary">{{ F('Wygenerowano: %d, pobrano: %d')|format(generated, downloaded) }}</p>
+        <button id="gg-submit" class="{{ config.recaptchaEnabled ? 'g-recaptcha' : '' }}" data-callback="onSubmit" data-action="submit">{{ 'form.generate'|trans }}</button>
+        <p class="form-summary">{{ 'form.counter'|trans({generated: generated, downloaded: downloaded}) }}</p>
         <p class="flash-info">
             <em><b>SPI Flash Config:</b></em>
             <em>Crystal Freq:</em> <b>26MHz</b>;

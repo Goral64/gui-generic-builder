@@ -57,7 +57,7 @@ class JsonBoard
     protected object $definition;
     protected array $options = [];
     private array $validBoards = [];
-    protected array $expanderFunction = [1 => "RELAY", 2 => "BUTTON"];
+    protected array $expanderFunction = [1 => 'json_board.relay', 2 => 'json_board.button'];
     protected $flashSize = null;
     private $registered = [];
     private $available = [];
@@ -100,14 +100,14 @@ class JsonBoard
         if(is_object($definition)) {
             $this->definition = $definition;
             if($this->checkBoard()) {
-                $this->success = F("Definicja płytki w JSON:");
+                $this->success = F('json_board.title');
             }
             else {
-                $this->errors = F("BŁĄD: Nieprawidłowa definicja płytki w JSON.");
+                $this->errors = F('json_board.invalid');
             }
         }
         else {
-            $this->errors = F("BŁĄD: Nieprawidłowa definicja JSON.");
+            $this->errors = F('json_board.invalid_json');
         }
         if(!empty($this->success)) {
             $result = [
@@ -136,7 +136,7 @@ class JsonBoard
         $result = true;
         $format = '';
         if(!isset($this->definition->NAME) || !isset($this->definition->GPIO)) {
-            $this->details[] = F("Brakuje podstawowych parametrów");
+            $this->details[] = F('json_board.missing_params');
             return false;
         }
         $addedFlag = false;
@@ -148,7 +148,7 @@ class JsonBoard
         }
         $this->format = $this->getFormatByGpio($this->definition->GPIO);
         if(is_null($this->format)) {
-            $this->details[] = F("Błędna definicja GPIO");
+            $this->details[] = F('json_board.invalid_gpio');
             return false;
         }
         if(isset($this->definition->BTNADC) || isset($this->definition->COND) || !isset($this->definition->FLAG) || !isset($this->definition->BASE) || $addedFlag) {
@@ -159,20 +159,20 @@ class JsonBoard
         if(isset($this->definition->CPU)) {
             $cpuField = self::cpuFromField($this->definition->CPU);
             if($cpuField === null) {
-                $this->details[] = sprintf(F("Nieznany układ w polu CPU: %s"), is_string($this->definition->CPU) ? $this->definition->CPU : json_encode($this->definition->CPU));
+                $this->details[] = F('json_board.unknown_cpu', ['cpu' => is_string($this->definition->CPU) ? $this->definition->CPU : (string) json_encode($this->definition->CPU)]);
                 return false;
             }
             if(!in_array($gpioCount, self::CPU_LENGTHS[$cpuField], true)) {
-                $this->details[] = sprintf(F("Pole CPU (%s) nie pasuje do liczby pozycji GPIO (%d)"), $cpuField, $gpioCount);
+                $this->details[] = F('json_board.cpu_mismatch', ['cpu' => $cpuField, 'count' => $gpioCount]);
                 return false;
             }
         }
         $this->cpu = $this->getCpuByDefinition($this->definition);
-        $this->details[] = F("Nazwa") . ": " . Html::b($this->definition->NAME) . "\n";
-        $this->details[] = F("Format JSON") . ": " . F($format) . "\n";
+        $this->details[] = F('json_board.name') . ": " . Html::b($this->definition->NAME) . "\n";
+        $this->details[] = F('json_board.format') . ": " . F($format) . "\n";
         $this->details[] = "CPU: " . Html::b($this->cpu) . "\n";
         if($gpioCount == 36 && !isset($this->definition->CPU)) {
-            $this->details[] = F("36 pozycji GPIO — przyjęto ESP32; dla ESP32-S2 dopisz \"CPU\":\"ESP32-S2\"") . "\n";
+            $this->details[] = F('json_board.esp32_assumed') . "\n";
         }
         if(isset($this->definition->FLASH) && $this->definition->FLASH) {
             if((new FlashSizes())->validFlashSize("eesz=" . $this->definition->FLASH)) {
@@ -215,12 +215,12 @@ class JsonBoard
                     }
                     else {
                         $result = false;
-                        $function .= " <em style='color:red;'>(" . F("brak obsługi") . "!)</em>";
+                        $function .= " <em style='color:red;'>(" . F('json_board.unsupported') . "!)</em>";
                     }
                 }
                 else {
                     $result = false;
-                    $function .= " <em style='color:red;'>(" . F("brak obsługi") . "!!!)</em>";
+                    $function .= " <em style='color:red;'>(" . F('json_board.unsupported') . "!!!)</em>";
                 }
             }
             $gpioCells[] = [GPIO::NAME[$this->cpu][$i], $function];
@@ -238,14 +238,14 @@ class JsonBoard
                 }
             }
             elseif(isset($this->definition->BTNADC)) {
-                $gpioCells[] = [GPIO::NAME[$this->cpu][13], F("Analog Button")];
+                $gpioCells[] = [GPIO::NAME[$this->cpu][13], F('json_board.analog_button')];
             }
         }
         $this->details[] = self::gpioTable($gpioCells);
         // Dodatkowe sekcje (przyciski analogowe, warunki, ekspandery) — osobna tabela pod GPIO
         $extraStart = count($this->details);
         if(isset($this->definition->BTNADC)) {
-            $detail = "<tr><td colspan='2'><b>" . F("Analog Buttons") . ":</b></td></tr>";
+            $detail = "<tr><td colspan='2'><b>" . F('json_board.analog_buttons') . ":</b></td></tr>";
             $this->details[] = $detail;
             $index = 0;
             $action = strtolower(F(self::BTNACTION[2]));
@@ -262,7 +262,7 @@ class JsonBoard
         }
         if(isset($this->definition->COND)) {
             $this->options = array_merge($this->options, ["SUPLA_CONDITIONS"]);
-            $detail = "<tr><td colspan='2'><b>" . F("Conditions") . ":</b></td></tr>";
+            $detail = "<tr><td colspan='2'><b>" . F('json_board.conditions') . ":</b></td></tr>";
             $this->details[] = $detail;
             foreach($this->definition->COND as $condition) {
                 Condition::addOptions($this->options, $condition);
@@ -316,15 +316,15 @@ class JsonBoard
         if($this->format == self::FORMAT_OLD) {
             $definition = self::translateFromOld2New($this->definition);
             unset($definition->FLAG, $definition->BASE);
-            $this->details[] = "\n" . "<b>" . F("Format JSON") . "</b> NEW (GUI Generic):" . "\n" . json_encode(
+            $this->details[] = "\n" . "<b>" . F('json_board.format') . "</b> NEW (GUI Generic):" . "\n" . json_encode(
                     $definition
                 ) . "\n";
         }
         if(!$result) {
-            $this->details[] = "\n" . F("Nie wszystkie zdefiniowane funkcje mają aktualnie wsparcie w GUI Generic.");
-            $this->details[] = "\n" . F("Zaznaczone funkcje mogą nie działać w module lub działać nieprawidłowo.");
+            $this->details[] = "\n" . F('json_board.partial_support');
+            $this->details[] = "\n" . F('json_board.may_not_work');
         }
-        $this->details[] = "\n" . F("Możesz teraz dodać swoje opcje i wygenerować GUI Generic.");
+        $this->details[] = "\n" . F('json_board.ready');
         $options = array_unique($this->options);
         // $this->options = [["name" => "SUPLA_TEMPLATE_BOARD_JSON", "checked" => true]];
         $this->options = [];

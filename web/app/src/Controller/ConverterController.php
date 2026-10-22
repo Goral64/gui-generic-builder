@@ -32,6 +32,8 @@ use function mb_substr;
 use function rtrim;
 use function sprintf;
 use function strlen;
+use function strtolower;
+use function substr;
 use function trim;
 
 /**
@@ -49,6 +51,9 @@ class ConverterController extends AbstractController
         'CONV_FB_SENDING', 'CONV_FB_SENT', 'CONV_FB_FILE_SIZE', 'CONV_FB_ERR_DESCRIPTION', 'CONV_FB_ERR_CONSENT', 'CONV_FB_ERR_SEND',
         'CONV_VERSION', 'CONV_MOVED_TO',
     ];
+
+    /** Parametry wstawia skrypt strony — w tekście zostają znaczniki {nazwa} */
+    private const SCRIPT_PLACEHOLDERS = ['version' => '{version}', 'firmware' => '{firmware}', 'number' => '{number}'];
 
     /** Limit zgłoszeń z jednego adresu na godzinę. */
     private const FEEDBACK_PER_HOUR = 5;
@@ -70,7 +75,7 @@ class ConverterController extends AbstractController
 
         $texts = [];
         foreach (self::SCRIPT_TEXTS as $key) {
-            $texts[$key] = F($key);
+            $texts[$key] = F(self::translationKey($key), self::SCRIPT_PLACEHOLDERS);
         }
 
         $paypalLang   = $lang === 'en' ? 'EN' : strtoupper($lang);
@@ -168,7 +173,15 @@ class ConverterController extends AbstractController
 
     private function feedbackError(string $key, int $status): JsonResponse
     {
-        return new JsonResponse(['error' => F($key)], $status);
+        return new JsonResponse(['error' => F(self::translationKey($key))], $status);
+    }
+
+    /**
+     * Klucz tłumaczenia tekstu skryptu: CONV_FB_SENT → converter.fb_sent.
+     */
+    private static function translationKey(string $key): string
+    {
+        return 'converter.' . strtolower(substr($key, 5));
     }
 
     private static function shortText(mixed $value): ?string

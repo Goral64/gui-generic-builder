@@ -20,35 +20,35 @@
     <br>
     <div class="msgBoxInstall hidden">
         <ol class="steps-list">
-            <li>{{ F('ESPWT_STEP1') }}</li>
-            <li>{{ F('ESPWT_STEP2') }}</li>
-            <li>{{ F('ESPWT_STEP3') }}</li>
+            <li>{{ 'espwt.step1'|trans }}</li>
+            <li>{{ 'espwt.step2'|trans }}</li>
+            <li>{{ 'espwt.step3'|trans }}</li>
         </ol>
         <div class="box">
-            <h3>{{ F('ESPWT_GUIDE') }}</h3>
+            <h3>{{ 'espwt.guide'|trans }}</h3>
             <esp-web-install-button id="inst">
                 <i slot="unsupported" class="espwt-slot">
-                    {{ F('ESPWT_UNSUPORTED') }}
-                    <span class="d-inline not-supported-i hidden">{{ F('ESPWT_UNSUPORTED_EXT') }}</span>.
+                    {{ 'espwt.unsupported'|trans }}
+                    <span class="d-inline not-supported-i hidden">{{ 'espwt.unsupported_ios'|trans }}</span>.
                 </i>
-                <i slot="not-allowed" class="espwt-slot">{{ F('ESPWT_NOT_ALLOWED') }}</i>
-                <button slot="activate">{{ F('ESPWT_INSTALL') }}</button>
+                <i slot="not-allowed" class="espwt-slot">{{ 'espwt.not_allowed'|trans }}</i>
+                <button slot="activate">{{ 'espwt.install'|trans }}</button>
             </esp-web-install-button>
             <br>
-            <button id="btn_download" src="">{{ F('Pobierz') }}</button>
+            <button id="btn_download" src="">{{ 'build.download'|trans }}</button>
             <br><br>
-            {{ F('Link do aktualizacji modułu') }}
-            <img src="/img/copy-link.png" title="{{ F('COPY_LINK') }}" alt="{{ F('COPY_LINK') }}" class="copy-icon" id="copy_ota_url">
+            {{ 'build.update_link'|trans }}
+            <img src="/img/copy-link.png" title="{{ 'build.copy_link'|trans }}" alt="{{ 'build.copy_link'|trans }}" class="copy-icon" id="copy_ota_url">
             <br>
             <a href="" id="url_download_ota" class="link-plain"></a>
         </div>
-        <div class="powered-by">{{ F('ESPWT_POWERED_BY') }} <a href="https://esphome.github.io/esp-web-tools/" target="_blank">ESP Web Tools</a></div>
+        <div class="powered-by">{{ 'espwt.powered_by'|trans }} <a href="https://esphome.github.io/esp-web-tools/" target="_blank">ESP Web Tools</a></div>
     </div>
     <br>
     <div class="msgBoxDonate hidden">
         <span class="donation-label">
             <hr class="hr-slim">
-            {{ F('PAYPAL') }}
+            {{ 'donate.text'|trans }}
         </span>
         {% if lang == 'pl' %}
         <a href="https://buycoffee.to/gui-generic-and-builder" target="_blank" title="Postaw nam kawę na buycoffee.to">
