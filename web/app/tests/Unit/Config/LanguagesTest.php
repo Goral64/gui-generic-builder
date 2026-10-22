@@ -72,9 +72,10 @@ final class LanguagesTest extends TestCase
     public static function acceptLanguages(): iterable
     {
         yield 'niemiecki' => ['de-DE,de;q=0.9,en;q=0.8', 'de'];
-        yield 'pierwszy obsługiwany' => ['cs-CZ,cs;q=0.9,fr;q=0.8,en;q=0.7', 'fr'];
+        yield 'pierwszy obsługiwany' => ['hu-HU,hu;q=0.9,fr;q=0.8,en;q=0.7', 'fr'];
         yield 'wielkie litery' => ['EN-US', 'en'];
-        yield 'żaden obsługiwany' => ['cs-CZ,cs;q=0.9', 'pl'];
+        yield 'żaden obsługiwany' => ['hu-HU,hu;q=0.9', 'pl'];
+        yield 'czeski' => ['cs-CZ,cs;q=0.9,en;q=0.8', 'cs'];
         yield 'pusty' => ['', 'pl'];
     }
 

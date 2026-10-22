@@ -78,7 +78,7 @@ class ConverterController extends AbstractController
             $texts[$key] = F(self::translationKey($key), self::SCRIPT_PLACEHOLDERS);
         }
 
-        $paypalLang   = $lang === 'en' ? 'EN' : strtoupper($lang);
+        $paypalLang   = $lang === 'en' ? 'EN' : strtoupper(Languages::flag($lang));
         $paypalLocale = $lang === 'en' ? 'en_US' : $lang . '_' . $paypalLang;
 
         return $this->render('page/converter.html.twig', [

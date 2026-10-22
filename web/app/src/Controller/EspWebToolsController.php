@@ -18,7 +18,7 @@ class EspWebToolsController extends AbstractController
     {
         $lang = Languages::getCurrentLanguage();
 
-        $paypalLang   = $lang === 'en' ? 'EN' : strtoupper($lang);
+        $paypalLang   = $lang === 'en' ? 'EN' : strtoupper(Languages::flag($lang));
         $paypalLocale = $lang === 'en' ? 'en_US' : $lang . '_' . $paypalLang;
 
         $title = 'GUI-Generic Firmware'

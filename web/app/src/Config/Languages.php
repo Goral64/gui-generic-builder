@@ -30,7 +30,7 @@ use function trim;
  */
 final class Languages
 {
-    public const SUPPORTED_LANGUAGES = ['pl', 'en', 'de', 'fr', 'es'];
+    public const SUPPORTED_LANGUAGES = ['pl', 'en', 'de', 'fr', 'es', 'it', 'cs'];
     /** Nazwy języków w tych językach — podpowiedź przy fladze */
     public const LANGUAGE_NAMES = [
         'pl' => 'Polski', 'en' => 'English', 'de' => 'Deutsch', 'fr' => 'Français', 'es' => 'Español',

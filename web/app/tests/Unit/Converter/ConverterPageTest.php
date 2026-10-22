@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Converter;
 
+use Config\Languages;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Yaml\Yaml;
 
@@ -15,7 +16,7 @@ final class ConverterPageTest extends TestCase
 {
     private const APP = __DIR__ . '/../../..';
     private const TEMPLATE = self::APP . '/templates/page/converter.html.twig';
-    private const LANGUAGES = ['pl', 'en', 'de', 'fr', 'es'];
+    private const LANGUAGES = Languages::SUPPORTED_LANGUAGES;
 
     public function testRouteAndScripts(): void
     {

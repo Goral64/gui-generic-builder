@@ -108,7 +108,7 @@ class FirmwareController extends AbstractController
         }
 
         // Parametry PayPal locale
-        $paypalLang   = $lang === 'en' ? 'EN' : strtoupper($lang);
+        $paypalLang   = $lang === 'en' ? 'EN' : strtoupper(Languages::flag($lang));
         $paypalLocale = $lang === 'en' ? 'en_US' : $lang . '_' . $paypalLang;
 
         return $this->render('page/index.html.twig', [
