@@ -42,6 +42,20 @@
                         {% endif %}
                     </td>
                     <td>
+                        {% if task.key == 'builder_update' and updateProgress %}
+                            {% if updateProgress.state == 'waiting' %}
+                                <strong>czeka na skrypt na serwerze</strong> <span class="muted">od {{ updateProgress.since|date('H:i:s') }}</span>
+                            {% elseif updateProgress.state == 'running' %}
+                                <strong>aktualizacja w toku</strong> <span class="muted">od {{ updateProgress.since|date('H:i:s') }} — odśwież stronę</span>
+                            {% else %}
+                                <strong>aktualizacja zakończona</strong> <span class="muted">{{ updateProgress.since|date('H:i:s') }}, wynik zapisze scheduler po starcie</span>
+                            {% endif %}
+                            <span class="key">{{ updateProgress.id }}</span>
+                            {% if updateProgress.log %}
+                                <details open><summary class="muted">dziennik</summary><pre class="output">{{ updateProgress.log }}</pre></details>
+                            {% endif %}
+                            <hr>
+                        {% endif %}
                         {% if status is null or status.lastStartedAt is null %}
                             <span class="muted">jeszcze nie uruchamiane</span>
                         {% elseif status.running %}

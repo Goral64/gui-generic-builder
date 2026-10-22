@@ -39,6 +39,8 @@ final class AutoUpdate
     public const RUNNER_FILE = 'auto-update.runner';
     public const RESULT_FILE = 'auto-update.result';
     public const LOG_FILE = 'auto-update.log';
+    // Stan wykonania zlecenia (id, started, finished) — zapisuje skrypt na hoście
+    public const STATE_FILE = 'auto-update.state';
 
     // Cron uruchamia skrypt co minutę — dłuższa przerwa oznacza, że nie działa
     private const RUNNER_ALIVE_SECONDS = 180;
@@ -77,7 +79,43 @@ final class AutoUpdate
     }
 
     /**
-     * Odbiera wynik zakończonej aktualizacji (usuwa plik wyniku).
+     * Postęp zlecenia, którego wyniku scheduler jeszcze nie odebrał. Panel czyta pliki sam — na czas wdrożenia
+     * scheduler jest zatrzymany, a wynik zapisuje dopiero po ponownym starcie.
+     *
+     * @return array{id: string, state: 'waiting'|'running'|'finished', since: int, log: string}|null
+     *
+     * @phpstan-impure
+     */
+    public function progress(): ?array
+    {
+        $requestFile = $this->dir . '/' . self::REQUEST_FILE;
+        $id = $this->values(self::REQUEST_FILE)['id'] ?? '';
+        if ($id === '') {
+            return null;
+        }
+        $state = $this->values(self::STATE_FILE);
+        if (($state['id'] ?? '') === $id) {
+            $finished = (int) ($state['finished'] ?? 0);
+
+            return [
+                'id' => $id,
+                'state' => $finished > 0 ? 'finished' : 'running',
+                'since' => $finished > 0 ? $finished : (int) ($state['started'] ?? 0),
+                'log' => $this->logTail(),
+            ];
+        }
+        // Dziennik nowszy od zlecenia bez pliku stanu — zlecenie wykonał skrypt sprzed zapisu stanu
+        $requested = (int) filemtime($requestFile);
+        $logFile = $this->dir . '/' . self::LOG_FILE;
+        if (is_file($logFile) && (int) filemtime($logFile) >= $requested) {
+            return null;
+        }
+
+        return ['id' => $id, 'state' => 'waiting', 'since' => $requested, 'log' => ''];
+    }
+
+    /**
+     * Odbiera wynik zakończonej aktualizacji (usuwa plik wyniku, a zlecenie i stan, gdy wynik ich dotyczy).
      *
      * @return array{id: string, actor: string, ok: bool, message: string, duration_ms: int, log: string}|null
      */
@@ -88,14 +126,15 @@ final class AutoUpdate
             return null;
         }
 
-        $values = [];
-        foreach (explode("\n", (string) file_get_contents($file)) as $line) {
-            $pair = explode('=', $line, 2);
-            if (count($pair) === 2) {
-                $values[trim($pair[0])] = trim($pair[1]);
-            }
-        }
+        $values = $this->values(self::RESULT_FILE);
         $this->filesystem->remove($file);
+        $id = $values['id'] ?? '';
+        if ($id !== '' && ($this->values(self::REQUEST_FILE)['id'] ?? '') === $id) {
+            $this->filesystem->remove($this->dir . '/' . self::REQUEST_FILE);
+        }
+        if ($id !== '' && ($this->values(self::STATE_FILE)['id'] ?? '') === $id) {
+            $this->filesystem->remove($this->dir . '/' . self::STATE_FILE);
+        }
 
         $started = (int) ($values['started'] ?? 0);
         $finished = (int) ($values['finished'] ?? 0);
@@ -108,6 +147,25 @@ final class AutoUpdate
             'duration_ms' => $started > 0 && $finished >= $started ? ($finished - $started) * 1000 : 0,
             'log' => $this->logTail(),
         ];
+    }
+
+    /**
+     * Plik runtime/ w formacie klucz=wartość (pusta tablica, gdy go nie ma).
+     *
+     * @return array<string, string>
+     */
+    private function values(string $name): array
+    {
+        $file = $this->dir . '/' . $name;
+        $values = [];
+        foreach (explode("\n", is_file($file) ? (string) file_get_contents($file) : '') as $line) {
+            $pair = explode('=', $line, 2);
+            if (count($pair) === 2) {
+                $values[trim($pair[0])] = trim($pair[1]);
+            }
+        }
+
+        return $values;
     }
 
     private function logTail(): string

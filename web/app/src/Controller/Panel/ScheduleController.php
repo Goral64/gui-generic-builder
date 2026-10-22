@@ -74,6 +74,7 @@ class ScheduleController extends AbstractController
             'lastTick' => $lastTick,
             'alive' => $lastTick !== null && time() - $lastTick < self::ALIVE_SECONDS,
             'updateRunnerAlive' => $this->autoUpdate->runnerAlive(),
+            'updateProgress' => $this->autoUpdate->progress(),
         ]);
     }
 

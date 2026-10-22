@@ -78,4 +78,46 @@ final class AutoUpdateTest extends TestCase
         self::assertSame(0, $result['duration_ms']);
         self::assertSame('', $result['log']);
     }
+
+    public function testProgressWaitingRunningFinished(): void
+    {
+        $runtime = $this->dir . '/runtime/';
+        $update = new AutoUpdate($this->dir);
+        self::assertNull($update->progress());
+
+        $id = $update->request('admin');
+        $progress = $update->progress();
+        self::assertNotNull($progress);
+        self::assertSame('waiting', $progress['state']);
+        self::assertSame($id, $progress['id']);
+
+        file_put_contents($runtime . AutoUpdate::STATE_FILE, "id={$id}\nstarted=100\nfinished=\n");
+        file_put_contents($runtime . AutoUpdate::LOG_FILE, "== Kopia zapasowa\n");
+        $progress = $update->progress();
+        self::assertSame(['id' => $id, 'state' => 'running', 'since' => 100, 'log' => '== Kopia zapasowa'], $progress);
+
+        file_put_contents($runtime . AutoUpdate::STATE_FILE, "id={$id}\nstarted=100\nfinished=160\n");
+        $progress = $update->progress();
+        self::assertNotNull($progress);
+        self::assertSame('finished', $progress['state']);
+
+        // Odebranie wyniku sprząta zlecenie i stan — panel nie pokazuje już postępu
+        file_put_contents($runtime . AutoUpdate::RESULT_FILE, "id={$id}\nactor=admin\nok=1\nstarted=100\nfinished=160\nmessage=wdrożono\n");
+        self::assertNotNull($update->takeResult());
+        self::assertNull($update->progress());
+        self::assertFileDoesNotExist($runtime . AutoUpdate::REQUEST_FILE);
+        self::assertFileDoesNotExist($runtime . AutoUpdate::STATE_FILE);
+    }
+
+    public function testProgressIgnoresRequestHandledByScriptWithoutState(): void
+    {
+        $runtime = $this->dir . '/runtime/';
+        $update = new AutoUpdate($this->dir);
+        $update->request('admin');
+        touch($runtime . AutoUpdate::REQUEST_FILE, time() - 120);
+        file_put_contents($runtime . AutoUpdate::LOG_FILE, "Brak nowych commitów\n");
+        clearstatcache();
+
+        self::assertNull($update->progress());
+    }
 }
