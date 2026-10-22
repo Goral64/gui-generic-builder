@@ -20,6 +20,7 @@ REQUEST=$RUNTIME/auto-update.request
 RUNNER=$RUNTIME/auto-update.runner
 RESULT=$RUNTIME/auto-update.result
 LOG=$RUNTIME/auto-update.log
+STATE=$RUNTIME/auto-update.state
 
 request_value() {
     sed -n "s/^$1=//p" "$REQUEST" | head -n 1
@@ -32,6 +33,13 @@ write_result() {
         "$ID" "$ACTOR" "$ok" "$STARTED" "$(date +%s)" "$message" > "$RESULT.tmp"
     chmod 666 "$RESULT.tmp"
     mv -f "$RESULT.tmp" "$RESULT"
+}
+
+# Stan wykonania dla panelu (zlecenie, start, koniec) — na czas wdrożenia scheduler jest zatrzymany, panel czyta plik sam
+write_state() {
+    printf 'id=%s\nstarted=%s\nfinished=%s\n' "$ID" "$STARTED" "$1" > "$STATE.tmp"
+    chmod 666 "$STATE.tmp"
+    mv -f "$STATE.tmp" "$STATE"
 }
 
 update() {
@@ -100,11 +108,15 @@ main() {
 
     STARTED=$(date +%s)
     RESULT_MESSAGE=""
+    : > "$LOG"
+    chmod 666 "$LOG" 2>/dev/null || true
+    write_state ""
     if update > "$LOG" 2>&1; then
         write_result 1 "$RESULT_MESSAGE"
     else
         write_result 0 "${RESULT_MESSAGE:-nieznany błąd}"
     fi
+    write_state "$(date +%s)"
     chmod 666 "$LOG" 2>/dev/null || true
 }
 
