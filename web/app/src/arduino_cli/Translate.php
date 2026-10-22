@@ -5,6 +5,8 @@ namespace arduino_cli;
 use RuntimeException;
 use function file_exists;
 use function file_get_contents;
+use function is_array;
+use function is_string;
 use function json_decode;
 use function str_replace;
 use const LANG_DIR;
@@ -12,6 +14,12 @@ class Translate
 {
 	private static ?Translate $instance = null;
 	private array $translations = [];
+	/**
+	 * Tłumaczenia angielskie — zastępcze dla języków innych niż polski (klucz to tekst polski)
+	 *
+	 * @var array<mixed>
+	 */
+	private array $fallback = [];
 	private string $lang = 'default';
 	private function __construct(string $lang)
 	{
@@ -53,6 +61,11 @@ class Translate
 		}
 
 		$this->translations = $translations;
+		if($this->lang != 'pl' && $this->lang != 'en')
+		{
+			$fallback = json_decode((string)file_get_contents($languageDir . '/en.json'), true);
+			$this->fallback = is_array($fallback) ? $fallback : [];
+		}
 	}
 	public function addTranslation(string $key, string $value): void
 	{
@@ -60,7 +73,10 @@ class Translate
 	}
 	public function getTranslation(string $key): string
 	{
-		return $this->translations[$key] ?? '';
+		$translation = $this->translations[$key] ?? '';
+		$fallback = $this->fallback[$key] ?? '';
+
+		return $translation !== '' ? $translation : (is_string($fallback) ? $fallback : '');
 	}
 	public function allTranslations(): array
 	{
@@ -73,11 +89,11 @@ function F($tekst): string
 	$translation = $translate->getTranslation($tekst);
 	if(!empty($translation))
 	{
-		return (string)str_replace(['"', "'"], ['&quot;', '&acute;'], $translation);
+		return (string)str_replace(['"', "'"], ['&quot;', '&#39;'], $translation);
 	}
 	if(!str_contains($tekst, "_DET"))
 	{
-		return (string)str_replace(['"', "'"], ['&quot;', '&acute;'], $tekst);
+		return (string)str_replace(['"', "'"], ['&quot;', '&#39;'], $tekst);
 	}
 	return "";
 }

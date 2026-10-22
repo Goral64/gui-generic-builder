@@ -57,9 +57,28 @@ body {
 	opacity: .9;
 }
 
+.flags {
+	display: inline-grid;
+	grid-template-columns: repeat(5, auto);
+	gap: 4px;
+}
+
 .flag-icon {
 	cursor: pointer;
-	margin-left: 4px;
+}
+
+.flag-icon.flag-current {
+	outline: 2px solid currentColor;
+	outline-offset: 1px;
+	cursor: default;
+}
+
+/* Język strony bez tłumaczenia firmware — pod flagami */
+.firmware-lang-info {
+	margin: 5px 0 0;
+	font-size: 12px;
+	line-height: 1.4;
+	opacity: .9;
 }
 
 .versions {

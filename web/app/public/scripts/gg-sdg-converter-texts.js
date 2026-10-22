@@ -1,6 +1,6 @@
 /**
  * Teksty konwertera konfiguracji (opisy kanałów, uwagi, błędy) w językach strony buildera.
- * Każdy tekst to funkcja parametrów; brak tłumaczenia — tekst polski.
+ * Każdy tekst to funkcja parametrów; brak tłumaczenia — tekst angielski.
  */
 
 const GG = 'GUI-Generic';

@@ -9,9 +9,12 @@
 namespace Config;
 
 use App\Sources\OrderPath;
+use App\Sources\SourceMode;
 
+use function basename;
 use function defined;
 use function explode;
+use function glob;
 use function header;
 use function in_array;
 use function is_string;
@@ -28,15 +31,64 @@ use function trim;
 final class Languages
 {
     public const SUPPORTED_LANGUAGES = ['pl', 'en', 'de', 'fr', 'es'];
+    /** Nazwy języków w tych językach — podpowiedź przy fladze */
+    public const LANGUAGE_NAMES = [
+        'pl' => 'Polski', 'en' => 'English', 'de' => 'Deutsch', 'fr' => 'Français', 'es' => 'Español',
+        'it' => 'Italiano', 'pt' => 'Português', 'cs' => 'Čeština', 'sk' => 'Slovenčina', 'nl' => 'Nederlands',
+        'hu' => 'Magyar', 'ro' => 'Română', 'sl' => 'Slovenščina', 'lt' => 'Lietuvių', 'el' => 'Ελληνικά',
+        'ru' => 'Русский', 'uk' => 'Українська', 'nb' => 'Norsk bokmål', 'az' => 'Azərbaycanca', 'vi' => 'Tiếng Việt',
+    ];
+    /** Flaga (kod kraju flag-icon-css) dla języków, których kod nie jest kodem kraju */
+    private const FLAGS = ['en' => 'gb', 'cs' => 'cz', 'el' => 'gr', 'uk' => 'ua', 'sl' => 'si', 'nb' => 'no', 'vi' => 'vn'];
+    /** Język firmware, gdy firmware nie ma tłumaczenia na język strony */
+    private const FIRMWARE_FALLBACK = 'en';
     private static string $currentLanguage = 'pl';
     private static bool $cookieSet = false;
+    /** @var array<string, list<string>> */
+    private static array $firmwareLanguages = [];
 
     /**
-     * Język firmware: segment ścieżki zamówienia, składnik GUID i flaga -DUI_LANGUAGE — język strony, jak w GUI-Generic.
+     * Język firmware: segment ścieżki zamówienia, składnik GUID i flaga -DUI_LANGUAGE — język strony, jak w GUI-Generic,
+     * a gdy firmware nie ma tłumaczenia na ten język — angielski.
      */
     public static function firmwareLanguage(): string
     {
-        return self::getCurrentLanguage();
+        $lang = self::getCurrentLanguage();
+
+        return in_array($lang, self::firmwareLanguages(), true) ? $lang : self::FIRMWARE_FALLBACK;
+    }
+
+    /**
+     * Języki firmware bieżącego trybu: pliki src/src/language/<kod>.h w źródłach (firmware wybiera plik flagą
+     * UI_LANGUAGE). Nowe tłumaczenie w SuplaDeviceGUI builder widzi sam, bez zmian w kodzie.
+     *
+     * @return list<string>
+     */
+    public static function firmwareLanguages(): array
+    {
+        $dir = (defined('DATA_DIR') ? (string) DATA_DIR : '') . '/github/' . SourceMode::current()->directory() . '/src/src/language';
+        if (!isset(self::$firmwareLanguages[$dir])) {
+            $languages = [];
+            foreach (glob($dir . '/*.h') ?: [] as $file) {
+                $code = basename($file, '.h');
+                if (preg_match('/^[a-z]{2}$/', $code) === 1) {
+                    $languages[] = $code;
+                }
+            }
+            self::$firmwareLanguages[$dir] = $languages !== [] ? $languages : [self::FIRMWARE_FALLBACK];
+        }
+
+        return self::$firmwareLanguages[$dir];
+    }
+
+    public static function flag(string $lang): string
+    {
+        return self::FLAGS[$lang] ?? $lang;
+    }
+
+    public static function name(string $lang): string
+    {
+        return self::LANGUAGE_NAMES[$lang] ?? $lang;
     }
 
     /**

@@ -46,9 +46,7 @@
         <div class="flags-and-flash-info">
             <div class="flags">
                 {% for l in supportedLangs %}
-                {% if l != lang %}
-                <span class="flag-icon flag-icon-{{ l == 'en' ? 'gb' : l }}" data-lang="{{ l }}"></span>
-                {% endif %}
+                <span class="flag-icon flag-icon-{{ language_flag(l) }}{{ l == lang ? ' flag-current' : '' }}" data-lang="{{ l }}" title="{{ language_name(l) }}"></span>
                 {% endfor %}
             </div>
         </div>
@@ -60,7 +58,7 @@
 
     {# Kroki instalacji #}
     <div class="box">
-        <h3>{{ F('Instalacja GUI-Generic') }}</h3>
+        <h3>{{ F('ESPWT_GUIDE') }}</h3>
         <ol class="steps-list">
             <li>{{ F('ESPWT_STEP1') }}</li>
             <li>{{ F('ESPWT_STEP2') }}</li>
@@ -70,7 +68,7 @@
 
     {# Wybór firmware #}
     <div class="box">
-        <h3>{{ F('Wybierz firmware') }}</h3>
+        <h3>{{ F('ESPWT_SELECT_FIRMWARE') }}</h3>
         <div class="form-field">
             <select name="board" id="sel-firmware">
                 <option disabled class="option-disabled">-- {{ F('ESP82xx') }} --</option>

@@ -241,7 +241,9 @@ class Options
         }
         if(isset($this->config["SECTIONS"])) {
             foreach($this->config["SECTIONS"] as $section => $sectionName) {
-                $translate->addTranslation($section, $sectionName[Languages::getCurrentLanguage()] ?? '');
+                $names = is_array($sectionName) ? $sectionName : [];
+                $name = $names[Languages::getCurrentLanguage()] ?? $names['en'] ?? '';
+                $translate->addTranslation($section, is_string($name) ? $name : '');
             }
             unset($this->config["SECTIONS"]);
         }
@@ -330,29 +332,30 @@ class Options
                     }
                 }
                 else {
-                    if(isset($optionData[Languages::getCurrentLanguage()]["name"])) {
-                        $this->registered[F($boxName)][$optionValue] = $this->sanityDesc(
-                            $optionData[Languages::getCurrentLanguage()]["name"]
-                        );
-                        // $translate->addTranslation($optionValue, $this->sanityDesc($optionData[LANG]["name"]));
+                    // Brak tłumaczenia opcji na język strony — angielskie, a bez niego polskie (opcja bez nazwy
+                    // trafiałaby do sekcji testowej)
+                    $lang = Languages::getCurrentLanguage();
+                    $data = is_array($optionData) ? $optionData : [];
+                    $text = static function(string $field) use ($data, $lang): ?string {
+                        foreach([$data[$lang] ?? null, $data['en'] ?? null, $data] as $source) {
+                            if(is_array($source) && is_string($source[$field] ?? null)) {
+                                return $source[$field];
+                            }
+                        }
+
+                        return null;
+                    };
+                    if(($name = $text('name')) !== null) {
+                        $this->registered[F($boxName)][$optionValue] = $this->sanityDesc($name);
                     }
-                    if(isset($optionData[Languages::getCurrentLanguage()]["desc"])) {
-                        $this->tip[$optionValue] = $this->sanityDesc(
-                            $optionData[Languages::getCurrentLanguage()]["desc"]
-                        );
-                        // $translate->addTranslation($optionValue . "_DET", $this->sanityDesc($optionData[LANG]["desc"]));
+                    if(($desc = $text('desc')) !== null) {
+                        $this->tip[$optionValue] = $this->sanityDesc($desc);
                     }
-                    if(isset($optionData[Languages::getCurrentLanguage()]["alertOn"])) {
-                        $this->alertOn[$optionValue] = $this->sanityDesc(
-                            $this->alertHtml($optionData[Languages::getCurrentLanguage()]["alertOn"])
-                        );
-                        // $translate->addTranslation($optionValue . "_ALERT_DET", $this->sanityDesc($optionData[LANG]["alertOn"]));
+                    if(($alertOn = $text('alertOn')) !== null) {
+                        $this->alertOn[$optionValue] = $this->sanityDesc($this->alertHtml($alertOn));
                     }
-                    if(isset($optionData[Languages::getCurrentLanguage()]["alertOff"])) {
-                        $this->alertOff[$optionValue] = $this->sanityDesc(
-                            $this->alertHtml($optionData[Languages::getCurrentLanguage()]["alertOff"])
-                        );
-                        // $translate->addTranslation($optionValue . "_ALERT_DET", $this->sanityDesc($optionData[LANG]["alertOff"]));
+                    if(($alertOff = $text('alertOff')) !== null) {
+                        $this->alertOff[$optionValue] = $this->sanityDesc($this->alertHtml($alertOff));
                     }
                 }
             }

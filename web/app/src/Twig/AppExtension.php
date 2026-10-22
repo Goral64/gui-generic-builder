@@ -3,6 +3,7 @@
 namespace App\Twig;
 
 use App\Monitoring\BuildSource;
+use Config\Languages;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
 use Twig\TwigFunction;
@@ -11,7 +12,7 @@ use function arduino_cli\F;
 use function number_format;
 
 /**
- * Rejestruje funkcję F() (tłumaczenia) jako funkcję Twig oraz filtry: rozmiar pliku, źródło zlecenia kompilacji.
+ * Rejestruje funkcję F() (tłumaczenia), flagę i nazwę języka jako funkcje Twig oraz filtry: rozmiar pliku, źródło zlecenia kompilacji.
  */
 class AppExtension extends AbstractExtension
 {
@@ -19,6 +20,8 @@ class AppExtension extends AbstractExtension
     {
         return [
             new TwigFunction('F', F(...)),
+            new TwigFunction('language_flag', Languages::flag(...)),
+            new TwigFunction('language_name', Languages::name(...)),
         ];
     }
 

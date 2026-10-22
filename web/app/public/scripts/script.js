@@ -461,7 +461,7 @@ function onSubmit(token) {
 
 		const msgBoxContent = document.querySelector('.msgBoxContent');
 		if (msgBoxContent) {
-			const errorMsg = (err && err.message) ? err.message : 'Błąd niezidentyfikowany';
+			const errorMsg = (err && err.message) ? err.message : (labels.unknownError || '');
 			msgBoxContent.innerHTML = ERROR + '<br>[' + errorMsg + ']';
 		}
 

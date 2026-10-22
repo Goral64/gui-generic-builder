@@ -89,4 +89,37 @@ final class LanguagesTest extends TestCase
             $_SERVER['HTTP_ACCEPT_LANGUAGE'] = $saved;
         }
     }
+
+    public function testFlagaINazwaJezyka(): void
+    {
+        self::assertSame('gb', Languages::flag('en'));
+        self::assertSame('cz', Languages::flag('cs'));
+        self::assertSame('ua', Languages::flag('uk'));
+        self::assertSame('de', Languages::flag('de'));
+        self::assertSame('Deutsch', Languages::name('de'));
+        self::assertSame('xx', Languages::name('xx'));
+    }
+
+    public function testKazdyJezykStronyMaNazweISlownik(): void
+    {
+        foreach (Languages::SUPPORTED_LANGUAGES as $lang) {
+            self::assertArrayHasKey($lang, Languages::LANGUAGE_NAMES);
+            self::assertFileExists(__DIR__ . '/../../../src/language/' . $lang . '.json');
+        }
+    }
+
+    public function testSlownikiMajaTeSameKlucze(): void
+    {
+        $dir = __DIR__ . '/../../../src/language/';
+        $keys = static function (string $lang) use ($dir): array {
+            $data = json_decode((string) file_get_contents($dir . $lang . '.json'), true, 512, JSON_THROW_ON_ERROR);
+            $list = array_keys(is_array($data) ? $data : []);
+            sort($list);
+
+            return $list;
+        };
+        foreach (Languages::SUPPORTED_LANGUAGES as $lang) {
+            self::assertSame($keys('en'), $keys($lang), "Słownik {$lang}.json ma inne klucze niż en.json");
+        }
+    }
 }

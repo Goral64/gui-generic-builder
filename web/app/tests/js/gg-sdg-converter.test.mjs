@@ -619,7 +619,7 @@ test('komunikaty we wszystkich językach — te same klucze, opisy kanałów i u
         setLanguage('de');
         assert.throws(() => convert(new Uint8Array(100)), /nicht erkannt/);
         setLanguage('xx');
-        assert.equal(convert(dat).plan.channels[1].label, 'BME280 — ciśnienie');
+        assert.equal(convert(dat).plan.channels[1].label, 'BME280 — pressure');
     } finally {
         setLanguage('pl');
     }

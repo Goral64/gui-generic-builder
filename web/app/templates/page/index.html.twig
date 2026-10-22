@@ -49,11 +49,12 @@
         <div class="flags-and-flash-info">
             <div class="flags">
                 {% for l in supportedLangs %}
-                {% if l != lang %}
-                <span class="flag-icon flag-icon-{{ l == 'en' ? 'gb' : l }}" data-lang="{{ l }}"></span>
-                {% endif %}
+                <span class="flag-icon flag-icon-{{ language_flag(l) }}{{ l == lang ? ' flag-current' : '' }}" data-lang="{{ l }}" title="{{ language_name(l) }}"></span>
                 {% endfor %}
             </div>
+            {% if firmwareLang != lang %}
+            <p class="firmware-lang-info">{{ F('FIRMWARE_LANG_FALLBACK') }}</p>
+            {% endif %}
         </div>
     </div>
 

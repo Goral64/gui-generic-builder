@@ -23,13 +23,13 @@ export const SDG_SOURCE = '92b7065';
 
 let language = 'pl';
 
-/** Język opisów kanałów, uwag i błędów (pl, en, de, fr, es); nieznany — polski. */
+/** Język opisów kanałów, uwag i błędów (pl, en, de, fr, es); język strony bez tłumaczeń konwertera — angielski. */
 export function setLanguage(lang) {
-    language = TEXTS[lang] ? lang : 'pl';
+    language = TEXTS[lang] ? lang : 'en';
 }
 
 function T(key, params = {}) {
-    return (TEXTS[language][key] ?? TEXTS.pl[key])(params);
+    return (TEXTS[language][key] ?? TEXTS.en[key] ?? TEXTS.pl[key])(params);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
