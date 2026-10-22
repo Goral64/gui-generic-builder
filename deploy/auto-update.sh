@@ -12,6 +12,9 @@
 # Zmiany wymagające ręcznej przebudowy usług (db, arduino-cli, platformio) — tylko ręcznie, skrypt odmawia.
 set -uo pipefail
 
+# Cron daje krótki PATH (zwykle /usr/bin:/bin) — docker bywa w /usr/local/bin albo /snap/bin
+export PATH="$PATH:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin"
+
 RUNTIME=app_data/runtime
 REQUEST=$RUNTIME/auto-update.request
 RUNNER=$RUNTIME/auto-update.runner
