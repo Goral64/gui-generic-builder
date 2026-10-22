@@ -2,7 +2,7 @@
 
 /**
  * GUI-Generic Builder
- * LanguagesTest.php — powrót po zmianie języka (?lang=) na stronę bieżącego trybu
+ * LanguagesTest.php — powrót po zmianie języka (?lang=) na stronę bieżącego trybu, język zamówienia, wykrywanie języka
  * @author Goral64
  */
 
@@ -53,5 +53,40 @@ final class LanguagesTest extends TestCase
         self::assertSame('/test/converter', Languages::redirectUrl('/test', '/test/converter?lang=de'));
         self::assertSame('/', Languages::redirectUrl('/', '/?lang=en'));
         self::assertSame('/', Languages::redirectUrl('/', '/firmware?lang=en'));
+    }
+
+    public function testJezykZamowieniaZeSciezki(): void
+    {
+        self::assertSame('de', Languages::orderLanguage('bv26.10.03/gvNX26.10.20.9/de/0123456789abcdef0123456789abcdef'));
+        self::assertSame('en', Languages::orderLanguage('test/bv26.10.03/gvNX26.10.20.9/en/0123456789abcdef0123456789abcdef'));
+        // Zamówienia z 2025 r. bez segmentu języka i nierozpoznana ścieżka — pl
+        self::assertSame('pl', Languages::orderLanguage('bv6.1/gv25.03.01//0123456789abcdef0123456789abcdef'));
+        self::assertSame('pl', Languages::orderLanguage('bv6.1/gv25.03.01/xx/0123456789abcdef0123456789abcdef'));
+        self::assertSame('pl', Languages::orderLanguage(''));
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function acceptLanguages(): iterable
+    {
+        yield 'niemiecki' => ['de-DE,de;q=0.9,en;q=0.8', 'de'];
+        yield 'pierwszy obsługiwany' => ['cs-CZ,cs;q=0.9,fr;q=0.8,en;q=0.7', 'fr'];
+        yield 'wielkie litery' => ['EN-US', 'en'];
+        yield 'żaden obsługiwany' => ['cs-CZ,cs;q=0.9', 'pl'];
+        yield 'pusty' => ['', 'pl'];
+    }
+
+    #[DataProvider('acceptLanguages')]
+    public function testWykrywanieJezykaPrzegladarki(string $acceptLanguage, string $expected): void
+    {
+        $saved = $_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? null;
+        $_SERVER['HTTP_ACCEPT_LANGUAGE'] = $acceptLanguage;
+        try {
+            (new \ReflectionMethod(Languages::class, 'detectLanguage'))->invoke(null);
+            self::assertSame($expected, (new \ReflectionProperty(Languages::class, 'currentLanguage'))->getValue());
+        } finally {
+            $_SERVER['HTTP_ACCEPT_LANGUAGE'] = $saved;
+        }
     }
 }

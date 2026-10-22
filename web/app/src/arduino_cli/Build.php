@@ -37,6 +37,7 @@ use function preg_match;
 use function readlink;
 use function sprintf;
 use function str_replace;
+use function str_contains;
 use function str_starts_with;
 use function strlen;
 use function strtolower;
@@ -339,7 +340,6 @@ class Build
             // Pole FCPU160 formularz dla ESP32 tylko ukrywa (zostaje zaznaczone) — taktowanie dotyczy wyłącznie ESP8266
             $this->fCPU = '';
         }
-        // Język firmware, nie strony — przy jednym języku firmware zamówienia nie dzielą się według języka strony
         $this->optionsHash = $this->hashUrl . 'bv' . BUILDER_PATH_VERSION . '/gv' . GUI_VERSION . '/' . Languages::firmwareLanguage() . '/' . md5(
                 implode(
                     ':',
@@ -349,7 +349,8 @@ class Build
         if($stored !== null) {
             $this->keepStoredGuid($stored);
         }
-        $this->flags .= (Languages::firmwareLanguage() != 'pl' ? " '-DUI_LANGUAGE=\"" . Languages::firmwareLanguage() . "\"'" : '');
+        // Flaga zawsze — SuplaDeviceGUI bez flagi jest po angielsku (GUI-Generic było po polsku)
+        $this->flags .= " '-DUI_LANGUAGE=\"" . Languages::firmwareLanguage() . "\"'";
         $this->flags .= (empty($this->options) ? '' : ' -D' . implode(' -D', $this->options));
     }
 
@@ -1348,8 +1349,7 @@ echo xxxxxxxxxxxxxxxxxx
     /**
      * Ponowienie przez GUID bez zmiany parametrów zachowuje GUID zamówienia, także gdy zmienił się sposób jego
      * liczenia (zamówienia sprzed 2026-03-07 liczone z pustą definicją JSON zamiast '""', taktowanie w FQBN
-     * zamówień ESP32 przed poprawką), a także zamówienia złożone na stronie w innym języku (firmware ma jeden język —
-     * Languages::firmwareLanguage()). Inne opcje dają nowe zamówienie — to inne firmware.
+     * zamówień ESP32 przed poprawką). Inne opcje albo inny język strony dają nowe zamówienie — to inne firmware.
      */
     private function keepStoredGuid(Build $stored): void
     {
@@ -1361,7 +1361,8 @@ echo xxxxxxxxxxxxxxxxxx
             && self::comparableBoard($stored->board) === self::comparableBoard($this->board)
             && $stored->jsonBoard === $this->jsonBoard
             && self::comparableJson($stored->jsonDefinition) === self::comparableJson($this->jsonDefinition)
-            && $stored->hashUrl === $this->hashUrl;
+            && $stored->hashUrl === $this->hashUrl
+            && Languages::orderLanguage($stored->optionsHash) === Languages::firmwareLanguage();
         if($same) {
             $this->optionsHash = dirname($this->optionsHash) . '/' . $storedGuid;
         }
@@ -1448,13 +1449,17 @@ echo xxxxxxxxxxxxxxxxxx
 
     /**
      * Flagi kompilacji bez opcji niedostępnych na układzie płytki — zamówienie sprzed ograniczenia opcji do układów
-     * (np. SUPLA_MQTT_SETTINGS tylko ESP32) kompiluje się bez niej, zamiast kończyć się błędem przy aktualizacji
+     * (np. SUPLA_MQTT_SETTINGS tylko ESP32) kompiluje się bez niej, zamiast kończyć się błędem przy aktualizacji.
+     * Polskie zamówienia sprzed 2026-10-06 nie mają flagi UI_LANGUAGE — dostają język z segmentu ścieżki.
      */
     private function buildFlags(): string
     {
         $flags = $this->flags;
         foreach($this->unsupportedOptions() as $option) {
             $flags = (string) preg_replace('/ -D' . preg_quote($option, '/') . '(?=\\s|$)/', '', $flags);
+        }
+        if(!str_contains($flags, '-DUI_LANGUAGE=')) {
+            $flags .= " '-DUI_LANGUAGE=\"" . Languages::orderLanguage($this->optionsHash) . "\"'";
         }
 
         return $flags;

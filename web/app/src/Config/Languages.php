@@ -8,6 +8,8 @@
 
 namespace Config;
 
+use App\Sources\OrderPath;
+
 use function defined;
 use function explode;
 use function header;
@@ -16,6 +18,7 @@ use function is_string;
 use function parse_url;
 use function preg_match;
 use function rtrim;
+use function strtolower;
 use function substr;
 use function trim;
 
@@ -25,18 +28,26 @@ use function trim;
 final class Languages
 {
     public const SUPPORTED_LANGUAGES = ['pl', 'en', 'de', 'fr', 'es'];
-    /**
-     * Język firmware: segment ścieżki zamówienia, składnik GUID i flaga -DUI_LANGUAGE. SuplaDeviceGUI ma na razie tylko
-     * teksty angielskie, więc zamówienia nie są dzielone według języka strony — ten sam zestaw opcji to jedno zamówienie.
-     * Podział wraca po zwracaniu w firmwareLanguage() języka strony (getCurrentLanguage()).
-     */
-    public const FIRMWARE_LANGUAGE = 'en';
     private static string $currentLanguage = 'pl';
     private static bool $cookieSet = false;
 
+    /**
+     * Język firmware: segment ścieżki zamówienia, składnik GUID i flaga -DUI_LANGUAGE — język strony, jak w GUI-Generic.
+     */
     public static function firmwareLanguage(): string
     {
-        return self::FIRMWARE_LANGUAGE;
+        return self::getCurrentLanguage();
+    }
+
+    /**
+     * Język firmware zapisanego zamówienia z segmentu ścieżki wersji. Pusty segment (zamówienia z 2025 r.) i nieznany
+     * kod to pl — dawne zamówienia bez flagi UI_LANGUAGE były polskie.
+     */
+    public static function orderLanguage(string $optionsHash): string
+    {
+        $lang = OrderPath::parse($optionsHash)->lang ?? '';
+
+        return in_array($lang, self::SUPPORTED_LANGUAGES, true) ? $lang : 'pl';
     }
 
     public static function getCurrentLanguage(): string
@@ -66,17 +77,19 @@ final class Languages
 
     private static function detectLanguage(): void
     {
+        self::$currentLanguage = 'pl';
         $acceptLanguages = $_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? 'pl';
         if(is_string($acceptLanguages)) {
+            // Pierwszy obsługiwany język z listy przeglądarki (kolejność według preferencji); żaden — pl
             $languages = explode(',', $acceptLanguages);
             foreach($languages as $lang) {
-                $languageCode = substr(trim($lang), 0, 2);
-                if(in_array($languageCode, self::SUPPORTED_LANGUAGES)) {
+                $languageCode = strtolower(substr(trim($lang), 0, 2));
+                if(in_array($languageCode, self::SUPPORTED_LANGUAGES, true)) {
                     self::$currentLanguage = $languageCode;
+                    return;
                 }
             }
         }
-        self::$currentLanguage = 'pl';
     }
 
     public static function switchIfNecessary(): void

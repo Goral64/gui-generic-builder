@@ -16,6 +16,7 @@ use App\Repository\CounterRepository;
 use App\Repository\FirmwareBuildRepository;
 use App\Repository\FirmwareBuildVersionRepository;
 use App\Sources\SourceMode;
+use Config\Languages;
 use arduino_cli\Build;
 use arduino_cli\GuidBoard;
 use arduino_cli\Hash;
@@ -78,7 +79,7 @@ class BuildCheckGuidCommand extends Command
         }
         $formOptions = Options::get()->getFormOptions();
         $replacements = Options::get()->getReplacements();
-        // Wszystkie języki — firmware ma jeden język (Languages::firmwareLanguage()), ponowienie zachowuje GUID
+        // Wszystkie języki — ponowienie liczone w języku zamówienia (Languages::firmwareLanguage() bierze ?lang)
         /** @var list<array{hash: string, hash_url: string, board: string, fcpu: string, json_board: string, json_definition: string}> $rows */
         $rows = $this->connection->fetchAllAssociative(
             "SELECT hash, hash_url, board, fcpu, json_board, json_definition FROM firmware_builds
@@ -111,6 +112,7 @@ class BuildCheckGuidCommand extends Command
             }
             // Opcje zamówienia wycofane z builder.json — rozpoznane tak samo jak przy wczytaniu GUID (GuidBoard)
             $carried = StoredOptions::resolve($ordered, $formOptions, $replacements, [...GUI_DEF_FLAGS, 'TEMPLATE_BOARD_JSON']);
+            $_GET['lang'] = Languages::orderLanguage($row['hash_url']);
             $guid = (new Build($this->builds, $this->versions, $this->counters))->previewGuid([
                 'board' => 'GUID_DEFINED',
                 'board_guid' => $response['boardGuid'] ?? '',
