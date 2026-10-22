@@ -11,6 +11,9 @@ framework:
         storage_factory_id: session.storage.factory.native
     # Panel administracyjny: ochrona CSRF formularzy
     csrf_protection: true
+    # Wartość domyślna Symfony 7 podana wprost (bez ostrzeżenia o zmianie domyślnej w 8.0)
+    property_info:
+        with_constructor_extractor: false
 
 when@test:
     framework:
