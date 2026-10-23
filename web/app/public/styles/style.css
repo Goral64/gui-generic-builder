@@ -452,3 +452,61 @@ esp-web-install-button {
 .converter #conv-fb-send {
 	margin-top: 8px;
 }
+
+/* Lista zmian firmware (/changelog) */
+.changelog h1 {
+	text-align: center;
+}
+.changelog .changelog-back {
+	margin: 0 0 10px;
+	text-align: center;
+}
+.changelog .changelog-lang-info {
+	margin: 0 0 10px;
+	font-size: 13px;
+	text-align: center;
+}
+.changelog .changelog-note {
+	margin: 8px 0;
+	font-size: 14px;
+}
+.changelog .changelog-current {
+	margin-left: 6px;
+	padding: 1px 6px;
+	border-radius: 4px;
+	background: #00a040;
+	color: #fff;
+	font-size: 12px;
+	font-weight: bold;
+	vertical-align: middle;
+}
+.changelog .changelog-text {
+	font-size: 14px;
+	overflow-wrap: anywhere;
+}
+.changelog .changelog-text h3,
+.changelog .changelog-text h4 {
+	margin: 10px 0 4px;
+	font-size: 16px;
+	font-weight: bold;
+}
+.changelog .changelog-text p {
+	margin: 6px 0;
+}
+.changelog .changelog-text ul {
+	margin: 4px 0 8px;
+	padding-left: 20px;
+}
+.changelog .changelog-text li {
+	margin-bottom: 4px;
+}
+.changelog .changelog-text code {
+	padding: 0 3px;
+	border-radius: 3px;
+	background: #eee;
+	font-size: 13px;
+}
+.changelog .changelog-text a {
+	color: #00a040;
+	text-decoration: underline;
+}

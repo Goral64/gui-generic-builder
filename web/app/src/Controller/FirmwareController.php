@@ -18,6 +18,7 @@ use arduino_cli\PartitionDeclarations;
 use arduino_cli\PartitionTable;
 use arduino_cli\Soc;
 use arduino_cli\SocRules;
+use App\Sources\Changelog;
 use App\Sources\SourceMode;
 use App\Sources\SourceUnavailablePage;
 use Config\Languages;
@@ -113,6 +114,8 @@ class FirmwareController extends AbstractController
 
         return $this->render('page/index.html.twig', [
             'guiVersion'          => defined('GUI_VERSION') ? GUI_VERSION : '',
+            // Link do listy zmian tylko, gdy źródła trybu mają CHANGELOG.md
+            'hasChangelog'        => defined('GUI_SOURCE_DIR') && Changelog::exists(GUI_SOURCE_DIR),
             'builderVersion'      => defined('BUILDER_VERSION') ? BUILDER_VERSION : '',
             'boardVersion'        => defined('BOARD_VERSION') ? BOARD_VERSION : '',
             'board32Version'      => defined('BOARD32_VERSION') ? BOARD32_VERSION : '',

@@ -157,12 +157,12 @@ final class Languages
     /**
      * Adres powrotu po zmianie języka — strona bieżącego trybu (/, /test/, /fork/, /fork-test/) według BASEURL
      * z punktu wejścia; dawniej zawsze /, co przenosiło z trybów pobocznych do głównego.
-     * Ze strony konwertera konfiguracji wracamy na nią samą.
+     * Ze strony konwertera konfiguracji i listy zmian wracamy na nią samą.
      */
     public static function redirectUrl(string $baseUrl, string $requestUri = ''): string
     {
         $path = parse_url($requestUri, PHP_URL_PATH);
-        if (is_string($path) && preg_match('#^(/[a-z-]+)?/converter$#', $path) === 1) {
+        if (is_string($path) && preg_match('#^(/[a-z-]+)?/(converter|changelog)$#', $path) === 1) {
             return $path;
         }
 

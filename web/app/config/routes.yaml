@@ -71,6 +71,12 @@ converter_page:
     controller: App\Controller\ConverterController::index
     methods: [GET]
 
+# GET /changelog → lista zmian firmware (CHANGELOG.md ze źródeł bieżącego trybu)
+changelog_page:
+    path: /changelog
+    controller: App\Controller\ChangelogController::index
+    methods: [GET]
+
 # POST /converter/feedback → zgłoszenie problemu z konwersją (plik bez danych dostępowych, opis)
 converter_feedback:
     path: /converter/feedback

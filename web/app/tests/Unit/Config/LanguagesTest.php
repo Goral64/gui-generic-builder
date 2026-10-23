@@ -52,6 +52,8 @@ final class LanguagesTest extends TestCase
     {
         self::assertSame('/converter', Languages::redirectUrl('/', '/converter?lang=en'));
         self::assertSame('/test/converter', Languages::redirectUrl('/test', '/test/converter?lang=de'));
+        self::assertSame('/changelog', Languages::redirectUrl('/', '/changelog?lang=en'));
+        self::assertSame('/fork/changelog', Languages::redirectUrl('/fork', '/fork/changelog?lang=it'));
         self::assertSame('/', Languages::redirectUrl('/', '/?lang=en'));
         self::assertSame('/', Languages::redirectUrl('/', '/firmware?lang=en'));
     }
