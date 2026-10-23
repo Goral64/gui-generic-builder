@@ -23,7 +23,9 @@ final class PartitionDeclarationsTest extends TestCase
         self::assertSame(['duza'], $partitions->forSoc('esp32'));
         self::assertSame([], $partitions->forSoc('esp8266'), 'tabele partycji tylko dla ESP32');
         self::assertSame('Zigbee 4MB (no OTA)', $partitions->label('zigbee_zczr_4mb', 'en'));
-        self::assertSame('Zigbee 4MB (bez OTA)', $partitions->label('zigbee_zczr_4mb', 'de'), 'brak tłumaczenia — polska nazwa');
+        self::assertSame('Zigbee 4MB (no OTA)', $partitions->label('zigbee_zczr_4mb', 'de'), 'inne języki — nazwa angielska');
+        self::assertSame('Zigbee 4MB (bez OTA)', $partitions->label('zigbee_zczr_4mb', 'pl'));
+        self::assertSame('Duża', $partitions->label('duza', 'de'), 'brak angielskiej — polska nazwa');
     }
 
     public function testDomyslneOpisyBezSekcji(): void

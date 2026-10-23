@@ -54,15 +54,6 @@
                         },
                         "en": {
                             "$ref": "#/$defs/partitionTexts"
-                        },
-                        "es": {
-                            "$ref": "#/$defs/partitionTexts"
-                        },
-                        "de": {
-                            "$ref": "#/$defs/partitionTexts"
-                        },
-                        "fr": {
-                            "$ref": "#/$defs/partitionTexts"
                         }
                     }
                 }
@@ -71,7 +62,7 @@
         },
         "SECTIONS": {
             "type": "object",
-            "description": "Nazwy sekcji formularza w językach interfejsu. Klucz: nazwa sekcji (jak klucz sekcji opcji).",
+            "description": "Nazwy sekcji formularza po polsku i angielsku (pozostałe języki tłumaczy builder). Klucz: nazwa sekcji (jak klucz sekcji opcji).",
             "additionalProperties": {
                 "type": "object",
                 "additionalProperties": false,
@@ -80,15 +71,6 @@
                         "type": "string"
                     },
                     "en": {
-                        "type": "string"
-                    },
-                    "es": {
-                        "type": "string"
-                    },
-                    "de": {
-                        "type": "string"
-                    },
-                    "fr": {
                         "type": "string"
                     }
                 }
@@ -149,7 +131,7 @@
         },
         "partitionTexts": {
             "type": "object",
-            "description": "Nazwa tabeli partycji w danym języku (brak — nazwa polska).",
+            "description": "Nazwa tabeli partycji po angielsku (brak — nazwa główna).",
             "additionalProperties": false,
             "properties": {
                 "name": {
@@ -159,7 +141,7 @@
         },
         "texts": {
             "type": "object",
-            "description": "Teksty opcji w danym języku (brak — tekst polski). W alertOn i alertOff dozwolony HTML jak w tekstach polskich.",
+            "description": "Teksty opcji po angielsku (brak — tekst polski); pozostałe języki tłumaczy builder. W alertOn i alertOff dozwolony HTML jak w tekstach polskich.",
             "additionalProperties": false,
             "properties": {
                 "name": {
@@ -309,15 +291,6 @@
                     "description": "Ignorowane przez builder (tylko compiler.gglib)."
                 },
                 "en": {
-                    "$ref": "#/$defs/texts"
-                },
-                "es": {
-                    "$ref": "#/$defs/texts"
-                },
-                "de": {
-                    "$ref": "#/$defs/texts"
-                },
-                "fr": {
                     "$ref": "#/$defs/texts"
                 }
             }

@@ -2,6 +2,7 @@
 
 namespace arduino_cli;
 
+use App\Translation\OptionCatalog;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 use function is_scalar;
@@ -28,6 +29,17 @@ class Translate
 		{
 			self::$runtime[$key] = $value;
 		}
+	}
+
+	/**
+	 * Tekst z opisu opcji w języku strony (domena options, klucz = tekst angielski z builder.yaml).
+	 * Brak tłumaczenia — tekst bez zmian.
+	 */
+	public static function option(string $text, string $language): string
+	{
+		$translated = self::$translator?->trans($text, [], OptionCatalog::DOMAIN, $language) ?? $text;
+
+		return $translated === '' ? $text : $translated;
 	}
 
 	/**

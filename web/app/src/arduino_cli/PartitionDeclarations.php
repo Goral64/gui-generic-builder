@@ -54,11 +54,10 @@ final readonly class PartitionDeclarations
             if (preg_match('/^[A-Za-z0-9_-]+$/', $file) !== 1 || !is_array($data) || !is_string($data['name'] ?? null)) {
                 continue;
             }
+            // builder.yaml: nazwa główna i en (nazwy techniczne — bez tłumaczeń na inne języki)
             $names = ['pl' => $data['name']];
-            foreach (['en', 'es', 'de', 'fr'] as $lang) {
-                if (is_array($data[$lang] ?? null) && is_string($data[$lang]['name'] ?? null)) {
-                    $names[$lang] = $data[$lang]['name'];
-                }
+            if (is_array($data['en'] ?? null) && is_string($data['en']['name'] ?? null)) {
+                $names['en'] = $data['en']['name'];
             }
             $soc = is_array($data['soc'] ?? null) ? $data['soc'] : [];
             $partitions[$file] = ['names' => $names, 'only' => self::socList($soc['only'] ?? null), 'exclude' => self::socList($soc['exclude'] ?? null)];
@@ -86,13 +85,13 @@ final readonly class PartitionDeclarations
     }
 
     /**
-     * Nazwa tabeli w języku interfejsu (brak tłumaczenia — polska).
+     * Nazwa tabeli w języku interfejsu: polska albo angielska (brak angielskiej — polska).
      */
     public function label(string $file, ?string $lang): string
     {
         $names = $this->partitions[$file]['names'] ?? [];
 
-        return $names[$lang ?? 'pl'] ?? $names['pl'] ?? $file;
+        return ($lang ?? 'pl') === 'pl' ? ($names['pl'] ?? $file) : ($names['en'] ?? $names['pl'] ?? $file);
     }
 
     /**

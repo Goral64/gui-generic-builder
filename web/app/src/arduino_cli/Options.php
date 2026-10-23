@@ -3,6 +3,7 @@
 namespace arduino_cli;
 
 use App\Sources\BuilderFile;
+use App\Translation\OptionTexts;
 use Config\Languages;
 
 use function array_keys;
@@ -240,8 +241,13 @@ class Options
         }
         if(isset($this->config["SECTIONS"])) {
             foreach($this->config["SECTIONS"] as $section => $sectionName) {
+                // builder.yaml: pl i en; pozostałe języki — tłumaczenia buildera (domena options)
                 $names = is_array($sectionName) ? $sectionName : [];
-                $name = $names[Languages::getCurrentLanguage()] ?? $names['en'] ?? '';
+                $lang = Languages::getCurrentLanguage();
+                $name = $lang === 'pl' ? ($names['pl'] ?? $names['en'] ?? '') : ($names['en'] ?? $names['pl'] ?? '');
+                if($lang !== 'pl' && $lang !== 'en' && is_string($name) && $name !== '') {
+                    $name = Translate::option($name, $lang);
+                }
                 if(is_string($section)) {
                     Translate::addTranslation($section, is_string($name) ? $name : "");
                 }
@@ -333,18 +339,14 @@ class Options
                     }
                 }
                 else {
-                    // Brak tłumaczenia opcji na język strony — angielskie, a bez niego polskie (opcja bez nazwy
-                    // trafiałaby do sekcji testowej)
+                    // builder.yaml ma tylko pl i en: tekst angielski (bez niego polski — opcja bez nazwy trafiałaby
+                    // do sekcji testowej), w pozostałych językach jego tłumaczenie z buildera (domena options)
                     $lang = Languages::getCurrentLanguage();
                     $data = is_array($optionData) ? $optionData : [];
                     $text = static function(string $field) use ($data, $lang): ?string {
-                        foreach([$data[$lang] ?? null, $data['en'] ?? null, $data] as $source) {
-                            if(is_array($source) && is_string($source[$field] ?? null)) {
-                                return $source[$field];
-                            }
-                        }
+                        $source = OptionTexts::source($data, $field);
 
-                        return null;
+                        return $source === null || $lang === 'en' ? $source : Translate::option($source, $lang);
                     };
                     if(($name = $text('name')) !== null) {
                         $this->registered[F($boxName)][$optionValue] = $this->sanityDesc($name);

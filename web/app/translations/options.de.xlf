@@ -1,0 +1,624 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en" target-language="de" datatype="plaintext" original="builder.yaml">
+    <body>
+      <trans-unit id="91f2a588985e">
+        <source>OUT requires a voltage divider before the ADC and a common ground. Defaults: 5 V supply, total divider ratio 5:1 on ESP8266 or 2:1 on ESP32. Include any divider already present on the board. Do not connect the 5 V output directly to the ADC.</source>
+        <target>OUT benötigt einen Spannungsteiler vor dem ADC und eine gemeinsame Masse. Standardwerte: 5 V Versorgung, gesamtes Teilerverhältnis 5:1 beim ESP8266 oder 2:1 beim ESP32. Vorhandene Spannungsteiler auf der Platine berücksichtigen. Den 5-V-Ausgang nicht direkt an den ADC anschließen.</target>
+        <note from="place">SUPLA_ACS758.alertOn</note>
+        <note from="pl">&lt;p&gt;Wyjście &lt;strong&gt;OUT&lt;/strong&gt; podłącz do ADC przez &lt;strong&gt;dzielnik napięcia&lt;/strong&gt;. Połącz masę modułu z masą mikrokontrolera.&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Domyślne ustawienia:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Zasilanie modułu: &lt;strong&gt;5 V&lt;/strong&gt;.&lt;/li&gt;&lt;li&gt;ESP8266: całkowity dzielnik &lt;strong&gt;5:1&lt;/strong&gt;.&lt;/li&gt;&lt;li&gt;ESP32: całkowity dzielnik &lt;strong&gt;2:1&lt;/strong&gt;.&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;Przy obliczaniu całkowitego dzielnika uwzględnij dzielnik już obecny na płytce.&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Nie podłączaj wyjścia 5 V bezpośrednio do ADC.&lt;/strong&gt;&lt;/p&gt;</note>
+      </trans-unit>
+      <trans-unit id="d885f222b8e6">
+        <source>Supports the bidirectional ACS758 50 A module (40 mV/A at 5 V). Select ACS758 DC or ACS758 AC RMS in GPIO Functions. ESP8266 uses A0; ESP32 uses ADC1 pins. Current in amperes is reported through a SUPLA general purpose measurement channel, with gain and zero correction in SUPLA Cloud. DC preserves current direction; AC measures the RMS of the AC component.</source>
+        <target>Unterstützt das bidirektionale ACS758-Modul für 50 A (40 mV/A bei 5 V). ACS758 DC oder ACS758 AC RMS unter GPIO Functions wählen. ESP8266 verwendet A0; ESP32 verwendet ADC1-Pins. Der Strom in Ampere wird über einen allgemeinen SUPLA-Messkanal mit Skalierungs- und Nullpunktkorrektur in SUPLA Cloud gemeldet. DC erhält die Stromrichtung; AC misst den Effektivwert des Wechselstromanteils.</target>
+        <note from="place">SUPLA_ACS758.desc</note>
+        <note from="pl">Obsługuje dwukierunkowy moduł ACS758 50 A (40 mV/A przy 5 V). W GPIO Functions wybierz ACS758 DC albo ACS758 AC RMS. ESP8266 używa A0, ESP32 pinów ADC1. Wynik w amperach trafia do kanału KPOP SUPLA, z korekcją skali i zera w SUPLA Cloud. DC zachowuje kierunek prądu, AC mierzy RMS składowej zmiennej.</note>
+      </trans-unit>
+      <trans-unit id="699ad0695515">
+        <source>ACS758 — DC / AC RMS current measurement</source>
+        <target>ACS758 — Strommessung DC / AC RMS</target>
+        <note from="place">SUPLA_ACS758.name</note>
+        <note from="pl">ACS758 — pomiar prądu DC / AC RMS</note>
+      </trans-unit>
+      <trans-unit id="238b5c21664f">
+        <source>Assign ADC Pin in GPIO Parameters and configure two calibration points in I/O Parameters.</source>
+        <target>ADC Pin unter GPIO Parameters zuweisen und zwei Kalibrierpunkte unter I/O Parameters einstellen.</target>
+        <note from="place">SUPLA_ADC.alertOn</note>
+        <note from="pl">Przypisz ADC Pin w GPIO Parameters i skonfiguruj dwa punkty kalibracji w I/O Parameters.</note>
+      </trans-unit>
+      <trans-unit id="a81dab6d8cec">
+        <source>Enables an ADC input as a SUPLA general purpose measurement channel. Assign ADC Pin in GPIO Parameters, then configure the interval, sample count and two calibration points in I/O Parameters. Each point pairs a raw ADC reading with a known output value. The output is calculated linearly and can optionally be limited to the calibration endpoint values. ESP8266 uses A0; ESP32 uses ADC1 inputs.</source>
+        <target>Aktiviert einen ADC-Eingang als allgemeinen SUPLA-Messkanal. ADC Pin unter GPIO Parameters zuweisen, dann Intervall, Anzahl der Messwerte und zwei Kalibrierpunkte unter I/O Parameters einstellen. Jeder Punkt verknüpft einen rohen ADC-Wert mit einem bekannten Ausgabewert. Die Ausgabe wird linear berechnet und kann optional auf die Endwerte der Kalibrierung begrenzt werden. ESP8266 verwendet A0; ESP32 die ADC1-Eingänge.</target>
+        <note from="place">SUPLA_ADC.desc</note>
+        <note from="pl">Włącza pomiar z wejścia ADC jako kanał pomiaru ogólnego SUPLA. Przypisz funkcję ADC Pin w GPIO Parameters, a następnie ustaw interwał, liczbę próbek i dwa punkty kalibracji w I/O Parameters. Każdy punkt łączy surowy odczyt ADC ze znaną wartością wyjściową. Wynik jest przeliczany liniowo; opcjonalnie można ograniczyć go do wartości punktów kalibracji. ESP8266 używa A0, a ESP32 wejść ADC1.</note>
+      </trans-unit>
+      <trans-unit id="4343a9b07471">
+        <source>Analog measurement</source>
+        <target>Analoge Messung</target>
+        <note from="place">SUPLA_ADC.name</note>
+        <note from="pl">Pomiar analogowy</note>
+      </trans-unit>
+      <trans-unit id="719d4347160a">
+        <source>AHT10 I2C temperature and humidity sensor (address 0x38). Uses SuplaDevice and the Adafruit AHTX0 library. Assign I2C SDA and I2C SCL in GPIO Functions, enable AHT10 in I2C Sensors, save and restart. Creates one temperature and humidity channel.</source>
+        <target>I2C-Sensor AHT10 (Adresse 0x38) mit SuplaDevice und Adafruit AHTX0. I2C SDA und SCL unter GPIO Functions zuweisen, AHT10 unter I2C Sensors aktivieren, speichern und neu starten. Erstellt einen Temperatur- und Luftfeuchtigkeitskanal.</target>
+        <note from="place">SUPLA_AHT10.desc</note>
+        <note from="pl">Czujnik temperatury i wilgotności AHT10 przez I2C (adres 0x38). Korzysta z SuplaDevice i biblioteki Adafruit AHTX0. W GPIO Functions przypisz piny I2C SDA i I2C SCL, włącz AHT10 w I2C Sensors, zapisz ustawienia i uruchom urządzenie ponownie. Tworzy jeden kanał temperatury i wilgotności.</note>
+      </trans-unit>
+      <trans-unit id="93b49bf4c715">
+        <source>AHT10 — temperature and humidity</source>
+        <target>AHT10 — Temperatur und Luftfeuchtigkeit</target>
+        <note from="place">SUPLA_AHT10.name</note>
+        <note from="pl">AHT10 — temperatura i wilgotność</note>
+      </trans-unit>
+      <trans-unit id="c732983616a1">
+        <source>Adds a web interface page for exporting and restoring a backup of the device configuration stored in LittleFS.</source>
+        <target>Fügt der Weboberfläche eine Seite zum Exportieren und Wiederherstellen einer Sicherung der in LittleFS gespeicherten Gerätekonfiguration hinzu.</target>
+        <note from="place">SUPLA_BACKUP.desc</note>
+        <note from="pl">Udostępnia w interfejsie WWW stronę eksportu i przywracania kopii zapasowej konfiguracji urządzenia zapisanej w LittleFS.</note>
+      </trans-unit>
+      <trans-unit id="7819bd5dc239">
+        <source>Configuration backup</source>
+        <target>Konfigurationssicherung</target>
+        <note from="place">SUPLA_BACKUP.name</note>
+        <note from="pl">Kopia zapasowa konfiguracji</note>
+      </trans-unit>
+      <trans-unit id="50b16b718263">
+        <source>Enables the BH1750 I2C illuminance sensor. Assign SDA and SCL pins in the GUI.</source>
+        <target>Aktiviert den I2C-Beleuchtungsstärkesensor BH1750. SDA- und SCL-Pins werden in der GUI zugewiesen.</target>
+        <note from="place">SUPLA_BH1750.desc</note>
+        <note from="pl">Włącza czujnik natężenia oświetlenia BH1750 na magistrali I2C. W GUI należy przypisać piny SDA i SCL.</note>
+      </trans-unit>
+      <trans-unit id="8a23409c5057">
+        <source>BH1750 — illuminance</source>
+        <target>BH1750 — Beleuchtungsstärke</target>
+        <note from="place">SUPLA_BH1750.name</note>
+        <note from="pl">BH1750 — natężenie oświetlenia</note>
+      </trans-unit>
+      <trans-unit id="55a7c874dd4c">
+        <source>Sonoff Dual R3 v2: RX GPIO26, TX GPIO25. Two independent A/B channels: voltage, current, active power and imported energy estimated by integrating positive power. Counters saved every 10 minutes; communication gaps excluded. Template import and export supported. Default scaling for Dual R3 v2. ESP8266 software UART; ESP32 exclusive UART1.</source>
+        <target>Sonoff Dual R3 v2: RX GPIO26, TX GPIO25. Zwei unabhängige Kanäle A/B: Spannung, Strom, Wirkleistung und bezogene Energie, geschätzt durch Integration der positiven Leistung. Zähler werden alle 10 Minuten gespeichert; Kommunikationsausfälle werden nicht mitgezählt. Import und Export von Vorlagen werden unterstützt. Standardskalierung für Dual R3 v2. ESP8266 Software-UART; ESP32 exklusiver UART1.</target>
+        <note from="place">SUPLA_BL0939.desc</note>
+        <note from="pl">Sonoff Dual R3 v2: RX GPIO26, TX GPIO25. Dwa niezależne kanały A/B: napięcie, prąd, moc czynna i energia pobrana szacowana przez całkowanie dodatniej mocy. Trwały zapis liczników co 10 minut; brak doliczania przerw komunikacji. Import i eksport template. Domyślne współczynniki dla Dual R3 v2. ESP8266: programowy UART; ESP32: wyłączny UART1.</note>
+      </trans-unit>
+      <trans-unit id="3f354eeb7728">
+        <source>BL0939 meter (inputs A/B)</source>
+        <target>Zähler BL0939 (Eingänge A/B)</target>
+        <note from="place">SUPLA_BL0939.name</note>
+        <note from="pl">Licznik BL0939 (tory A/B)</note>
+      </trans-unit>
+      <trans-unit id="1a3074dbeec9">
+        <source>Select BL0942 RX and TX in GPIO Functions. One channel: voltage, current, active power and imported energy integrated from positive power. UART 4800 8N1; Tasmota template import/export preserves the RX variant (4800/9600/19200/38400 and power sign). ESP8266 software UART; ESP32 exclusive UART1. Default Tasmota scaling; other measurement circuits require adjusted reference constants. Counter saved every 10 minutes.</source>
+        <target>BL0942 RX und TX unter GPIO Functions auswählen. Ein Kanal: Spannung, Strom, Wirkleistung und bezogene Energie durch Integration der positiven Leistung. UART 4800 8N1; beim Import und Export von Tasmota-Vorlagen bleibt die RX-Variante erhalten (4800/9600/19200/38400 und Leistungsvorzeichen). ESP8266 verwendet Software-UART; ESP32 verwendet UART1 exklusiv. Standardkoeffizienten von Tasmota; andere Messschaltungen erfordern angepasste Referenzkonstanten. Der Zählerstand wird alle 10 Minuten gespeichert.</target>
+        <note from="place">SUPLA_BL0942.desc</note>
+        <note from="pl">Wybierz BL0942 RX i TX w GPIO Functions. Jeden kanał: napięcie, prąd, moc czynna i energia pobrana przez całkowanie dodatniej mocy. UART 4800 8N1; import i eksport template Tasmota zachowuje wariant RX (4800/9600/19200/38400 i znak mocy). ESP8266: programowy UART; ESP32: wyłączny UART1. Domyślne przeliczniki Tasmota; inne układy pomiarowe wymagają dopasowania współczynników. Licznik zapisywany co 10 minut.</note>
+      </trans-unit>
+      <trans-unit id="b6729f236de6">
+        <source>BL0942 energy meter</source>
+        <target>BL0942 Energiezähler</target>
+        <note from="place">SUPLA_BL0942.name</note>
+        <note from="pl">Licznik energii BL0942</note>
+      </trans-unit>
+      <trans-unit id="4b70f5d67b5e">
+        <source>BME280 environmental sensor over I2C (address 0x76 or 0x77). Provides temperature, humidity and pressure; assign SDA and SCL pins in the GUI, then enable BME280 under I2C Sensors.</source>
+        <target>Geräteeinstellungen-&gt;I2C. Es ermöglicht die Unterstützung von BME280-Sensoren.</target>
+        <note from="place">SUPLA_BME280.desc</note>
+        <note from="pl">Czujnik środowiskowy BME280 przez I2C (adres 0x76 lub 0x77). Udostępnia temperaturę, wilgotność i ciśnienie; w GUI przypisz piny SDA oraz SCL, a następnie włącz BME280 w I2C Sensors.</note>
+      </trans-unit>
+      <trans-unit id="b14624be949d">
+        <source>BME280 — temperature, humidity and pressure</source>
+        <target>BME280 Sensor</target>
+        <note from="place">SUPLA_BME280.name</note>
+        <note from="pl">BME280 — temperatura, wilgotność i ciśnienie</note>
+      </trans-unit>
+      <trans-unit id="14ff7478b8be">
+        <source>Device settings-&gt;I2C. Supports BMP180 atmospheric pressure sensors.</source>
+        <target>Geräteeinstellungen-&gt;I2C. Unterstützt BMP180 Luftdrucksensoren.</target>
+        <note from="place">SUPLA_BMP180.desc</note>
+        <note from="pl">Ustawienia urządzenia-&gt;I2C. Umożliwia obsługę sensorów ciśnienia atmosferycznego BMP180.</note>
+      </trans-unit>
+      <trans-unit id="e6c23d0cb950">
+        <source>BMP180 sensor</source>
+        <target>BMP180 Sensor</target>
+        <note from="place">SUPLA_BMP180.name</note>
+        <note from="pl">Sensor BMP180</note>
+      </trans-unit>
+      <trans-unit id="9763666f1ae5">
+        <source>Device settings-&gt;I2C. It enables the support of BMP280 sensors.</source>
+        <target>Geräteeinstellungen-&gt;I2C. Es ermöglicht die Unterstützung von BMP280-Sensoren.</target>
+        <note from="place">SUPLA_BMP280.desc</note>
+        <note from="pl">Ustawienia urządzenia-&gt;I2C. Umożliwia obsługę sensorów BMP280.</note>
+      </trans-unit>
+      <trans-unit id="5e4979189326">
+        <source>BMP280 sensor</source>
+        <target>BMP280 Sensor</target>
+        <note from="place">SUPLA_BMP280.name</note>
+        <note from="pl">Sensor BMP280</note>
+      </trans-unit>
+      <trans-unit id="a28842fc2ecf">
+        <source>Device settings-&gt;Buttons. It allows the operation of buttons along with other functionalities.</source>
+        <target>Geräteeinstellungen-&gt;Tasten. Es ermöglicht die Bedienung von Tasten zusammen mit anderen Funktionen.</target>
+        <note from="place">SUPLA_BUTTON.desc</note>
+        <note from="pl">Ustawienia urządzenia-&gt;Przyciski. Umożliwia obsługę przycisków wraz z innymi funkcjonalnościami.</note>
+      </trans-unit>
+      <trans-unit id="503d46db37b0">
+        <source>Buttons</source>
+        <target>Tasten</target>
+        <note from="place">SUPLA_BUTTON.name</note>
+        <note from="pl">Przyciski</note>
+      </trans-unit>
+      <trans-unit id="0eac8644f01f">
+        <source>ESP8266/ESP8285: select free GPIOs, e.g. RX GPIO12 and TX GPIO14. GPIO16 cannot be used for RX. Using GPIO1/3 disables Improv; active serial logging still reserves GPIO1. GUI uses scale 1 and chip power polarity.</source>
+        <target>ESP8266/ESP8285: freie GPIOs wählen, z. B. RX GPIO12 und TX GPIO14. GPIO16 kann nicht als RX verwendet werden. Die Verwendung von GPIO1/3 deaktiviert Improv; aktives serielles Logging belegt GPIO1 weiterhin. Die GUI verwendet Skalierung 1 und die Leistungspolarität des Chips.</target>
+        <note from="place">SUPLA_CSE7761.alertOn</note>
+      </trans-unit>
+      <trans-unit id="aac720d76564">
+        <source>Select CSE7761 RX and TX in GPIO Functions. Two independent A/B meters use factory chip coefficients. ESP8266 uses software UART; ESP32 uses hardware UART1.</source>
+        <target>CSE7761 RX und TX unter GPIO Functions wählen. Zwei unabhängige Zähler A/B verwenden die Werkskoeffizienten des Chips. ESP8266 verwendet Software-UART; ESP32 Hardware-UART1.</target>
+        <note from="place">SUPLA_CSE7761.desc</note>
+        <note from="pl">Wybierz CSE7761 RX i TX w GPIO Functions. Dwa niezależne liczniki A/B korzystają ze współczynników fabrycznych układu. ESP8266 używa programowego UART, ESP32 sprzętowego UART1.</note>
+      </trans-unit>
+      <trans-unit id="8b90c355e2e8">
+        <source>CSE7761 energy meter</source>
+        <target>Energiezähler CSE7761</target>
+        <note from="place">SUPLA_CSE7761.name</note>
+        <note from="pl">Licznik energii CSE7761</note>
+      </trans-unit>
+      <trans-unit id="18a25fc7fa73">
+        <source>Device settings-&gt;Other. It enables the operation of the energy meter CSE7766.</source>
+        <target>Geräteeinstellungen-&gt;Andere. Es ermöglicht den Betrieb des Energiezählers CSE7766.</target>
+        <note from="place">SUPLA_CSE7766.desc</note>
+        <note from="pl">Ustawienia urządzenia-&gt;Inne. Umożliwia obsługę licznika energii CSE7766.</note>
+      </trans-unit>
+      <trans-unit id="290610c55c7a">
+        <source>Energy meter CSE7766</source>
+        <target>Energiezähler CSE7766</target>
+        <note from="place">SUPLA_CSE7766.name</note>
+        <note from="pl">Licznik energii CSE7766</note>
+      </trans-unit>
+      <trans-unit id="67e06e65ba36">
+        <source>Device settings-&gt;1Wire. It enables the operation of DHT22 sensors.</source>
+        <target>Geräteeinstellungen-&gt;1Wire. Es ermöglicht den Betrieb von DHT22-Sensoren.</target>
+        <note from="place">SUPLA_DHT22.desc</note>
+        <note from="pl">Ustawienia urządzenia-&gt;1Wire. Umożliwia obsługę sensorów DHT22.</note>
+      </trans-unit>
+      <trans-unit id="98a8a57499f0">
+        <source>DHT22 sensor</source>
+        <target>DHT22 Sensor</target>
+        <note from="place">SUPLA_DHT22.name</note>
+        <note from="pl">Sensor DHT22</note>
+      </trans-unit>
+      <trans-unit id="fd145aa1f6b8">
+        <source>Device settings -&gt; Direct Links. Enables periodic retrieval of measurement data from HTTP and HTTPS addresses. On ESP8266 this automatically disables HTTP update.</source>
+        <target>Geräteeinstellungen -&gt; Direkte Links. Ermöglicht den regelmäßigen Abruf von Messdaten von HTTP- und HTTPS-Adressen.</target>
+        <note from="place">SUPLA_DIRECT_LINKS.desc</note>
+        <note from="pl">Ustawienia urządzenia -&gt; Linki bezpośrednie. Umożliwia okresowe pobieranie danych pomiarowych z adresów HTTP i HTTPS. Na ESP8266 wyłącza to automatycznie aktualizację przez HTTP.</note>
+      </trans-unit>
+      <trans-unit id="3cba381e6fcf">
+        <source>Direct links</source>
+        <target>Direkte Links</target>
+        <note from="place">SUPLA_DIRECT_LINKS.name</note>
+        <note from="pl">Linki bezpośrednie</note>
+      </trans-unit>
+      <trans-unit id="12afe6bd43b9">
+        <source>This option allows for the disabling of all logging messages displayed on the UART interface. Disabling this feature results in a smaller binary size. (SUPLA_DISABLE_LOGS)</source>
+        <target>Diese Option ermöglicht das Deaktivieren aller Protokollnachrichten, die auf der UART-Schnittstelle angezeigt werden. Das Deaktivieren dieser Funktion führt zu einer kleineren Binärgröße. (SUPLA_DISABLE_LOGS)</target>
+        <note from="place">SUPLA_DISABLE_LOGS.desc</note>
+        <note from="pl">Opcja pozwala na wyłączenie wszystkich komunikatów logowania wyświetlanych na interfejsie UART. Wyłączenie tej funkcji skutkuje mniejszym rozmiarem binarki. (SUPLA_DISABLE_LOGS)</note>
+      </trans-unit>
+      <trans-unit id="0f9b25aa022a">
+        <source>Disable All Logs</source>
+        <target>Alle Protokolle deaktivieren</target>
+        <note from="place">SUPLA_DISABLE_LOGS.name</note>
+        <note from="pl">Wyłączenie wszystkich logów</note>
+      </trans-unit>
+      <trans-unit id="d4424fecb148">
+        <source>Device settings-&gt;1Wire. It enables the support of DS18B20 sensors.</source>
+        <target>Geräteeinstellungen-&gt;1Wire. Es ermöglicht die Unterstützung von DS18B20-Sensoren.</target>
+        <note from="place">SUPLA_DS18B20.desc</note>
+        <note from="pl">Ustawienia urządzenia-&gt;1Wire. Umożliwia obsługę sensorów DS18B20.</note>
+      </trans-unit>
+      <trans-unit id="d22bf893f06a">
+        <source>DS18B20 sensor</source>
+        <target>DS18B20 Sensor</target>
+        <note from="place">SUPLA_DS18B20.name</note>
+        <note from="pl">Sensor DS18B20</note>
+      </trans-unit>
+      <trans-unit id="5887082f26e6">
+        <source>Device settings -&gt; Other. Enables support for HLW8012 / BL0937 energy metering IC and compatible clones (BL0936, CSE7759, CSE7759B).</source>
+        <target>Geräteeinstellungen -&gt; Andere. Aktiviert die Unterstützung für HLW8012 / BL0937 sowie kompatible Klone (BL0936, CSE7759, CSE7759B).</target>
+        <note from="place">SUPLA_HLW8012.desc</note>
+        <note from="pl">Ustawienia urządzenia -&gt; Inne. Włącza obsługę układów pomiaru energii HLW8012 / BL0937 oraz kompatybilnych klonów (BL0936, CSE7759, CSE7759B).</note>
+      </trans-unit>
+      <trans-unit id="b2117be89331">
+        <source>Energy meter HLW8012 / BL0937</source>
+        <target>Energiezähler HLW8012 / BL0937</target>
+        <note from="place">SUPLA_HLW8012.name</note>
+        <note from="pl">Licznik energii HLW8012 / BL0937</note>
+      </trans-unit>
+      <trans-unit id="e76af4d12e84">
+        <source>Disabling this option disables firmware updates over HTTP.</source>
+        <target>Wenn Sie diese Option deaktivieren, wird das Firmware-Update per HTTP deaktiviert.</target>
+        <note from="place">SUPLA_HTTP_UPDATE.alertOff</note>
+        <note from="pl">Wyłączenie tej opcji wyłączy aktualizację firmware przez HTTP.</note>
+      </trans-unit>
+      <trans-unit id="f026f3ddf5f9">
+        <source>Enables firmware updates via the module's HTTP endpoint. On ESP8266 this conflicts with Direct Links and is automatically disabled when they are enabled.</source>
+        <target>Ermöglicht Firmware-Updates über den HTTP-Endpunkt des Moduls. Auf ESP8266 ist dies mit direkten Links nicht kompatibel und wird automatisch deaktiviert, sobald diese aktiviert sind.</target>
+        <note from="place">SUPLA_HTTP_UPDATE.desc</note>
+        <note from="pl">Umożliwia aktualizację firmware przez endpoint HTTP modułu. Na ESP8266 jest konfliktowa z linkami bezpośrednimi i zostanie automatycznie wyłączona po ich aktywacji.</note>
+      </trans-unit>
+      <trans-unit id="9dbfb96e30bb">
+        <source>HTTP update</source>
+        <target>HTTP-Update</target>
+        <note from="place">SUPLA_HTTP_UPDATE.name</note>
+        <note from="pl">Aktualizacja przez HTTP</note>
+      </trans-unit>
+      <trans-unit id="8ef9f78e5da3">
+        <source>Enables HVAC for heating and cooling control. Configure functions and GPIOs in the device GUI.</source>
+        <target>Aktiviert HVAC zur Steuerung von Heizung und Kühlung. Funktionen und GPIOs werden in der Geräte-GUI konfiguriert.</target>
+        <note from="place">SUPLA_HVAC.desc</note>
+        <note from="pl">Włącza obsługę HVAC do sterowania ogrzewaniem i chłodzeniem. Funkcje i GPIO konfiguruje się w GUI urządzenia.</note>
+      </trans-unit>
+      <trans-unit id="05afb2b25038">
+        <source>Heating and cooling (HVAC)</source>
+        <target>Heizen und Kühlen (HVAC)</target>
+        <note from="place">SUPLA_HVAC.name</note>
+        <note from="pl">Ogrzewanie i chłodzenie (HVAC)</note>
+      </trans-unit>
+      <trans-unit id="320e7003aa78">
+        <source>Disabling this option prevents Builder from provisioning Wi-Fi through Improv Serial.</source>
+        <target>Wenn diese Option deaktiviert wird, kann der Builder das WLAN nicht über Improv Serial einrichten.</target>
+        <note from="place">SUPLA_IMPROV_SERIAL.alertOff</note>
+        <note from="pl">Wyłączenie tej opcji uniemożliwi konfigurację Wi-Fi przez Builder za pośrednictwem Improv Serial.</note>
+      </trans-unit>
+      <trans-unit id="8fe9dae2ad52">
+        <source>Provides the ESPHome-compatible Improv Serial protocol over UART for device discovery and Wi-Fi credential provisioning. This option is enabled by default in every build.</source>
+        <target>Stellt das ESPHome-kompatible Improv-Serial-Protokoll über UART bereit, um das Gerät zu erkennen und WLAN-Zugangsdaten zu übertragen. Diese Option ist in jedem Build standardmäßig aktiviert.</target>
+        <note from="place">SUPLA_IMPROV_SERIAL.desc</note>
+        <note from="pl">Udostępnia przez UART zgodny z ESPHome protokół Improv Serial do wykrywania urządzenia i konfiguracji danych Wi-Fi. Opcja jest domyślnie zawsze włączona w buildzie.</note>
+      </trans-unit>
+      <trans-unit id="47ee088ce82b">
+        <source>Improv Serial (Wi-Fi provisioning)</source>
+        <target>Improv Serial (WLAN-Einrichtung)</target>
+        <note from="place">SUPLA_IMPROV_SERIAL.name</note>
+        <note from="pl">Improv Serial (provisioning Wi-Fi)</note>
+      </trans-unit>
+      <trans-unit id="d980fa7bcc39">
+        <source>&lt;p&gt;Connect VCC to 3.3 V, GND to ESP ground, and SDA/SCL to GPIOs assigned as I2C SDA/SCL. Enable INA219 in &lt;strong&gt;I2C Sensors&lt;/strong&gt;, save and restart.&lt;/p&gt;&lt;p&gt;Connect supply positive to VIN+ and load positive to VIN-, with a common ground. Defaults: &lt;code&gt;0x40&lt;/code&gt;, R100 &lt;code&gt;0.1 Ω&lt;/code&gt; shunt, &lt;code&gt;32V_2A&lt;/code&gt; calibration and one-second readings. The calibration name is not a 32 V input rating. Voltage is measured at VIN-; power is voltage times current.&lt;/p&gt;&lt;p&gt;Current is absolute; signed power and separate forward/reverse energy counters indicate direction. State is saved every 10 minutes; sudden power loss may lose unsaved increments. I2C failures pause integration. Remote counter reset is supported.&lt;/p&gt;</source>
+        <target>&lt;p&gt;VCC an 3,3 V, GND an die Masse des ESP und SDA/SCL an die als I2C SDA/SCL zugewiesenen GPIOs anschließen. INA219 unter &lt;strong&gt;I2C Sensors&lt;/strong&gt; aktivieren, speichern und neu starten.&lt;/p&gt;&lt;p&gt;Plus der Versorgung an VIN+ und Plus der Last an VIN- anschließen, mit gemeinsamer Masse. Standardwerte: &lt;code&gt;0x40&lt;/code&gt;, Shunt R100 &lt;code&gt;0.1 Ω&lt;/code&gt;, Kalibrierung &lt;code&gt;32V_2A&lt;/code&gt; und Messung jede Sekunde. Der Name der Kalibrierung bedeutet keinen 32-V-Eingang. Die Spannung wird an VIN- gemessen; die Leistung ist Spannung mal Strom.&lt;/p&gt;&lt;p&gt;Der Strom ist ein Absolutwert; die vorzeichenbehaftete Leistung und getrennte Zähler für Bezug/Lieferung zeigen die Richtung. Der Zustand wird alle 10 Minuten gespeichert; bei plötzlichem Stromausfall können nicht gespeicherte Zuwächse verloren gehen. I2C-Fehler unterbrechen die Integration. Das Zurücksetzen des Zählers aus der Ferne wird unterstützt.&lt;/p&gt;</target>
+        <note from="place">SUPLA_INA219.alertOn</note>
+        <note from="pl">&lt;p&gt;&lt;strong&gt;Podłączenie INA219:&lt;/strong&gt;&lt;/p&gt;&lt;ol&gt;&lt;li&gt;Połącz VCC z 3,3 V, GND z masą ESP, SDA i SCL z wybranymi GPIO.&lt;/li&gt;&lt;li&gt;W &lt;strong&gt;GPIO Functions&lt;/strong&gt; przypisz I2C SDA i I2C SCL.&lt;/li&gt;&lt;li&gt;W &lt;strong&gt;I2C Sensors&lt;/strong&gt; włącz INA219, zapisz ustawienia i uruchom urządzenie ponownie.&lt;/li&gt;&lt;li&gt;Włącz moduł szeregowo: plus źródła do VIN+, VIN- do plusa odbiornika. Masa źródła, odbiornika i ESP musi być wspólna.&lt;/li&gt;&lt;/ol&gt;&lt;p&gt;&lt;strong&gt;Ustawienia:&lt;/strong&gt; adres &lt;code&gt;0x40&lt;/code&gt;, bocznik &lt;code&gt;0,1 Ω&lt;/code&gt; (R100), kalibracja biblioteki &lt;code&gt;32V_2A&lt;/code&gt;, odczyt co 1 s. Nazwa kalibracji nie oznacza dopuszczalnego napięcia 32 V. Napięcie mierzone jest na VIN-, moc to napięcie × prąd.&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Jeden kanał licznika:&lt;/strong&gt; prąd pokazywany jest jako wartość bezwzględna, kierunek wskazuje znak mocy oraz oddzielne liczniki energii pobranej i oddanej. Energia jest zapisywana co 10 minut; nagła utrata zasilania może utracić przyrost od ostatniego zapisu. Błędy I2C wstrzymują naliczanie. Dostępne jest zdalne zerowanie licznika.&lt;/p&gt;</note>
+      </trans-unit>
+      <trans-unit id="e2d4b6c28e99">
+        <source>Supports one INA219 at I2C address 0x40 as one SUPLA electricity meter channel: V, A, W and forward/reverse energy in kWh. Uses SuplaDevice OnePhaseElectricityMeter and persistent state storage.</source>
+        <target>Ein INA219 an I2C-Adresse 0x40 erzeugt einen SUPLA-Zählerkanal: V, A, W und bezogene/eingespeiste Energie in kWh. SDA/SCL zuweisen, INA219 unter I2C Sensors aktivieren, speichern und neu starten. R100-Shunt mit 0,1 Ω; Kalibrierung 32V_2A. Strom als Betrag, Leistung mit Vorzeichen. Energie wird alle 10 Minuten gespeichert.</target>
+        <note from="place">SUPLA_INA219.desc</note>
+        <note from="pl">Obsługuje jeden moduł INA219 pod adresem I2C 0x40. Tworzy jeden kanał licznika energii SUPLA: napięcie w V, prąd w A, moc w W oraz energię pobraną i oddaną w kWh. Licznik korzysta z OnePhaseElectricityMeter w SuplaDevice i zachowuje energię w pamięci stanu.</note>
+      </trans-unit>
+      <trans-unit id="f00f417ee453">
+        <source>INA219 — DC energy meter</source>
+        <target>INA219 — Gleichstrom-Energiezähler</target>
+        <note from="place">SUPLA_INA219.name</note>
+        <note from="pl">INA219 — licznik energii DC</note>
+      </trans-unit>
+      <trans-unit id="94deb20769da">
+        <source>&lt;b&gt;Jak uruchomić:&lt;/b&gt;&lt;br&gt;1. Otwórz stronę Ethernet w GUI urządzenia przez Wi-Fi.&lt;br&gt;2. Wybierz profil płytki albo ustaw adres układu PHY, pin zasilania i zegar zgodnie z dokumentacją płytki. Dla ESP32-PoE z PHY_PWR na GPIO12 ustaw POWER=12.&lt;br&gt;3. Zapisz i uruchom urządzenie ponownie.&lt;br&gt;&lt;b&gt;Połączenie:&lt;/b&gt; RMII to interfejs między ESP32 a układem Ethernet.&lt;br&gt;&lt;b&gt;Stałe GPIO:&lt;/b&gt; TXD0=19, TXD1=22, TX_EN=21, RXD0=25, RXD1=26, CRS_DV=27.&lt;br&gt;&lt;b&gt;Domyślne ustawienia:&lt;/b&gt; adres PHY=0, brak sterowania zasilaniem, MDC=GPIO23, MDIO=GPIO18, zewnętrzny zegar 50 MHz na GPIO0. Profil płytki może wymagać innych ustawień.&lt;br&gt;LAN8710A wymaga weryfikacji; pin POWER nie zapewnia osobnej konfiguracji resetu ani polaryzacji.</source>
+        <target>&lt;b&gt;Inbetriebnahme:&lt;/b&gt;&lt;br&gt;1. Die Ethernet-Seite in der GUI des Geräts über WLAN öffnen.&lt;br&gt;2. Ein Board-Profil wählen oder PHY-Adresse, Versorgungspin und Takt laut Board-Dokumentation einstellen. Für ESP32-PoE mit PHY_PWR an GPIO12 POWER=12 einstellen.&lt;br&gt;3. Speichern und das Gerät neu starten.&lt;br&gt;&lt;b&gt;Verbindung:&lt;/b&gt; RMII ist die Schnittstelle zwischen ESP32 und dem Ethernet-Chip.&lt;br&gt;&lt;b&gt;Feste GPIOs:&lt;/b&gt; TXD0=19, TXD1=22, TX_EN=21, RXD0=25, RXD1=26, CRS_DV=27.&lt;br&gt;&lt;b&gt;Standardeinstellungen:&lt;/b&gt; PHY-Adresse=0, keine Versorgungssteuerung, MDC=GPIO23, MDIO=GPIO18, externer 50-MHz-Takt an GPIO0. Ein Board-Profil kann andere Einstellungen erfordern.&lt;br&gt;LAN8710A muss noch geprüft werden; der POWER-Pin erlaubt keine getrennte Einstellung von Reset oder Polarität.</target>
+        <note from="place">SUPLA_LAN_RMII.alertOn</note>
+        <note from="pl">&lt;b&gt;Jak uruchomić:&lt;/b&gt;&lt;br&gt;1. Otwórz stronę Ethernet w GUI urządzenia przez Wi-Fi.&lt;br&gt;2. Wybierz profil płytki albo ustaw adres układu PHY, pin zasilania i zegar zgodnie z dokumentacją płytki. Dla ESP32-PoE z PHY_PWR na GPIO12 ustaw POWER=12.&lt;br&gt;3. Zapisz i uruchom urządzenie ponownie.&lt;br&gt;&lt;b&gt;Połączenie:&lt;/b&gt; RMII to interfejs między ESP32 a układem Ethernet.&lt;br&gt;&lt;b&gt;Stałe GPIO:&lt;/b&gt; TXD0=19, TXD1=22, TX_EN=21, RXD0=25, RXD1=26, CRS_DV=27.&lt;br&gt;&lt;b&gt;Domyślne ustawienia:&lt;/b&gt; adres PHY=0, brak sterowania zasilaniem, MDC=GPIO23, MDIO=GPIO18, zewnętrzny zegar 50 MHz na GPIO0. Profil płytki może wymagać innych ustawień.&lt;br&gt;LAN8710A wymaga weryfikacji; pin POWER nie zapewnia osobnej konfiguracji resetu ani polaryzacji.</note>
+      </trans-unit>
+      <trans-unit id="6c6bb6dc3202">
+        <source>Enables Ethernet on classic ESP32 using LAN8720 or LAN8710A, including WT32-ETH01 and ESP32-PoE boards. Select a board preset or enter its wiring in the Ethernet GUI, or use a JSON template. Wi-Fi remains available. LAN8710A requires hardware verification.</source>
+        <target>Aktiviert Ethernet auf dem klassischen ESP32 mit LAN8720 oder LAN8710A, einschließlich der Boards WT32-ETH01 und ESP32-PoE. Ein Board-Profil wählen oder die Verdrahtung in der Ethernet-GUI eingeben oder eine JSON-Vorlage verwenden. WLAN bleibt verfügbar. LAN8710A muss noch auf Hardware geprüft werden.</target>
+        <note from="place">SUPLA_LAN_RMII.desc</note>
+        <note from="pl">Włącza Ethernet dla klasycznego ESP32 z układem LAN8720 lub LAN8710A, także na płytkach WT32-ETH01 i ESP32-PoE. W GUI Ethernet wybierz profil płytki lub wpisz jej parametry; możesz też użyć template JSON. Wi-Fi pozostaje dostępne. LAN8710A wymaga sprawdzenia na sprzęcie.</note>
+      </trans-unit>
+      <trans-unit id="fb697d0e961a">
+        <source>Ethernet LAN8720 / LAN8710A</source>
+        <target>Ethernet LAN8720 / LAN8710A</target>
+        <note from="place">SUPLA_LAN_RMII.name</note>
+        <note from="pl">Ethernet LAN8720 / LAN8710A</note>
+      </trans-unit>
+      <trans-unit id="cc3a68517ea4">
+        <source>&lt;b&gt;W5500 defaults:&lt;/b&gt;&lt;br&gt;Pins are set at compile time; network settings can be changed in the GUI.&lt;br&gt;&lt;b&gt;SPI:&lt;/b&gt; CS=GPIO5, IRQ=GPIO4, SCK=GPIO18, MISO=GPIO19, MOSI=GPIO23.&lt;br&gt;&lt;b&gt;RST:&lt;/b&gt; reset disconnected.</source>
+        <target>&lt;b&gt;W5500-Standardwerte:&lt;/b&gt;&lt;br&gt;Pins werden beim Kompilieren festgelegt; Netzwerkeinstellungen sind in der GUI änderbar.&lt;br&gt;&lt;b&gt;SPI:&lt;/b&gt; CS=GPIO5, IRQ=GPIO4, SCK=GPIO18, MISO=GPIO19, MOSI=GPIO23.&lt;br&gt;&lt;b&gt;RST:&lt;/b&gt; Reset nicht angeschlossen.</target>
+        <note from="place">SUPLA_LAN_W5500.alertOn</note>
+        <note from="pl">&lt;b&gt;Domyślne ustawienia W5500:&lt;/b&gt;&lt;br&gt;Piny ustalane przy kompilacji; ustawienia sieci można zmieniać w GUI.&lt;br&gt;&lt;b&gt;SPI:&lt;/b&gt; CS=GPIO5, IRQ=GPIO4, SCK=GPIO18, MISO=GPIO19, MOSI=GPIO23.&lt;br&gt;&lt;b&gt;RST:&lt;/b&gt; reset niepodłączony.</note>
+      </trans-unit>
+      <trans-unit id="2b25ada87031">
+        <source>W5500 Ethernet over SPI on ESP32, retaining Wi-Fi. Default wiring: CS=GPIO5, IRQ=GPIO4, SCK=GPIO18, MISO=GPIO19, MOSI=GPIO23 (RST disconnected). Includes DHCP and static IPv4 settings. Network settings can be changed in the GUI; W5500 pins are set at compile time.</source>
+        <target>W5500-Ethernet über SPI auf dem ESP32, WLAN bleibt erhalten. Standardverdrahtung: CS=GPIO5, IRQ=GPIO4, SCK=GPIO18, MISO=GPIO19, MOSI=GPIO23 (RST nicht angeschlossen). Enthält DHCP- und statische IPv4-Einstellungen. Netzwerkeinstellungen können in der GUI geändert werden; W5500-Pins werden beim Kompilieren festgelegt.</target>
+        <note from="place">SUPLA_LAN_W5500.desc</note>
+        <note from="pl">Ethernet W5500 przez SPI na ESP32, z zachowaniem Wi-Fi. Domyślne połączenie: CS=GPIO5, IRQ=GPIO4, SCK=GPIO18, MISO=GPIO19, MOSI=GPIO23 (RST niepodłączony). Udostępnia konfigurację DHCP i statycznego IPv4. GUI umożliwia zmianę ustawień sieci; piny W5500 są ustalane przy kompilacji.</note>
+      </trans-unit>
+      <trans-unit id="8e7d57ab610f">
+        <source>W5500 (SPI)</source>
+        <target>W5500 (SPI)</target>
+        <note from="place">SUPLA_LAN_W5500.name</note>
+        <note from="pl">W5500 (SPI)</note>
+      </trans-unit>
+      <trans-unit id="32dab6b51d37">
+        <source>Device settings-&gt;Limit switches. Enables the operation of limit switches.</source>
+        <target>Aktiviert den Betrieb von Endschaltern.</target>
+        <note from="place">SUPLA_LIMIT_SWITCH.desc</note>
+        <note from="pl">Ustawienia urządzenia-&gt;Krańcówki. Umożliwia obsługę przełączników krańcowych.</note>
+      </trans-unit>
+      <trans-unit id="fd21c61b6e5a">
+        <source>Limit switches</source>
+        <target>Endschalter</target>
+        <note from="place">SUPLA_LIMIT_SWITCH.name</note>
+        <note from="pl">Krańcówki</note>
+      </trans-unit>
+      <trans-unit id="4a5278b6e8ff">
+        <source>Adds the I/O Expanders page and support for 16 digital inputs or outputs of the MCP23017 expander.</source>
+        <target>Fügt die Seite I/O Expanders und Unterstützung für 16 digitale Ein- oder Ausgänge des MCP23017-Expanders hinzu.</target>
+        <note from="place">SUPLA_MCP23017.desc</note>
+        <note from="pl">Dodaje stronę I/O Expanders i obsługę 16 cyfrowych wejść lub wyjść ekspandera MCP23017.</note>
+      </trans-unit>
+      <trans-unit id="4ea05c14ab10">
+        <source>MCP23017</source>
+        <target>MCP23017</target>
+        <note from="place">SUPLA_MCP23017.name</note>
+        <note from="pl">MCP23017</note>
+      </trans-unit>
+      <trans-unit id="80aa6c0d5f4e">
+        <source>Connects to an MQTT broker (TCP or TLS), publishes channel states, accepts commands and provides Home Assistant discovery. Configured on the MQTT Settings page (/mqtt) in the Integrations menu. On ESP32 it runs together with SUPLA, on ESP8266 instead of SUPLA (one protocol at a time).</source>
+        <target>Verbindung zu einem MQTT-Broker (TCP oder TLS), Veröffentlichung der Kanalzustände, Steuerung und Home Assistant Discovery. Konfiguration auf der Seite MQTT Settings (/mqtt) im Menü Integrations. Auf ESP32 zusammen mit SUPLA, auf ESP8266 statt SUPLA (immer nur ein Protokoll).</target>
+        <note from="place">SUPLA_MQTT_SETTINGS.desc</note>
+        <note from="pl">Połączenie z brokerem MQTT (TCP albo TLS), publikacja stanów kanałów, sterowanie i Home Assistant discovery. Konfiguracja na stronie MQTT Settings (/mqtt) w menu Integrations. Na ESP32 działa razem z SUPLA, na ESP8266 zamiast SUPLA (jeden protokół naraz).</note>
+      </trans-unit>
+      <trans-unit id="1e63d62710e1">
+        <source>MQTT protocol</source>
+        <target>MQTT-Protokoll</target>
+        <note from="place">SUPLA_MQTT_SETTINGS.name</note>
+        <note from="pl">Protokół MQTT</note>
+      </trans-unit>
+      <trans-unit id="289501efd1ba">
+        <source>Device settings-&gt;I2C. It enables the operation of an OLED SSD1306, SH1106 display.</source>
+        <target>Geräteeinstellungen-&gt;I2C. Es ermöglicht den Betrieb eines OLED SSD1306, SH1106-Displays.</target>
+        <note from="place">SUPLA_OLED.desc</note>
+        <note from="pl">Ustawienia urządzenia-&gt;I2C. Umożliwoa obsługę wyświetlacza OLED SSD1306, SH1106.</note>
+      </trans-unit>
+      <trans-unit id="f49065fe4fe4">
+        <source>OLED SSD1306, SH1106 display</source>
+        <target>OLED SSD1306, SH1106-Anzeige</target>
+        <note from="place">SUPLA_OLED.name</note>
+        <note from="pl">Wyświetlacz OLED SSD1306, SH1106</note>
+      </trans-unit>
+      <trans-unit id="ef47baac82a9">
+        <source>Adds one form for output rules. Sources include measurements, relay or binary-input GPIO states, and buttons. An action may have a delay and an optional second measurement condition. Requires Basic output protection.</source>
+        <target>Ergänzt ein gemeinsames Formular für Ausgangsregeln. Quellen sind Messwerte, Relais, Binäreingänge und Taster. Eine Aktion kann verzögert und von einer optionalen zweiten Messbedingung abhängig sein. Erfordert den Grundschutz.</target>
+        <note from="place">SUPLA_OUTPUT_CONDITIONS.desc</note>
+        <note from="pl">Dodaje wspólny formularz reguł wyjść. Źródłem może być pomiar, przekaźnik GPIO, wejście binarne GPIO lub przycisk. Akcja może mieć opóźnienie i opcjonalny warunek drugiego pomiaru. Wymaga podstawowej ochrony wyjść.</note>
+      </trans-unit>
+      <trans-unit id="b7c7a9583d81">
+        <source>Advanced output conditions</source>
+        <target>Erweiterte Ausgangsbedingungen</target>
+        <note from="place">SUPLA_OUTPUT_CONDITIONS.name</note>
+        <note from="pl">Zaawansowane reguły wyjść</note>
+      </trans-unit>
+      <trans-unit id="7f6e2dc840ca">
+        <source>I/O Parameters: turns an output off above a temperature, phase 1 current or phase 1 active power threshold. An invalid reading also turns it off. A relay reports the overcurrent cutoff flag when its current threshold is exceeded. This does not block turning the output on again.</source>
+        <target>E/A-Parameter: Schaltet einen Ausgang bei Überschreitung eines Temperatur-, Strom- oder Wirkleistungsgrenzwerts für Phase 1 aus. Ein ungültiger Messwert schaltet ihn ebenfalls aus. Ein Relais meldet bei Überschreitung des Stromgrenzwerts die Überstromabschaltung. Erneutes Einschalten bleibt möglich.</target>
+        <note from="place">SUPLA_OUTPUT_PROTECTION.desc</note>
+        <note from="pl">Parametry I/O: wyłącza wyjście po przekroczeniu progu temperatury, prądu L1 lub mocy czynnej L1. Nieważny pomiar także wyłącza wyjście. Przy przekroczeniu prądu przekaźnik zgłasza flagę odcięcia nadprądowego. Ochrona nie blokuje ponownego włączenia.</note>
+      </trans-unit>
+      <trans-unit id="13fa7f5b49f2">
+        <source>Basic output protection</source>
+        <target>Grundschutz für Ausgänge</target>
+        <note from="place">SUPLA_OUTPUT_PROTECTION.name</note>
+        <note from="pl">Podstawowa ochrona wyjść</note>
+      </trans-unit>
+      <trans-unit id="1744b12b7703">
+        <source>Adds the I/O Expanders page and support for the 16-channel PCA9685 PWM controller for Dimmer, RGB, RGBW and CCT functions.</source>
+        <target>Fügt die Seite I/O Expanders und die Unterstützung des 16-Kanal-PWM-Controllers PCA9685 für die Funktionen Dimmer, RGB, RGBW und CCT hinzu.</target>
+        <note from="place">SUPLA_PCA9685.desc</note>
+        <note from="pl">Dodaje stronę I/O Expanders i obsługę 16-kanałowego sterownika PWM PCA9685 dla funkcji Dimmer, RGB, RGBW i CCT.</note>
+      </trans-unit>
+      <trans-unit id="59f3d37d7687">
+        <source>PCA9685 PWM</source>
+        <target>PCA9685 PWM</target>
+        <note from="place">SUPLA_PCA9685.name</note>
+        <note from="pl">PCA9685 PWM</note>
+      </trans-unit>
+      <trans-unit id="1db624c6f24b">
+        <source>Adds the I/O Expanders page and support for 8 digital inputs or outputs of the PCF8574/A expander.</source>
+        <target>Fügt die Seite I/O Expanders und Unterstützung für 8 digitale Ein- oder Ausgänge des PCF8574/A-Expanders hinzu.</target>
+        <note from="place">SUPLA_PCF8574.desc</note>
+        <note from="pl">Dodaje stronę I/O Expanders i obsługę 8 cyfrowych wejść lub wyjść ekspandera PCF8574/A.</note>
+      </trans-unit>
+      <trans-unit id="a2afcdaba2d1">
+        <source>PCF8574/A</source>
+        <target>PCF8574/A</target>
+        <note from="place">SUPLA_PCF8574.name</note>
+        <note from="pl">PCF8574/A</note>
+      </trans-unit>
+      <trans-unit id="e233950ee6c8">
+        <source>Adds the I/O Expanders page and support for 16 digital PCF8575 inputs or outputs. Supports expander bus selection; a second bus is available on ESP32 with Wire1 support.</source>
+        <target>Fügt die Seite I/O Expanders und 16 digitale PCF8575-Ein- oder Ausgänge hinzu. Der zweite Bus ist auf ESP32 mit Wire1-Unterstützung verfügbar.</target>
+        <note from="place">SUPLA_PCF8575.desc</note>
+        <note from="pl">Dodaje stronę I/O Expanders i obsługę 16 cyfrowych wejść lub wyjść PCF8575. Umożliwia wybór magistrali ekspandera; druga magistrala jest dostępna na ESP32 z obsługą Wire1.</note>
+      </trans-unit>
+      <trans-unit id="97b4a7ff3b4d">
+        <source>PCF8575</source>
+        <target>PCF8575</target>
+        <note from="place">SUPLA_PCF8575.name</note>
+        <note from="pl">PCF8575</note>
+      </trans-unit>
+      <trans-unit id="d82c05aa2c42">
+        <source>&lt;p&gt;&lt;strong&gt;3-phase mode:&lt;/strong&gt;&lt;/p&gt;&lt;ol&gt;&lt;li&gt;Connect each module separately and assign the addresses &lt;code&gt;0x01&lt;/code&gt;, &lt;code&gt;0x02&lt;/code&gt; and &lt;code&gt;0x03&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;Use the &lt;code&gt;PZEMChangeAddress&lt;/code&gt; example from the &lt;code&gt;PZEM-004T-v30&lt;/code&gt; library.&lt;/li&gt;&lt;li&gt;After connecting the modules, select &lt;code&gt;PZEM TX/RX 3F&lt;/code&gt; in the GUI.&lt;/li&gt;&lt;/ol&gt;&lt;p&gt;The GUI cannot change module addresses.&lt;/p&gt;</source>
+        <target>&lt;p&gt;&lt;strong&gt;Dreiphasenmodus:&lt;/strong&gt;&lt;/p&gt;&lt;ol&gt;&lt;li&gt;Die Module einzeln anschließen und ihnen die Adressen &lt;code&gt;0x01&lt;/code&gt;, &lt;code&gt;0x02&lt;/code&gt; und &lt;code&gt;0x03&lt;/code&gt; zuweisen.&lt;/li&gt;&lt;li&gt;Das Beispiel &lt;code&gt;PZEMChangeAddress&lt;/code&gt; aus der Bibliothek &lt;code&gt;PZEM-004T-v30&lt;/code&gt; verwenden.&lt;/li&gt;&lt;li&gt;Nach dem Verbinden der Module in der Oberfläche &lt;code&gt;PZEM TX/RX 3F&lt;/code&gt; auswählen.&lt;/li&gt;&lt;/ol&gt;&lt;p&gt;Die Oberfläche kann die Moduladressen nicht ändern.&lt;/p&gt;</target>
+        <note from="place">SUPLA_PZEM.alertOn</note>
+        <note from="pl">&lt;p&gt;&lt;strong&gt;Tryb 3F:&lt;/strong&gt;&lt;/p&gt;&lt;ol&gt;&lt;li&gt;Podłącz każdy moduł osobno i nadaj im adresy &lt;code&gt;0x01&lt;/code&gt;, &lt;code&gt;0x02&lt;/code&gt; i &lt;code&gt;0x03&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;Użyj przykładu &lt;code&gt;PZEMChangeAddress&lt;/code&gt; z biblioteki &lt;code&gt;PZEM-004T-v30&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;Po połączeniu modułów wybierz w GUI &lt;code&gt;PZEM TX/RX 3F&lt;/code&gt;.&lt;/li&gt;&lt;/ol&gt;&lt;p&gt;GUI nie zmienia adresów modułów.&lt;/p&gt;</note>
+      </trans-unit>
+      <trans-unit id="76a84190686c">
+        <source>Supports one PZEM-004T v3 meter in single-phase mode or three modules on one RX/TX pair as a three-phase meter. Select the mode for both pins in GPIO Functions. Tasmota template import defaults to single-phase mode.</source>
+        <target>Unterstützt einen PZEM-004T v3 als Einphasenzähler oder drei Module an einem RX/TX-Paar als Dreiphasenzähler. Den Modus für beide Pins unter GPIO Functions wählen. Beim Import einer Tasmota-Vorlage wird Einphasenmodus gewählt.</target>
+        <note from="place">SUPLA_PZEM.desc</note>
+        <note from="pl">Obsługuje PZEM-004T v3 jako licznik 1F lub trzy moduły jako jeden licznik 3F na wspólnej parze RX/TX. Tryb wybiera się osobno dla obu pinów w GPIO Functions. Import szablonu Tasmoty domyślnie wybiera 1F.</note>
+      </trans-unit>
+      <trans-unit id="a1a17f588690">
+        <source>PZEM energy meter</source>
+        <target>PZEM Energiemesser</target>
+        <note from="place">SUPLA_PZEM.name</note>
+        <note from="pl">Pomiar energii PZEM</note>
+      </trans-unit>
+      <trans-unit id="b6895778cbbb">
+        <source>Device settings-&gt;Relays. It enables the operation of relays.</source>
+        <target>Geräteeinstellungen-&gt;Relais. Es ermöglicht den Betrieb von Relais.</target>
+        <note from="place">SUPLA_RELAY.desc</note>
+        <note from="pl">Ustawienia urządzenia-&gt;Przekaźniki. Umożliwia obsługę przekaźników.</note>
+      </trans-unit>
+      <trans-unit id="a239ca6ec932">
+        <source>Relays</source>
+        <target>Relais</target>
+        <note from="place">SUPLA_RELAY.name</note>
+        <note from="pl">Przekaźniki</note>
+      </trans-unit>
+      <trans-unit id="61aac55cbb5d">
+        <source>Adds control of standard LED strips: single-color (Dimmer), CCT, RGB, RGBW and RGBCCT. Outputs can use GPIO or a PCA9685 expander.</source>
+        <target>Ermöglicht die Steuerung von einfarbigen (Dimmer), CCT-, RGB-, RGBW- und RGBCCT-LED-Streifen über GPIO oder einen PCA9685-Expander.</target>
+        <note from="place">SUPLA_RGBW.desc</note>
+        <note from="pl">Dodaje sterowanie standardowymi taśmami LED: jednokolorowymi (Dimmer), CCT, RGB, RGBW i RGBCCT. Wyjścia mogą korzystać z GPIO lub expandera PCA9685.</note>
+      </trans-unit>
+      <trans-unit id="fa96d8a86879">
+        <source>PWM LED strips (Dimmer/RGB/CCT)</source>
+        <target>PWM-LED-Streifen (Dimmer/RGB/CCT)</target>
+        <note from="place">SUPLA_RGBW.name</note>
+        <note from="pl">Taśmy LED PWM (Dimmer/RGB/CCT)</note>
+      </trans-unit>
+      <trans-unit id="a14701e88e0c">
+        <source>Device settings-&gt;Roller shutters. It enables the operation of roller shutters. Relays and buttons enabled.</source>
+        <target>Geräteeinstellungen-&gt;Rollladen. Hiermit können Sie Rollladenrelais und Tasten aktivieren.</target>
+        <note from="place">SUPLA_ROLLERSHUTTER.desc</note>
+        <note from="pl">Ustawienia urządzenia-&gt;Rolety. Umożliwia obsługę rolet. Wymagana włączona obsługa przekaźników i przycisków.</note>
+      </trans-unit>
+      <trans-unit id="5701631cfbf3">
+        <source>Roller shutters</source>
+        <target>Rollladen</target>
+        <note from="place">SUPLA_ROLLERSHUTTER.name</note>
+        <note from="pl">Rolety</note>
+      </trans-unit>
+      <trans-unit id="8166a1dffc43">
+        <source>Hardware -&gt; Ultrasonic Sensor. Supports HC-SR04 and JSN-SR04T in TRIG/ECHO mode through a KPOP channel: distance in cm or tank level in %. GPIO, range and interval settings, a five-sample median and two-point level calibration.</source>
+        <target>Hardware -&gt; Ultrasonic Sensor. Unterstützt HC-SR04 und JSN-SR04T im TRIG/ECHO-Modus über einen KPOP-Kanal: Entfernung in cm oder Tankfüllstand in %. GPIO-, Bereichs- und Intervalleinstellungen, Median aus fünf Messwerten und Zweipunktkalibrierung des Füllstands.</target>
+        <note from="place">SUPLA_ULTRASONIC.desc</note>
+        <note from="pl">Hardware -&gt; Ultrasonic Sensor. Obsługa HC-SR04 i JSN-SR04T w trybie TRIG/ECHO przez kanał KPOP: odległość w cm lub poziom zbiornika w %. Konfiguracja GPIO, zakresu i interwału, mediana 5 próbek oraz dwupunktowa kalibracja poziomu.</note>
+      </trans-unit>
+      <trans-unit id="968e80e76a66">
+        <source>HC-SR04 / JSN-SR04T ultrasonic sensor</source>
+        <target>HC-SR04 / JSN-SR04T Ultraschallsensor</target>
+        <note from="place">SUPLA_ULTRASONIC.name</note>
+        <note from="pl">Czujnik ultradźwiękowy HC-SR04 / JSN-SR04T</note>
+      </trans-unit>
+      <trans-unit id="ed58762801a1">
+        <source>I/O Parameters: configure the number of virtual relays without GPIO and startup state OFF/ON/Restore. Supports SUPLA Cloud control and optional local control and conditions. Requires SUPLA_RELAY. Configuration changes require a restart; adding or removing channels may affect Restore.</source>
+        <target>E/A-Parameter: Anzahl virtueller Relais ohne GPIO und Startzustand OFF/ON/Restore konfigurieren. Steuerung über SUPLA Cloud sowie optional lokale Steuerung und Bedingungen. Benötigt SUPLA_RELAY. Änderungen erfordern einen Neustart; Hinzufügen oder Entfernen von Kanälen kann Restore beeinflussen.</target>
+        <note from="place">SUPLA_VIRTUAL_RELAY.desc</note>
+        <note from="pl">Parametry I/O: liczba wirtualnych przekaźników bez GPIO i stan startowy OFF/ON/Restore. Sterowanie przez SUPLA Cloud; opcjonalnie lokalne sterowanie i warunkowanie. Wymaga SUPLA_RELAY. Zmiana konfiguracji wymaga restartu; dodanie lub usunięcie kanałów może wpłynąć na Restore.</note>
+      </trans-unit>
+      <trans-unit id="8b5bc24ccff7">
+        <source>Virtual relays</source>
+        <target>Virtuelle Relais</target>
+        <note from="place">SUPLA_VIRTUAL_RELAY.name</note>
+        <note from="pl">Wirtualne przekaźniki</note>
+      </trans-unit>
+      <trans-unit id="77b9e67cf696">
+        <source>I2C distance sensor at address 0x29. Assign SDA/SCL and enable VL53L0X in I2C Sensors. The separate VL53L0X page provides range, interval and KPOP function settings: distance in cm or tank level in % with D0/D100 calibration.</source>
+        <target>I2C-Abstandssensor an Adresse 0x29. SDA/SCL zuweisen und VL53L0X unter I2C Sensors aktivieren. Die separate VL53L0X-Seite bietet Bereich, Messintervall und KPOP-Funktion: Entfernung in cm oder Tankfüllstand in % mit D0/D100-Kalibrierung.</target>
+        <note from="place">SUPLA_VL53L0X.desc</note>
+        <note from="pl">Czujnik odległości I2C pod adresem 0x29. Przypisz SDA/SCL i włącz VL53L0X w I2C Sensors. Osobna strona VL53L0X pozwala ustawić zakres, interwał oraz funkcję KPOP: odległość w cm lub poziom zbiornika w % z kalibracją D0/D100.</note>
+      </trans-unit>
+      <trans-unit id="5331f8807963">
+        <source>VL53L0X — distance and tank level</source>
+        <target>VL53L0X — Entfernung und Tankfüllstand</target>
+        <note from="place">SUPLA_VL53L0X.name</note>
+        <note from="pl">VL53L0X — odległość i poziom zbiornika</note>
+      </trans-unit>
+      <trans-unit id="c3aacf51777f">
+        <source>Zigbee coordinator on ESP32-C6 (built-in 802.15.4 radio). Requires the Zigbee 4MB (no OTA) or Zigbee 8MB (with OTA) flash layout.</source>
+        <target>Zigbee-Koordinator auf ESP32-C6 (integriertes 802.15.4-Funkmodul). Erfordert den Speicher Zigbee 4MB (ohne OTA) oder Zigbee 8MB (mit OTA).</target>
+        <note from="place">SUPLA_ZIGBEE.desc</note>
+        <note from="pl">Koordynator Zigbee na ESP32-C6 (wbudowane radio 802.15.4). Wymaga pamięci Zigbee 4MB (bez OTA) albo Zigbee 8MB (z OTA).</note>
+      </trans-unit>
+      <trans-unit id="8dcb09f1d33a">
+        <source>Zigbee</source>
+        <target>Zigbee</target>
+        <note from="place">SUPLA_ZIGBEE.name</note>
+        <note from="pl">Zigbee</note>
+      </trans-unit>
+      <trans-unit id="08b44f195563">
+        <source>1Wire</source>
+        <target>1Wire</target>
+        <note from="place">section.1WIRE</note>
+        <note from="pl">1Wire</note>
+      </trans-unit>
+      <trans-unit id="aa2c96dacf00">
+        <source>Basic</source>
+        <target>Basic</target>
+        <note from="place">section.BASIC</note>
+        <note from="pl">Podstawowe</note>
+      </trans-unit>
+      <trans-unit id="ea1d3df298ca">
+        <source>Control</source>
+        <target>Steuerung</target>
+        <note from="place">section.CONTROL</note>
+        <note from="pl">Sterowanie</note>
+      </trans-unit>
+      <trans-unit id="bd604d99e75e">
+        <source>Debug</source>
+        <target>Debug</target>
+        <note from="place">section.DEBUG</note>
+        <note from="pl">Debug</note>
+      </trans-unit>
+      <trans-unit id="aaa10076c7d6">
+        <source>Electric energy meter</source>
+        <target>Stromzähler</target>
+        <note from="place">section.ENERGY_METER</note>
+        <note from="pl">Licznik Energii Elektrycznej</note>
+      </trans-unit>
+      <trans-unit id="0dd21a1bd2a9">
+        <source>Expanders</source>
+        <target>Expander</target>
+        <note from="place">section.EXPANDERS</note>
+        <note from="pl">Ekspandery</note>
+      </trans-unit>
+      <trans-unit id="2a46137246e7">
+        <source>I2C</source>
+        <target>I2C</target>
+        <note from="place">section.I2C</note>
+        <note from="pl">I2C</note>
+      </trans-unit>
+      <trans-unit id="a7881cac6e64">
+        <source>Integrations</source>
+        <target>Integrationen</target>
+        <note from="place">section.INTEGRATIONS</note>
+        <note from="pl">Integracje</note>
+      </trans-unit>
+      <trans-unit id="ea1d50724c43">
+        <source>LAN / Ethernet</source>
+        <target>LAN / Ethernet</target>
+        <note from="place">section.LAN</note>
+        <note from="pl">LAN / Ethernet</note>
+      </trans-unit>
+      <trans-unit id="6403f2b7eb2a">
+        <source>New</source>
+        <target>Neu</target>
+        <note from="place">section.NEW</note>
+        <note from="pl">Nowe</note>
+      </trans-unit>
+      <trans-unit id="6e6a6f2086bb">
+        <source>Other</source>
+        <target>Andere</target>
+        <note from="place">section.OTHER</note>
+        <note from="pl">Inne</note>
+      </trans-unit>
+      <trans-unit id="640ab2bae07b">
+        <source>Test</source>
+        <target>Prüfung</target>
+        <note from="place">section.TEST</note>
+        <note from="pl">Testowe</note>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

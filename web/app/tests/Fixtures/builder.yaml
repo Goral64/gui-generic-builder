@@ -29,9 +29,6 @@ BASIC:
     alert: Zmiana.
     depRel:
       - SUPLA_LAN_W5500
-    de:
-      name: LAN LAN8720
-      alertOn: Nur ESP32.
   SUPLA_LAN_W5500:
     name: LAN W5500
     soc:
@@ -59,10 +56,6 @@ CONTROL:
     build: true
     libs: Z2S_Library
     opts: ZIGBEE_MODE_ZCZR
-    es:
-      name: Zigbee Gateway
-    fr:
-      name: Zigbee Gateway
 SECTIONS:
   BASIC:
     pl: Podstawowe
