@@ -1,0 +1,135 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Platformio;
+
+use App\Platformio\PackageInstaller;
+use App\Platformio\PlatformioCli;
+use App\State\StateStore;
+use Doctrine\DBAL\DriverManager;
+use PHPUnit\Framework\TestCase;
+
+final class PackageInstallerTest extends TestCase
+{
+    private string $dataDir;
+
+    private StateStore $state;
+
+    /** @var list<string> polecenia przekazane do kontenera */
+    private array $commands = [];
+
+    private bool $fail = false;
+
+    protected function setUp(): void
+    {
+        $this->dataDir = sys_get_temp_dir() . '/ggb-pio-' . uniqid();
+        $connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+        $connection->executeStatement('CREATE TABLE app_state (name VARCHAR(64) PRIMARY KEY, data TEXT NOT NULL, updated_at DATETIME NOT NULL)');
+        $this->state = new StateStore($connection, $this->dataDir);
+        $this->commands = [];
+        $this->fail = false;
+    }
+
+    protected function tearDown(): void
+    {
+        exec('rm -rf ' . escapeshellarg($this->dataDir));
+    }
+
+    public function testInstalacjaRazNaTenSamPlik(): void
+    {
+        $this->zrodla('gg', "platform = espressif8266\n");
+        $this->zrodla('gg-test', "platform = espressif8266\n");
+        $this->zrodla('gg-fork-test', "platform = espressif32\n");
+
+        $results = $this->installer()->install();
+
+        self::assertSame(['gg', 'gg-test', 'gg-fork-test'], array_keys($results));
+        self::assertCount(2, $this->instalacje(), 'ten sam platformio.ini w dwóch trybach — jedna instalacja');
+        self::assertSame(['espressif32' => ['55.3.312']], $this->state->get(PackageInstaller::PLATFORMS));
+    }
+
+    public function testBezZmianNicNieRobi(): void
+    {
+        $this->zrodla('gg', "platform = espressif8266\n");
+        $this->installer()->install();
+        $this->commands = [];
+
+        self::assertSame([], $this->installer()->install());
+        self::assertSame([], $this->commands, 'bez zmian w platformio.ini — żadnego wywołania PlatformIO');
+
+        $this->zrodla('gg', "platform = espressif8266@4.2.1\n");
+        self::assertSame(['gg'], array_keys($this->installer()->install()));
+    }
+
+    public function testBladPonawiaPrzyKolejnymUruchomieniu(): void
+    {
+        $this->zrodla('gg', "platform = espressif8266\n");
+        $this->fail = true;
+
+        $results = $this->installer()->install();
+        self::assertSame('error', $results['gg']['status']);
+        self::assertStringContainsString('brak sieci', $results['gg']['message']);
+
+        $this->fail = false;
+        self::assertSame('ok', $this->installer()->install()['gg']['status'] ?? null, 'po błędzie — kolejna próba');
+    }
+
+    public function testInstalacjaNaKopiiPlikuPozaZrodlami(): void
+    {
+        $this->zrodla('gg', "platform = espressif8266\n");
+        $this->installer()->install();
+
+        $command = $this->instalacje()[0];
+        self::assertStringContainsString('mktemp -d', $command);
+        self::assertStringContainsString("cp '" . $this->dataDir . "/github/gg/platformio.ini'", $command);
+        self::assertStringContainsString('pio pkg install', $command);
+    }
+
+    private function zrodla(string $source, string $ini): void
+    {
+        @mkdir($this->dataDir . '/github/' . $source, 0777, true);
+        file_put_contents($this->dataDir . '/github/' . $source . '/platformio.ini', $ini);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function instalacje(): array
+    {
+        return array_values(array_filter($this->commands, static fn(string $c): bool => str_contains($c, 'pio pkg install')));
+    }
+
+    private function installer(): PackageInstaller
+    {
+        $cli = new class ($this) extends PlatformioCli {
+            public function __construct(private readonly PackageInstallerTest $test)
+            {
+                parent::__construct('test');
+            }
+
+            public function shell(string $command, int $timeout = 600): string
+            {
+                return $this->test->wywolanie($command);
+            }
+        };
+
+        return new PackageInstaller($cli, $this->state, $this->dataDir);
+    }
+
+    /**
+     * Odpowiedź atrapy kontenera platformio.
+     */
+    public function wywolanie(string $command): string
+    {
+        $this->commands[] = $command;
+        if (str_contains($command, 'pio platform list')) {
+            return '[{"name": "espressif32", "version": "55.3.312"}]';
+        }
+        if ($this->fail) {
+            throw new \RuntimeException('docker exec test_platformio: brak sieci');
+        }
+
+        return 'ok';
+    }
+}

@@ -99,6 +99,10 @@ services:
     App\Arduino\:
         resource: '../src/Arduino/'
 
+    # Obsługa PlatformIO (pakiety platform; usługa scheduler — wymaga dostępu do Dockera)
+    App\Platformio\:
+        resource: '../src/Platformio/'
+
     # Harmonogram zadań (usługa scheduler)
     App\Scheduler\:
         resource: '../src/Scheduler/'

@@ -36,6 +36,7 @@ final class ScheduleSettings implements SettingsSectionInterface
         $tasks = [
             'make_cores' => ['Lista rdzeni Arduino', '1 2 * * *'],
             'make_boards' => ['Lista płytek', '2 2 * * *'],
+            'platformio_packages' => ['Pakiety PlatformIO po zmianie platformio.ini w źródłach', '*/10 * * * *'],
             'clear_sketch' => ['Czyszczenie katalogów szkiców', '48 * * * *'],
             'clean_bin' => ['Usuwanie firmware bez aktywnego symlinka', '56 * * * *'],
             'clear_errors' => ['Czyszczenie błędów kompilacji', '12 * * * *'],

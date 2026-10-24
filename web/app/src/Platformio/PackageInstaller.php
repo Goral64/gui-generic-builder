@@ -1,0 +1,147 @@
+<?php
+
+/**
+ * GUI-Generic Builder
+ * PackageInstaller.php — pakiety PlatformIO (platformy, toolchainy, rdzenie) dla platformio.ini źródeł trybów
+ *
+ * Pierwsza kompilacja z nową wersją platformy pobiera kilkaset MB — robimy to zawczasu, po zmianie platformio.ini
+ * w źródłach, żeby zamówienie nie czekało. Instalacja idzie na kopii samego platformio.ini w katalogu tymczasowym
+ * kontenera: klony źródeł zostają nietknięte, a extra_scripts firmware się nie wykonują (pio pkg install nie uruchamia
+ * kompilacji). Pakiety trafiają na wolumen platformio_data (/root/.platformio).
+ *
+ * @author Goral64
+ */
+
+namespace App\Platformio;
+
+use App\Arduino\PlatformioSources;
+use App\State\StateStore;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+
+use function array_keys;
+use function date;
+use function escapeshellarg;
+use function file_get_contents;
+use function is_array;
+use function is_file;
+use function is_string;
+use function json_decode;
+use function sha1;
+use function trim;
+
+final class PackageInstaller
+{
+    /** Stan w app_state: katalog źródeł => wynik ostatniej instalacji */
+    public const STATE = 'platformio.packages';
+
+    /** Stan w app_state: zainstalowane platformy (nazwa => wersja) */
+    public const PLATFORMS = 'platformio.platforms';
+
+    /** Pobranie toolchainów przy pierwszej instalacji trwa minuty */
+    private const TIMEOUT = 1800;
+
+    public function __construct(
+        private readonly PlatformioCli $cli,
+        private readonly StateStore $state,
+        #[Autowire('%app.data_dir%')]
+        private readonly string $dataDir,
+    ) {}
+
+    /**
+     * Instaluje pakiety dla źródeł, których platformio.ini zmienił się od ostatniej udanej instalacji
+     * (wszystkich przy $force). Ten sam plik w kilku trybach instaluje się raz.
+     *
+     * @return array<string, array{hash: string, status: string, at: string, message: string}> wyniki tego uruchomienia
+     */
+    public function install(bool $force = false): array
+    {
+        $state = $this->known();
+        $done = [];
+        $results = [];
+        foreach (array_keys(PlatformioSources::SOURCES) as $source) {
+            $file = $this->dataDir . '/github/' . $source . '/platformio.ini';
+            if (!is_file($file)) {
+                continue;
+            }
+            $hash = sha1((string) file_get_contents($file));
+            $previous = $state[$source] ?? null;
+            if (!$force && $previous !== null && $previous['hash'] === $hash && $previous['status'] === 'ok') {
+                continue;
+            }
+            if (isset($done[$hash])) {
+                $result = ['hash' => $hash] + $done[$hash];
+            } else {
+                $result = ['hash' => $hash] + $this->run($file);
+                $done[$hash] = $result;
+            }
+            $state[$source] = $result;
+            $results[$source] = $result;
+        }
+        if ($results !== []) {
+            $this->state->put(self::STATE, $state);
+            $this->state->put(self::PLATFORMS, $this->platforms());
+        }
+
+        return $results;
+    }
+
+    /**
+     * Zapamiętane wyniki (bez wywołań PlatformIO).
+     *
+     * @return array<string, array{hash: string, status: string, at: string, message: string}>
+     */
+    public function known(): array
+    {
+        $known = [];
+        foreach ($this->state->get(self::STATE) ?? [] as $source => $entry) {
+            if (!is_string($source) || !is_array($entry)) {
+                continue;
+            }
+            $known[$source] = [
+                'hash' => is_string($entry['hash'] ?? null) ? $entry['hash'] : '',
+                'status' => is_string($entry['status'] ?? null) ? $entry['status'] : '',
+                'at' => is_string($entry['at'] ?? null) ? $entry['at'] : '',
+                'message' => is_string($entry['message'] ?? null) ? $entry['message'] : '',
+            ];
+        }
+
+        return $known;
+    }
+
+    /**
+     * @return array{status: string, at: string, message: string}
+     */
+    private function run(string $file): array
+    {
+        $command = 'set -e; D=$(mktemp -d); trap \'rm -rf "$D"\' EXIT; cp ' . escapeshellarg($file) . ' "$D/"; cd "$D"; pio pkg install --silent 2>&1';
+        try {
+            $output = trim($this->cli->shell($command, self::TIMEOUT));
+
+            return ['status' => 'ok', 'at' => date('Y-m-d H:i:s'), 'message' => $output];
+        } catch (\RuntimeException $e) {
+            return ['status' => 'error', 'at' => date('Y-m-d H:i:s'), 'message' => $e->getMessage()];
+        }
+    }
+
+    /**
+     * Zainstalowane platformy (nazwa => lista wersji); pusta, gdy nie da się odczytać.
+     *
+     * @return array<string, list<string>>
+     */
+    private function platforms(): array
+    {
+        try {
+            $list = json_decode($this->cli->shell('pio platform list --json-output'), true);
+        } catch (\RuntimeException) {
+            return [];
+        }
+        $platforms = [];
+        foreach (is_array($list) ? $list : [] as $platform) {
+            if (is_array($platform) && is_string($platform['name'] ?? null) && is_string($platform['version'] ?? null)) {
+                $platforms[$platform['name']][] = $platform['version'];
+            }
+        }
+
+        return $platforms;
+    }
+}

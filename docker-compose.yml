@@ -81,6 +81,8 @@ services:
     volumes:
       - ./platformio/opt:/platformio
       - ./app_data:${APP_DATA}
+      # Platformy, toolchainy i pamięć podręczna kompilacji PIO — bez ponownego pobierania po przebudowie obrazu
+      - platformio_data:/root/.platformio
     networks:
       - webnet
     depends_on:
@@ -167,6 +169,7 @@ volumes:
   db_data:
   shared_gitconfig: {}
   arduino_data: {}
+  platformio_data: {}
 
 networks:
   webnet:

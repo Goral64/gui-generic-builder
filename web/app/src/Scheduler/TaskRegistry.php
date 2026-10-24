@@ -18,6 +18,8 @@ final class TaskRegistry
     private const TASKS = [
         'make_cores' => ['app:arduino:cores'],
         'make_boards' => ['app:arduino:boards'],
+        // Pakiety PlatformIO po zmianie platformio.ini w źródłach (bez zmian — nic nie robi)
+        'platformio_packages' => ['app:platformio:packages'],
         'clear_sketch' => ['app:arduino:clear-sketches'],
         'clean_bin' => ['app:maintenance:clean-bin'],
         'clear_errors' => ['app:maintenance:clear-errors'],
