@@ -11,9 +11,12 @@ namespace App\Controller\Panel;
 
 use App\Arduino\CoreInstaller;
 use App\Arduino\PlatformioSources;
+use App\Platformio\PackageInstaller;
+use App\Platformio\PioEnvironments;
 use App\Panel\ActivityLogger;
 use App\Repository\ScheduleTaskStatusRepository;
 use App\Settings\SettingsProvider;
+use App\Sources\SourceMode;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -32,6 +35,7 @@ class CoresController extends AbstractController
         private readonly SettingsProvider $settings,
         private readonly ScheduleTaskStatusRepository $statuses,
         private readonly ActivityLogger $activity,
+        private readonly PackageInstaller $packages,
     ) {}
 
     #[Route('/rdzenie', name: 'panel_cores', methods: ['GET'])]
@@ -42,6 +46,9 @@ class CoresController extends AbstractController
         return $this->render('panel/cores.html.twig', [
             'cores' => $this->installer->overview(),
             'sources' => $sources,
+            'platformio' => $this->platformioModes(),
+            'packages' => $this->packages->known(),
+            'platforms' => $this->packages->platforms(),
             // Wersja rdzenia ESP32 z platformio.ini głównego repozytorium — tej używa GUI-Generic w PlatformIO
             'repoCore' => ['esp32' => $sources['gg']['esp32core'] ?? '', 'esp8266' => $sources['gg']['esp8266core'] ?? ''],
             'pending' => $this->installer->pending(),
@@ -105,5 +112,20 @@ class CoresController extends AbstractController
         $this->addFlash('success', 'Zlecono odświeżenie listy wersji — scheduler wykona je w ciągu minuty.');
 
         return $this->redirectToRoute('panel_cores');
+    }
+
+    /**
+     * Katalogi źródeł trybów kompilowanych przez PlatformIO (ustawienie compile.platformio_<tryb>).
+     *
+     * @return array<string, bool> katalog źródeł => kompilacja przez PlatformIO
+     */
+    private function platformioModes(): array
+    {
+        $modes = [];
+        foreach (SourceMode::cases() as $mode) {
+            $modes[$mode->directory()] = $this->settings->getBool(PioEnvironments::settingKey($mode));
+        }
+
+        return $modes;
     }
 }

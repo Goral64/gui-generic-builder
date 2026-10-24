@@ -18,7 +18,9 @@ use App\Arduino\PlatformioSources;
 use App\State\StateStore;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
+use function array_filter;
 use function array_keys;
+use function array_values;
 use function date;
 use function escapeshellarg;
 use function file_get_contents;
@@ -79,7 +81,7 @@ final class PackageInstaller
         }
         if ($results !== []) {
             $this->state->put(self::STATE, $state);
-            $this->state->put(self::PLATFORMS, $this->platforms());
+            $this->state->put(self::PLATFORMS, $this->readPlatforms());
         }
 
         return $results;
@@ -124,11 +126,28 @@ final class PackageInstaller
     }
 
     /**
+     * Zapamiętane platformy z ostatniej instalacji (bez wywołań PlatformIO).
+     *
+     * @return array<string, list<string>> nazwa => wersje
+     */
+    public function platforms(): array
+    {
+        $platforms = [];
+        foreach ($this->state->get(self::PLATFORMS) ?? [] as $name => $versions) {
+            if (is_string($name) && is_array($versions)) {
+                $platforms[$name] = array_values(array_filter($versions, 'is_string'));
+            }
+        }
+
+        return $platforms;
+    }
+
+    /**
      * Zainstalowane platformy (nazwa => lista wersji); pusta, gdy nie da się odczytać.
      *
      * @return array<string, list<string>>
      */
-    private function platforms(): array
+    private function readPlatforms(): array
     {
         try {
             $list = json_decode($this->cli->shell('pio platform list --json-output'), true);

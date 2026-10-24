@@ -10,6 +10,7 @@
 namespace App\Service;
 
 use function array_filter;
+use function array_unique;
 use function array_values;
 use function implode;
 use function md5;
@@ -17,13 +18,19 @@ use function preg_match;
 use function preg_replace;
 use function explode;
 use function str_starts_with;
+use function strpos;
+use function substr;
 use function mb_strcut;
+use function sort;
 use function trim;
 
 class ErrorSignatureService
 {
     // Kolumna error_excerpt powiadomienia jest typu TEXT (64 KB)
     private const EXCERPT_MAX_BYTES = 65535;
+
+    private const PLATFORMIO_PROGRESS = '/^(?:(?:Compiling|Archiving|Linking|Indexing|Building|Retrieving|Checking size|Unpacking'
+        . '|Downloading|Tool Manager:|Library Manager:|Platform Manager:|Settings pages:|\[ComponentManager\]) |\|[- ]|=+ |ggb +(?:FAILED|SUCCESS)|Environment +Status)/';
 
     /**
      * Oblicza sygnaturę MD5 znormalizowanego logu błędu.
@@ -48,6 +55,13 @@ class ErrorSignatureService
 
     private function normalize(string $content): string
     {
+        // PlatformIO: przed wyjściem kompilacji log ma sekcję [env:ggb] z flagami i hashem zamówienia (wypisuje ją
+        // ggb_env.py) — kompilacja zaczyna się od „Processing ggb”
+        $processing = strpos($content, "\nProcessing ggb ");
+        $platformio = str_starts_with($content, '[env:ggb]') && $processing !== false;
+        if ($platformio) {
+            $content = substr($content, $processing + 1);
+        }
         $lines = explode("\n", $content);
 
         // Usuń linie nagłówkowe specyficzne dla danego hasha/buildu
@@ -62,28 +76,42 @@ class ErrorSignatureService
             if (preg_match('/^(Multiple libraries were found|Used:|Not used:)/', trim($line))) {
                 return false;
             }
+            // PlatformIO: postęp kompilacji (zbiór plików zależy od opcji), drzewo zależności, pobieranie pakietów,
+            // podsumowanie z czasem
+            if (preg_match(self::PLATFORMIO_PROGRESS, $line)) {
+                return false;
+            }
             return true;
         }));
 
         $content = implode("\n", $lines);
 
-        // Usuń nazwę katalogu i pliku buildu: GUI-Generic_[test_]bv..._gv..._lang_{hash32}[/ lub .ino] —
-        // od włączenia komunikatów kompilatora do error.log występuje też w nazwie pliku (…_{hash32}.ino:123:4)
+        // Usuń nazwę katalogu i pliku buildu: GUI-Generic_[tryb_]bv..._gv..._lang_{hash32}[/ lub .ino] —
+        // od włączenia komunikatów kompilatora do error.log występuje też w nazwie pliku (…_{hash32}.ino:123:4);
+        // pio_ — katalog kopii źródeł kompilacji PlatformIO
         $content = preg_replace(
-            '#GUI-Generic_(?:test_)?(?:fork_)?bv[^/\s]+_gv[^/\s]+_[a-z]{2,5}_[0-9a-f]{32}#',
+            '#(?:GUI-Generic|pio)_(?:test_|fork_|fork-test_)?bv[^/\s]+_gv[^/\s]+_[a-z]{2,5}_[0-9a-f]{32}#',
             '{BUILD}',
             $content
         );
 
         // Usuń ścieżki /app_data/bv.../gv.../lang/{hash32}
         $content = preg_replace(
-            '#/app_data/(?:test/)?bv[^/\s]+/gv[^/\s]+/[a-z]{2,5}/[0-9a-f]{32}#',
+            '#/app_data/(?:test/|fork/|fork-test/)?bv[^/\s]+/gv[^/\s]+/[a-z]{2,5}/[0-9a-f]{32}#',
             '{DATA_PATH}',
             $content
         );
 
         // Usuń samodzielne 32-znakowe hashe hex (na wszelki wypadek)
         $content = preg_replace('/\b[0-9a-f]{32}\b/', '{HASH}', $content);
+
+        // PlatformIO kompiluje pliki równolegle — bloki błędów przychodzą w różnej kolejności; ten sam błąd to ten sam
+        // zbiór linii
+        if ($platformio) {
+            $lines = array_unique(explode("\n", (string) $content));
+            sort($lines);
+            $content = implode("\n", $lines);
+        }
 
         return trim((string) $content);
     }

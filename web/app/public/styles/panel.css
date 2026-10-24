@@ -52,6 +52,8 @@ body {
     border-radius: 6px;
     padding: 16px;
     margin-bottom: 16px;
+    /* Szeroka tabela na telefonie przewija się w karcie zamiast z niej wychodzić */
+    overflow-x: auto;
 }
 .card h2 { font-size: 16px; margin: 0 0 12px; }
 

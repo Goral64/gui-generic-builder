@@ -8,6 +8,10 @@ Z zamówienia pochodzą opcje (SUPLA_*), język, wersja, hash i rozmiar pamięci
 (eesz, PartitionScheme, FlashSize, ZigbeeMode) tłumaczone są na ustawienia PlatformIO; nazwę pliku partycji
 schematu podaje boards.txt rdzenia Arduino ESP32 z pakietów PlatformIO (ten sam plik czyta arduino-cli).
 
+Biblioteki z lib/ źródeł, które spełniają zależności innych bibliotek z rejestru (library.json: „owner/name”),
+dostają w kopii źródeł metadane pakietu (.piopm). Bez nich PlatformIO pobierał przy każdej kompilacji kopię
+z rejestru (i potrzebował do tego sieci), choć kompilacja i tak używa biblioteki z lib/.
+
 Użycie: ggb_env.py --project <katalog> --env <środowisko firmware> --fqbn <fqbn> --flags <flagi zamówienia>
                    --version <BUILD_VERSION> --hash <OPTIONS_HASH> [--host <OTA_BUILDER_HOST>] [--partitions <plik>]
 """
@@ -109,6 +113,51 @@ def environment(env_name, env_flags, fqbn, order_flags, version, options_hash, h
     return lines
 
 
+def vendored_metadata(libraries, dependencies, matches):
+    """
+    Metadane .piopm dla bibliotek z lib/ spełniających zależności z rejestru.
+
+    libraries: lista (katalog, nazwa, wersja) bibliotek z lib/ bez metadanych pakietu;
+    dependencies: lista (właściciel, nazwa, wymagania) zależności z właścicielem;
+    matches(wymagania, wersja): czy wersja spełnia wymagania (None — dowolna).
+    Zwraca {katalog: metadane}.
+    """
+    result = {}
+    for owner, name, requirements in dependencies:
+        for directory, library, version in libraries:
+            if library.lower() == name.lower() and (requirements is None or matches(requirements, version)):
+                result[directory] = {'type': 'library', 'name': library, 'version': version,
+                                     'spec': {'owner': owner, 'id': None, 'name': name, 'requirements': None, 'uri': None}}
+    return result
+
+
+def mark_vendored(project):
+    """Zapisuje .piopm bibliotek z lib/ spełniających zależności z rejestru (API PlatformIO jak przy instalacji)."""
+    import semantic_version
+    from platformio.package.manager.library import LibraryPackageManager
+
+    manager = LibraryPackageManager(os.path.join(project, 'lib'))
+    installed = manager.get_installed()
+    libraries = [(pkg.path, pkg.metadata.name, str(pkg.metadata.version)) for pkg in installed
+                 if pkg.metadata and not (pkg.metadata.spec and pkg.metadata.spec.owner)]
+    dependencies = []
+    for pkg in installed:
+        for dependency in manager.get_pkg_dependencies(pkg) or []:
+            spec = manager.dependency_to_spec(dependency)
+            if spec.owner:
+                dependencies.append((spec.owner, spec.name, str(spec.requirements) if spec.requirements else None))
+
+    def matches(requirements, version):
+        try:
+            return semantic_version.SimpleSpec(requirements).match(semantic_version.Version.coerce(version))
+        except ValueError:
+            return False
+
+    for directory, metadata in vendored_metadata(libraries, dependencies, matches).items():
+        with open(os.path.join(directory, '.piopm'), 'w', encoding='utf-8') as handle:
+            json.dump(metadata, handle)
+
+
 def framework_boards_txt():
     """boards.txt rdzenia Arduino ESP32 z pakietów PlatformIO (pusty, gdy brak pakietu — np. ESP8266)."""
     for path in sorted(glob.glob(FRAMEWORK_GLOB)):
@@ -141,6 +190,7 @@ def main():
         sys.exit(str(error))
     with open(os.path.join(args.project, 'platformio.ini'), 'a', encoding='utf-8') as handle:
         handle.write('\n' + '\n'.join(lines) + '\n')
+    mark_vendored(args.project)
     print('\n'.join(lines))
 
 

@@ -68,7 +68,7 @@
         <h2>Wersje w repozytoriach GUI-Generic (platformio.ini)</h2>
         <table class="list">
             <thead>
-            <tr><th>Źródło</th><th>ESP8266 (platforma)</th><th>ESP8266 — rdzeń</th><th>ESP32 (pakiet)</th><th>ESP32 — rdzeń</th></tr>
+            <tr><th>Źródło</th><th>ESP8266 (platforma)</th><th>ESP8266 — rdzeń</th><th>ESP32 (pakiet)</th><th>ESP32 — rdzeń</th><th>Kompilacja</th><th>Pakiety PlatformIO</th></tr>
             </thead>
             <tbody>
             {% for name, source in sources %}
@@ -78,14 +78,35 @@
                     <td>{{ source.esp8266core ?: '—' }}</td>
                     <td>{{ source.esp32 ? source.esp32|split('/download/')|last|split('/')|first : '—' }}</td>
                     <td>{{ source.esp32core ?: '—' }}</td>
+                    <td>{{ platformio[name] ?? false ? 'PlatformIO' : 'arduino-cli' }}</td>
+                    <td>
+                        {% set package = packages[name] ?? null %}
+                        {% if package is null %}
+                            <span class="muted">—</span>
+                        {% elseif package.status == 'ok' %}
+                            zainstalowane<span class="muted">, {{ package.at }}</span>
+                        {% else %}
+                            <strong class="error">błąd</strong><span class="muted">, {{ package.at }}</span>
+                            <details><summary class="muted">szczegóły</summary><pre class="output">{{ package.message }}</pre></details>
+                        {% endif %}
+                    </td>
                 </tr>
             {% else %}
-                <tr><td colspan="5">Brak pobranych repozytoriów.</td></tr>
+                <tr><td colspan="7">Brak pobranych repozytoriów.</td></tr>
             {% endfor %}
             </tbody>
         </table>
+        {% if platforms %}
+            <p>
+                Platformy PlatformIO:
+                {% for name, versions in platforms %}<code>{{ name }} {{ versions|join(', ') }}</code>{{ not loop.last ? ', ' }}{% endfor %}
+            </p>
+        {% endif %}
         <p class="muted">
-            Repozytorium buduje się w PlatformIO, a builder kompiluje przez arduino-cli. Wersja rdzenia ESP32 wynika
+            Repozytorium buduje się w PlatformIO. Builder kompiluje przez arduino-cli albo — w trybach z włączonym
+            ustawieniem „Kompilacja przez PlatformIO” (sekcja Kompilacja) — przez PlatformIO według platformio.ini
+            źródeł; pakiety PlatformIO instaluje zadanie <code>platformio_packages</code> po zmianie platformio.ini.
+            Wersja rdzenia ESP32 wynika
             z nazwy wydania pakietu pioarduino (np. <code>55.03.37</code> = 3.3.7), a dla ESP8266 z pliku
             <code>platform.json</code> platformy (pakiet <code>framework-arduinoespressif8266</code>,
             np. <code>~3.30102.0</code> = 3.1.2). Odczyt odświeża zadanie <code>make_cores</code>.

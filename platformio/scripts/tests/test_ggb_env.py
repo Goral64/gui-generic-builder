@@ -95,5 +95,25 @@ class EnvironmentTest(unittest.TestCase):
         self.assertTrue(all(line.startswith('    ') for line in lines[index + 1:]))
 
 
+class VendoredTest(unittest.TestCase):
+    LIBRARIES = [('/p/lib/OneWire', 'OneWire', '2.3.8'), ('/p/lib/DHT', 'DHT sensor library', '1.4.7')]
+
+    @staticmethod
+    def matches(requirements, version):
+        return requirements == '^2.3.5' and version.startswith('2.3.')
+
+    def test_biblioteka_z_lib_spelnia_zaleznosc(self):
+        result = ggb_env.vendored_metadata(self.LIBRARIES, [('paulstoffregen', 'OneWire', '^2.3.5')], self.matches)
+        self.assertEqual(['/p/lib/OneWire'], list(result))
+        self.assertEqual('paulstoffregen', result['/p/lib/OneWire']['spec']['owner'])
+        self.assertEqual('2.3.8', result['/p/lib/OneWire']['version'])
+
+    def test_niezgodna_wersja_zostaje_do_pobrania(self):
+        self.assertEqual({}, ggb_env.vendored_metadata(self.LIBRARIES, [('paulstoffregen', 'OneWire', '^3.0.0')], self.matches))
+
+    def test_brak_biblioteki_w_lib(self):
+        self.assertEqual({}, ggb_env.vendored_metadata(self.LIBRARIES, [('milesburton', 'DallasTemperature', None)], self.matches))
+
+
 if __name__ == '__main__':
     unittest.main()
