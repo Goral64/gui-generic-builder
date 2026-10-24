@@ -8,9 +8,11 @@
 
 namespace App\Settings\Section;
 
+use App\Platformio\PioEnvironments;
 use App\Settings\SettingDefinition;
 use App\Settings\SettingsSectionInterface;
 use App\Settings\SettingType;
+use App\Sources\SourceMode;
 
 final class CompileSettings implements SettingsSectionInterface
 {
@@ -31,6 +33,19 @@ final class CompileSettings implements SettingsSectionInterface
 
     public function getDefinitions(): array
     {
+        $platformio = [];
+        foreach (SourceMode::cases() as $mode) {
+            $platformio[] = new SettingDefinition(
+                PioEnvironments::settingKey($mode),
+                'Kompilacja przez PlatformIO — tryb ' . ($mode === SourceMode::Main ? 'główny' : $mode->urlPrefix()),
+                SettingType::Boolean,
+                '0',
+                help: 'Zamówienia trybu kompiluje PlatformIO według platformio.ini źródeł (platforma, rdzeń i ustawienia '
+                    . 'płytki z firmware). Układ bez środowiska w platformio.ini kompiluje się dalej przez arduino-cli. '
+                    . 'Dotyczy nowych kompilacji.',
+            );
+        }
+
         return [
             new SettingDefinition('compile.timeout', 'Limit czasu kompilacji [s]', SettingType::Integer, '240', min: 60, max: 1800),
             new SettingDefinition('compile.timeout_test', 'Limit czasu kompilacji w trybie /test [s]', SettingType::Integer, '300', min: 60, max: 1800),
@@ -58,6 +73,7 @@ final class CompileSettings implements SettingsSectionInterface
                     . 'protokołu. Puste: adres wpisany w firmware. Zmiana dotyczy nowych kompilacji; gotowe firmware '
                     . 'zachowują poprzedni host do zmiany builder.build_version.',
             ),
+            ...$platformio,
         ];
     }
 }

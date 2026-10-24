@@ -7,7 +7,8 @@
  * Odpowiednik skryptu arduino-cli z Build::buildBin(): te same znaczniki i informacje w wyjściu, te same pliki
  * w katalogu wersji (GUI-Generic.ino.bin; dla ESP32 także bootloader.bin, partitions.bin, boot_app0.bin
  * i GUI-Generic.merged.bin) oraz error.log / status.log — app:build:set-status i manifest ESP Web Tools działają
- * bez zmian. Wiersz „-b <fqbn>” w komentarzu czyta manifest (rodzina układu, adres bootloadera).
+ * bez zmian. Wiersz „-b <fqbn>” w komentarzu czyta manifest (rodzina układu, adres bootloadera), a wiersz
+ * „merge_bin --flash_size …” — README paczki ESP32 (Build::esp32Readme()).
  * Obraz scalony to firmware.factory.bin z PlatformIO — z ustawieniami pamięci z platformio.ini firmware.
  *
  * @author Goral64
@@ -56,6 +57,8 @@ final readonly class PioBuildScript
         public string $jsonBoard,
         public string $jsonDefinition,
         public string $guid,
+        public string $flashSize = '',
+        public string $bootloaderOffset = '',
     ) {}
 
     public function render(): string
@@ -72,11 +75,13 @@ final readonly class PioBuildScript
             . ' --hash ' . escapeshellarg($this->optionsHash)
             . ($this->builderHost !== '' ? ' --host ' . escapeshellarg($this->builderHost) : '')
             . ($this->partitions !== '' ? ' --partitions ' . escapeshellarg($this->partitions) : '');
+        // Rozmiar pamięci i adres bootloadera obrazu ESP32 w formacie wiersza merge_bin skryptu arduino-cli
+        $merge = $this->flashSize !== '' ? "# Obraz scalony (firmware.factory.bin) jak merge_bin --flash_size {$this->flashSize} {$this->bootloaderOffset} \n" : '';
         $cmd = "#!/bin/bash
 " . self::ENGINE_LINE . "
 [ -f {$sh} ] && mv {$sh} {$sh}.run
 # Płytka zamówienia: -b {$this->fqbn}
-# Źródła zamówienia: commit rozpakowany przez kolejkę; bez niego — bieżące źródła trybu
+{$merge}# Źródła zamówienia: commit rozpakowany przez kolejkę; bez niego — bieżące źródła trybu
 ZRODLA_COMMIT={$this->commit}
 ZRODLA={$this->snapshot}
 [ -d \"\${ZRODLA}/src\" ] || ZRODLA={$this->sourceDir}";

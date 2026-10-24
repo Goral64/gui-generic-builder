@@ -4,10 +4,10 @@
  * GUI-Generic Builder
  * BuildInterruptedCommand.php — kompilacje przerwane w trakcie (plik zadania .sh.run bez procesu kompilacji)
  *
- * Wywołuje ją skrypt kolejki (gui-generic-builder.sh), gdy zadanie .sh.run nie ma procesu w kontenerze arduino_cli —
- * np. po restarcie kontenera albo braku miejsca na dysku. Bez tego martwe zadania zajmowały miejsca w limicie
- * równoległych kompilacji i kolejka stawała. Z opcją --orphans (harmonogram) zamyka wpisy historii „w toku”,
- * których zadanie zniknęło z kolejki, a wyniku nikt nie zapisał.
+ * Wywołuje ją skrypt kolejki (gui-generic-builder.sh), gdy zadanie .sh.run nie ma procesu w kontenerze kompilacji
+ * (arduino_cli albo platformio) — np. po restarcie kontenera albo braku miejsca na dysku. Bez tego martwe zadania
+ * zajmowały miejsca w limicie równoległych kompilacji i kolejka stawała. Z opcją --orphans (harmonogram) zamyka
+ * wpisy historii „w toku”, których zadanie zniknęło z kolejki, a wyniku nikt nie zapisał.
  *
  * @author Goral64
  */
@@ -110,8 +110,12 @@ class BuildInterruptedCommand extends Command
         }
         // Katalog roboczy przerwanej kompilacji — skrypt kopiuje źródła do istniejącego katalogu (cp -r src …),
         // więc ponowienie bez sprzątania budowało src/src i kończyło się błędem „multiple definition”
-        // Rozpakowane źródła zamówienia — kolejka rozpakuje je od nowa przy ponowieniu
-        (new Filesystem())->remove([$this->dataDir . '/code/GUI-Generic_' . $job, $this->dataDir . '/code/zrodla_' . $job]);
+        // Rozpakowane źródła zamówienia — kolejka rozpakuje je od nowa przy ponowieniu; pio_ — kopia źródeł PlatformIO
+        (new Filesystem())->remove([
+            $this->dataDir . '/code/GUI-Generic_' . $job,
+            $this->dataDir . '/code/zrodla_' . $job,
+            $this->dataDir . '/code/pio_' . $job,
+        ]);
 
         // Źródła trybu są już w innej wersji — ponowienie zadania bez zapisanego commitu (sprzed tej zmiany)
         // skompilowałoby nowy kod pod starą wersją; zadanie z commitem kompiluje zawsze swoje źródła

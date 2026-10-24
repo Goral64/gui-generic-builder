@@ -8,4 +8,4 @@ parameters:
     # a zamówienia kompilują się od nowa. Pilnuje tego test BuildScriptRevisionTest.
     builder.build_version: '26.10.03'
     # Odcisk kodu skryptu kompilacji dla build_version (BuildScriptRevisionTest)
-    builder.build_fingerprint: '93fcb168b28bb7639d53cd57c96e0093f49ad786'
+    builder.build_fingerprint: '81d4b21985d554d192962313affc09a51ea81fad'

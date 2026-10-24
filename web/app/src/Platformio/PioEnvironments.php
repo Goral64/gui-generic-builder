@@ -13,8 +13,11 @@
 
 namespace App\Platformio;
 
+use App\Sources\SourceMode;
+
 use function preg_match;
 use function preg_quote;
+use function str_replace;
 
 final class PioEnvironments
 {
@@ -29,6 +32,14 @@ final class PioEnvironments
         'esp32s2' => 'GUI-Generic-NX-ESP32S2',
         'esp32s3' => 'GUI-Generic-NX-ESP32S3',
     ];
+
+    /**
+     * Ustawienie włączające kompilację przez PlatformIO w trybie (compile.platformio_main, …_fork_test).
+     */
+    public static function settingKey(SourceMode $mode): string
+    {
+        return 'compile.platformio_' . str_replace('-', '_', $mode->value);
+    }
 
     /**
      * Środowisko dla układu, o ile platformio.ini źródeł je zawiera; null — układ bez środowiska (kompilacja

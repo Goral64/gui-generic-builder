@@ -53,8 +53,11 @@ done
     for RUN in ${DATA_DIR}/*bv*.sh.run; do
         [ -f "${RUN}" ] || continue
         [ $(( $(date +%s) - $(stat -c %Z "${RUN}") )) -ge 300 ] || continue
-        # Brak dostępu do kontenera kompilacji — nie wiadomo, czy proces żyje, więc nic nie ruszamy
-        PROC=$(docker exec "${DOCKER_PREFIX}_arduino_cli" ps -eo args 2>/dev/null) || continue
+        # Kontener kompilacji ze skryptu (PlatformIO albo arduino-cli). Brak do niego dostępu — nie wiadomo,
+        # czy proces żyje, więc nic nie ruszamy
+        CONTAINER="${DOCKER_PREFIX}_arduino_cli"
+        sed -n 2p "${RUN}" | grep -qx '# Silnik: platformio' && CONTAINER="${DOCKER_PREFIX}_platformio"
+        PROC=$(docker exec "${CONTAINER}" ps -eo args 2>/dev/null) || continue
         JOB=$(basename "${RUN}")
         if ! printf '%s\n' "${PROC}" | grep -qF "${JOB}"; then
             echo "(${SLEEP}) Przerwane zadanie bez procesu kompilacji: ${JOB}"
@@ -147,8 +150,11 @@ if [ ${POL} ]; then
             rm -rf "${SNAPSHOT}"
         fi
     fi
-    echo "(${SLEEP}) Uruchamiam ${POL} w kontenerze ${DOCKER_PREFIX}_arduino_cli..."
-    docker exec "${DOCKER_PREFIX}"_arduino_cli bash -c "${POL}.run"
+    # Skrypt PlatformIO (App\Platformio\PioBuildScript) ma w drugim wierszu „# Silnik: platformio”
+    CONTAINER="${DOCKER_PREFIX}_arduino_cli"
+    sed -n 2p "${POL}.run" | grep -qx '# Silnik: platformio' && CONTAINER="${DOCKER_PREFIX}_platformio"
+    echo "(${SLEEP}) Uruchamiam ${POL} w kontenerze ${CONTAINER}..."
+    docker exec "${CONTAINER}" bash -c "${POL}.run"
     ENDCOMP=`date '+%Y-%m-%d %H:%M:%S'`
     echo "(${SLEEP}) END COMPILE ${ENDCOMP}"
     TIMECOMP=$(($(date +%s -d "${ENDCOMP}")-$(date +%s -d "${STARTCOMP}")))

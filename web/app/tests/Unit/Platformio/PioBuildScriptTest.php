@@ -80,6 +80,14 @@ final class PioBuildScriptTest extends TestCase
         self::assertStringContainsString('chmod -R 777 /app_data/bv/gv', $script);
     }
 
+    public function testRozmiarPamieciDlaReadmePaczkiEsp32(): void
+    {
+        // Ten sam wzorzec co Build::esp32Readme()
+        self::assertSame(1, preg_match('/merge_bin .*?--flash_size (\d+)MB (0x[0-9a-f]+) /i', $this->script(flashSize: '8MB', bootloaderOffset: '0x0')->render(), $match));
+        self::assertSame(['8', '0x0'], [$match[1], $match[2]]);
+        self::assertStringNotContainsString('merge_bin', $this->script()->render(), 'ESP8266 — bez obrazu scalonego');
+    }
+
     public function testTrybTestowyUsuwaPoprzedniaWersje(): void
     {
         self::assertStringContainsString("\nrm -rf /app_data/bv/gv/en/hash\n", $this->script(testMode: true)->render());
@@ -92,8 +100,14 @@ final class PioBuildScriptTest extends TestCase
         self::assertStringNotContainsString('JSON definition:', $this->script()->render());
     }
 
-    private function script(bool $testMode = false, string $jsonDefinition = '', string $host = '', string $partitions = ''): PioBuildScript
-    {
+    private function script(
+        bool $testMode = false,
+        string $jsonDefinition = '',
+        string $host = '',
+        string $partitions = '',
+        string $flashSize = '',
+        string $bootloaderOffset = '',
+    ): PioBuildScript {
         return new PioBuildScript(
             script: '/app_data/bv_gv_en_hash.sh',
             output: '/app_data/bv/gv/en/hash',
@@ -114,6 +128,8 @@ final class PioBuildScriptTest extends TestCase
             jsonBoard: '',
             jsonDefinition: $jsonDefinition,
             guid: '0123abcd-0000-0000-0000-000000000000',
+            flashSize: $flashSize,
+            bootloaderOffset: $bootloaderOffset,
         );
     }
 }

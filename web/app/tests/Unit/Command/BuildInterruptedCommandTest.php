@@ -41,6 +41,7 @@ final class BuildInterruptedCommandTest extends TestCase
     {
         $this->dir = sys_get_temp_dir() . '/ggb-interrupted-test-' . uniqid();
         mkdir($this->dir . '/code/GUI-Generic_' . self::JOB . '/src/src', 0o750, true);
+        mkdir($this->dir . '/code/pio_' . self::JOB . '/.pio', 0o750, true);
         file_put_contents($this->dir . '/' . self::JOB . '.sh.run', "#!/bin/bash\n");
         $this->run = new CompileRun(self::HASH);
         $this->version = new FirmwareBuildVersion();
@@ -60,6 +61,7 @@ final class BuildInterruptedCommandTest extends TestCase
         self::assertFileExists($this->dir . '/' . self::JOB . '.sh');
         self::assertFileDoesNotExist($this->dir . '/' . self::JOB . '.sh.run');
         self::assertDirectoryDoesNotExist($this->dir . '/code/GUI-Generic_' . self::JOB, 'ponowienie kopiowałoby src do src/src');
+        self::assertDirectoryDoesNotExist($this->dir . '/code/pio_' . self::JOB, 'kopia źródeł PlatformIO');
         self::assertSame(CompileRun::RESULT_INTERRUPTED, $this->run->getResult());
     }
 
