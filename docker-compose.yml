@@ -80,6 +80,8 @@ services:
       - TZ=Europe/Warsaw
     volumes:
       - ./platformio/opt:/platformio
+      # Pomocnik kompilacji zamówień (ggb_env.py — środowisko [env:ggb])
+      - ./platformio/scripts:/ggb:ro
       - ./app_data:${APP_DATA}
       # Platformy, toolchainy i pamięć podręczna kompilacji PIO — bez ponownego pobierania po przebudowie obrazu
       - platformio_data:/root/.platformio
