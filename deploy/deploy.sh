@@ -109,7 +109,8 @@ main() {
     changed '^init/Dockerfile' && BUILD+=(init)
     changed '^db/' && MANUAL+=(db)
     changed '^arduino-cli/(Dockerfile|cli-config\.yml)' && MANUAL+=(arduino-cli)
-    changed '^platformio/' && MANUAL+=(platformio)
+    # Obraz platformio jest mały (PlatformIO z pip), pakiety platform są na wolumenie platformio_data
+    changed '^platformio/Dockerfile' && BUILD+=(platformio)
     changed '^web/app/composer\.(json|lock)$' && COMPOSER=1
 
     info "Plan"
