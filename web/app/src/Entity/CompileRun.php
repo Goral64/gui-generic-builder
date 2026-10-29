@@ -22,6 +22,10 @@ class CompileRun
     /** Kompilacja w toku */
     public const RESULT_RUNNING = 'running';
 
+    /** Kompilatory w historii */
+    public const ENGINE_ARDUINO = 'arduino-cli';
+    public const ENGINE_PLATFORMIO = 'platformio';
+
     /** Firmware zbudowany */
     public const RESULT_OK = 'ok';
 
@@ -84,6 +88,10 @@ class CompileRun
     // Źródło zlecenia: form / device_update / download (App\Monitoring\BuildSource); null = sprzed zapisu
     #[ORM\Column(length: 20, nullable: true)]
     private ?string $source = null;
+
+    // Kompilator: arduino-cli / platformio (drugi wiersz skryptu zadania); null = nieznany
+    #[ORM\Column(length: 20, nullable: true)]
+    private ?string $engine = null;
 
     // MD5 znormalizowanego error.log — pozwala grupować powtarzające się błędy
     #[ORM\Column(length: 32, nullable: true)]
@@ -178,6 +186,18 @@ class CompileRun
     public function setSource(?string $source): self
     {
         $this->source = $source;
+
+        return $this;
+    }
+
+    public function getEngine(): ?string
+    {
+        return $this->engine;
+    }
+
+    public function setEngine(?string $engine): self
+    {
+        $this->engine = $engine;
 
         return $this;
     }

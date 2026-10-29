@@ -126,6 +126,10 @@ function setCompilationOptions(data) {
 		});
 		if (rowFlash) rowFlash.style.display = 'block';
 	}
+	// Kompilator zamówienia (GUID) — ponowienie kompiluje tym samym kompilatorem
+	const compiler = document.getElementById('compiler');
+	if (compiler && data.compiler) compiler.value = data.compiler;
+
 	// Rozmiar z szablonu lub zamówienia (GUID) ma pierwszeństwo przed zapamiętanym
 	flashSoc = data.soc || '';
 	if (!data.flashSizeSelected) applyRememberedFlash(flashSoc);

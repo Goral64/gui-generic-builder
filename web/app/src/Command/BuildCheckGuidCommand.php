@@ -111,7 +111,7 @@ class BuildCheckGuidCommand extends Command
                 }
             }
             // Opcje zamówienia wycofane z builder.json — rozpoznane tak samo jak przy wczytaniu GUID (GuidBoard)
-            $carried = StoredOptions::resolve($ordered, $formOptions, $replacements, [...GUI_DEF_FLAGS, 'TEMPLATE_BOARD_JSON']);
+            $carried = StoredOptions::resolve($ordered, $formOptions, $replacements, [...GUI_DEF_FLAGS, 'TEMPLATE_BOARD_JSON', Build::PLATFORMIO_OPTION]);
             $_GET['lang'] = Languages::orderLanguage($row['hash_url']);
             $guid = (new Build($this->builds, $this->versions, $this->counters))->previewGuid([
                 'board' => 'GUID_DEFINED',

@@ -15,6 +15,8 @@ class GuidBoard
     private string $errors = '';
     protected array $options = [];
     protected $flashSize = null;
+    /** Kompilator zamówienia (arduino / platformio) — formularz ustawia go przy ponowieniu przez GUID */
+    protected string $compiler = 'arduino';
     protected $cpu = null;
     // Tryb, z którego pochodzi zamówienie (/, /test, /fork, /fork-test)
     protected ?SourceMode $orderMode = null;
@@ -78,6 +80,7 @@ class GuidBoard
                 "cpu" => \json_decode(Board::getBoardCpu($this->cpu, true)), "cpuFreq" => \json_decode(Board::getCpuFrequency($this->cpu, true)),
                 "flashSize" => \json_decode(FlashSizes::getFlashSizes($this->cpu, true)), "flashSizeSelected" => $this->flashSize ?? "",
                 "boardGuid" => $this->cpu,
+                "compiler" => $this->compiler,
                 // Zamówienie z innego trybu — formularz przechodzi na stronę tamtego trybu albo pokazuje błąd
                 "mode" => $mode->value,
                 "modeUrl" => $mode->urlPrefix() . "/",
@@ -125,6 +128,7 @@ class GuidBoard
                     ) . "\n";
             }
             $this->flashSize = $build->getFlashSize();
+            $this->compiler = $build->usesPlatformio() ? 'platformio' : 'arduino';
             $this->cpu = Board::getBoardIdFromBuildBoard($build->getBoard());
             // Opcje wycofane z builder.json: następca (pole „replaces”) albo ostrzeżenie — formularz pomija opcje bez
             // checkboxa, więc bez tego znikałyby po cichu (np. SUPLA_CCT włączone do SUPLA_RGBW)
@@ -133,7 +137,7 @@ class GuidBoard
                 $build->getOptions(),
                 $options->getFormOptions(),
                 $options->getReplacements(),
-                [...GUI_DEF_FLAGS, 'TEMPLATE_BOARD_JSON'],
+                [...GUI_DEF_FLAGS, 'TEMPLATE_BOARD_JSON', Build::PLATFORMIO_OPTION],
             );
             foreach($carried->checked as $option)
             {

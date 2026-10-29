@@ -37,12 +37,13 @@ final class CompileSettings implements SettingsSectionInterface
         foreach (SourceMode::cases() as $mode) {
             $platformio[] = new SettingDefinition(
                 PioEnvironments::settingKey($mode),
-                'Kompilacja przez PlatformIO — tryb ' . ($mode === SourceMode::Main ? 'główny' : $mode->urlPrefix()),
+                'PlatformIO do wyboru — tryb ' . ($mode === SourceMode::Main ? 'główny' : $mode->urlPrefix()),
                 SettingType::Boolean,
                 '0',
-                help: 'Zamówienia trybu kompiluje PlatformIO według platformio.ini źródeł (platforma, rdzeń i ustawienia '
-                    . 'płytki z firmware). Układ bez środowiska w platformio.ini kompiluje się dalej przez arduino-cli. '
-                    . 'Dotyczy nowych kompilacji.',
+                help: 'Formularz trybu pokazuje pole „Kompilator” (domyślnie Arduino). Zamówienie z wybranym PlatformIO '
+                    . 'ma osobny GUID i kompiluje się według platformio.ini źródeł (platforma, rdzeń i ustawienia płytki '
+                    . 'z firmware). Po wyłączeniu takie zamówienia nie kompilują się (formularz pokazuje błąd, urządzenie '
+                    . 'nie dostaje aktualizacji).',
             );
         }
 

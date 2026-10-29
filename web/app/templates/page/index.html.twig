@@ -66,14 +66,8 @@
         <h1>GUI-Generic NX Builder<span class="version-tag">{{ isProduction ? '' : ' [DEV]' }}{{ isTest ? ' [TEST]' : '' }}{{ isFork ? ' [FORK]' : '' }}</span></h1>
 
         <p class="versions">GUI-Generic: v<strong>{{ guiVersion }}</strong>{% if hasChangelog %} (<a href="{{ baseUrl|trim('/', 'right') }}/changelog#{{ guiVersion }}" class="link-white" target="_blank" rel="noopener">{{ 'changelog.link'|trans }}</a>){% endif %}; Builder: v<strong>{{ builderVersion }}</strong><br>
-        {# Tryb kompilowany przez PlatformIO: rdzenie z platformio.ini źródeł zamiast zainstalowanych w arduino-cli #}
-        {% if platformio %}
-        Board ESP8266: v<strong>{{ platformio.esp8266 ?: '?' }}</strong>; Board ESP32: v<strong>{{ platformio.esp32 ?: '?' }}</strong><br>
-        PlatformIO: v<strong>{{ platformio.core ?: '?' }}</strong>; SuplaDevice: v<strong>{{ suplaDeviceVersion ?: '?' }}</strong><br>
-        {% else %}
         Board ESP8266: v<strong>{{ boardVersion }}</strong>; Board ESP32: v<strong>{{ board32Version }}</strong><br>
-        Arduino CLI: v<strong>{{ arduinoVersion }}</strong>; SuplaDevice: v<strong>{{ suplaDeviceVersion ?: '?' }}</strong><br>
-        {% endif %}
+        Arduino CLI: v<strong>{{ arduinoVersion }}</strong>;{% if platformioVersion is not null %} PlatformIO: v<strong>{{ platformioVersion ?: '?' }}</strong>;{% endif %} SuplaDevice: v<strong>{{ suplaDeviceVersion ?: '?' }}</strong><br>
         ESP Web Tools: v<strong>{{ espWebToolsVersion ?: '?' }}</strong></p>
 
         {# Linki — forum, video, uploader #}
@@ -150,6 +144,17 @@
                     {% endfor %}
                 </select>
             </div>
+
+            {# Kompilator — PlatformIO do wyboru, gdy tryb je udostępnia (compile.platformio_<tryb>) #}
+            {% if platformioVersion is not null %}
+            <div class="form-field" id="row_COMPILER">
+                <label for="compiler" data-title="{{ 'form.compiler_help'|trans }}">{{ 'form.compiler'|trans }}</label>
+                <select name="compiler" id="compiler">
+                    <option value="arduino" selected>Arduino</option>
+                    <option value="platformio">PlatformIO</option>
+                </select>
+            </div>
+            {% endif %}
 
             {# Rozmiar pamięci FLASH #}
             <div class="form-field" id="row_FLASH">

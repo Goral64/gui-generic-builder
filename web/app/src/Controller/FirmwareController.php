@@ -2,7 +2,6 @@
 
 namespace App\Controller;
 
-use App\Arduino\PlatformioSources;
 use App\EspWebTools\EspWebToolsVersion;
 use App\Platformio\PackageInstaller;
 use App\Platformio\PioEnvironments;
@@ -71,31 +70,23 @@ class FirmwareController extends AbstractController
         private readonly FirmwareBuildVersionRepository $versionRepository,
         private readonly EspWebToolsVersion $espWebTools,
         private readonly RecaptchaVerifier $recaptcha,
-        private readonly PlatformioSources $platformioSources,
         private readonly PackageInstaller $platformioPackages,
         #[Autowire('%app.data_dir%')]
         private readonly string $dataDir,
     ) {}
 
     /**
-     * Wersje do nagłówka strony, gdy tryb kompiluje przez PlatformIO (compile.platformio_<tryb> i platformio.ini
-     * w źródłach): rdzenie Arduino z platformio.ini i PlatformIO Core; null — arduino-cli.
-     *
-     * @return array{esp8266: string, esp32: string, core: string}|null
+     * PlatformIO do wyboru w formularzu bieżącego trybu (compile.platformio_<tryb> i platformio.ini w źródłach):
+     * wersja PlatformIO Core do nagłówka ('' — jeszcze nieodczytana); null — tylko arduino-cli.
      */
-    private function platformioVersions(): ?array
+    private function platformioVersion(): ?string
     {
         $mode = SourceMode::current();
         if (!Settings::getBool(PioEnvironments::settingKey($mode)) || !is_file($mode->sourceDir($this->dataDir) . '/platformio.ini')) {
             return null;
         }
-        $source = $this->platformioSources->all()[$mode->directory()] ?? null;
 
-        return [
-            'esp8266' => $source['esp8266core'] ?? '',
-            'esp32' => $source['esp32core'] ?? '',
-            'core' => $this->platformioPackages->coreVersion(),
-        ];
+        return $this->platformioPackages->coreVersion();
     }
 
     /**
@@ -148,7 +139,7 @@ class FirmwareController extends AbstractController
             'boardVersion'        => defined('BOARD_VERSION') ? BOARD_VERSION : '',
             'board32Version'      => defined('BOARD32_VERSION') ? BOARD32_VERSION : '',
             'arduinoVersion'      => defined('ARDUINO_VERSION') ? ARDUINO_VERSION : '',
-            'platformio'          => $this->platformioVersions(),
+            'platformioVersion'   => $this->platformioVersion(),
             'suplaDeviceVersion'      => defined('SUPLADEVICE_VERSION') ? SUPLADEVICE_VERSION : '',
             'espWebToolsVersion'      => $this->espWebTools->version() ?? '',
             'baseUrl'             => BASEURL,

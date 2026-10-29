@@ -65,7 +65,7 @@
 
         <table>
             <thead>
-                <tr><th>Start</th><th>Hash</th><th>Źródło</th><th>Płytka</th><th>GUI-Generic</th><th>SuplaDevice</th><th>Język</th><th>Czas</th><th>Wynik</th></tr>
+                <tr><th>Start</th><th>Hash</th><th>Źródło</th><th>Kompilator</th><th>Płytka</th><th>GUI-Generic</th><th>SuplaDevice</th><th>Język</th><th>Czas</th><th>Wynik</th></tr>
             </thead>
             <tbody>
                 {% for run in history %}
@@ -76,6 +76,7 @@
                             <button type="button" class="copy-button" data-copy="{{ run.hash }}" title="Kopiuj pełny hash">⧉</button>
                         </td>
                         <td class="build-source build-source-{{ run.source ?: 'brak' }}">{{ run.source|zrodlo_kompilacji }}</td>
+                        <td>{{ run.engine ?: '—' }}</td>
                         <td>{{ run.board }}</td>
                         <td>{{ run.guiVer }}</td>
                         <td>{{ run.suplaDeviceVer }}</td>
@@ -84,7 +85,7 @@
                         <td class="mon-result mon-result-{{ run.result }}">{{ run.result }}</td>
                     </tr>
                 {% else %}
-                    <tr><td colspan="9">Brak zapisanych kompilacji.</td></tr>
+                    <tr><td colspan="10">Brak zapisanych kompilacji.</td></tr>
                 {% endfor %}
             </tbody>
         </table>

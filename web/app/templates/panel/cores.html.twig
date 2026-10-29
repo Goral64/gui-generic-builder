@@ -78,7 +78,7 @@
                     <td>{{ source.esp8266core ?: '—' }}</td>
                     <td>{{ source.esp32 ? source.esp32|split('/download/')|last|split('/')|first : '—' }}</td>
                     <td>{{ source.esp32core ?: '—' }}</td>
-                    <td>{{ platformio[name] ?? false ? 'PlatformIO' : 'arduino-cli' }}</td>
+                    <td>{{ platformio[name] ?? false ? 'arduino-cli, PlatformIO' : 'arduino-cli' }}</td>
                     <td>
                         {% set package = packages[name] ?? null %}
                         {% if package is null %}
@@ -97,9 +97,9 @@
             </tbody>
         </table>
         <p class="muted">
-            Repozytorium buduje się w PlatformIO. Builder kompiluje przez arduino-cli albo — w trybach z włączonym
-            ustawieniem „Kompilacja przez PlatformIO” (sekcja Kompilacja) — przez PlatformIO według platformio.ini
-            źródeł; pakiety PlatformIO instaluje zadanie <code>platformio_packages</code> po zmianie platformio.ini.
+            Repozytorium buduje się w PlatformIO. Builder kompiluje przez arduino-cli, a w trybach z włączonym
+            ustawieniem „PlatformIO do wyboru” (sekcja Kompilacja) użytkownik może wybrać PlatformIO (według
+            platformio.ini źródeł); pakiety PlatformIO instaluje zadanie <code>platformio_packages</code> po zmianie platformio.ini.
             Wersja rdzenia ESP32 wynika
             z nazwy wydania pakietu pioarduino (np. <code>55.03.37</code> = 3.3.7), a dla ESP8266 z pliku
             <code>platform.json</code> platformy (pakiet <code>framework-arduinoespressif8266</code>,

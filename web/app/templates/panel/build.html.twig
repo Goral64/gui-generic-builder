@@ -121,12 +121,13 @@
     <section class="card">
         <h2>Przebiegi kompilacji</h2>
         <table>
-            <thead><tr><th>Start</th><th>Źródło</th><th>W kolejce</th><th>Czas</th><th>GUI-Generic</th><th>SuplaDevice</th><th>Wynik</th></tr></thead>
+            <thead><tr><th>Start</th><th>Źródło</th><th>Kompilator</th><th>W kolejce</th><th>Czas</th><th>GUI-Generic</th><th>SuplaDevice</th><th>Wynik</th></tr></thead>
             <tbody>
                 {% for run in runs %}
                     <tr>
                         <td>{{ run.startedAt|date('Y-m-d H:i:s') }}</td>
                         <td class="build-source build-source-{{ run.source ?: 'brak' }}">{{ run.source|zrodlo_kompilacji }}</td>
+                        <td>{{ run.engine ?: '—' }}</td>
                         <td>{{ run.queuedAt ? (run.startedAt.timestamp - run.queuedAt.timestamp) ~ ' s' : '—' }}</td>
                         <td>{{ run.durationSeconds is null ? '—' : run.durationSeconds ~ ' s' }}</td>
                         <td>{{ run.guiVer }}</td>
@@ -134,7 +135,7 @@
                         <td class="mon-result mon-result-{{ run.result }}">{{ run.result }}</td>
                     </tr>
                 {% else %}
-                    <tr><td colspan="7">Brak zapisanych przebiegów (historia prowadzona od 2026-09-20).</td></tr>
+                    <tr><td colspan="8">Brak zapisanych przebiegów (historia prowadzona od 2026-09-20).</td></tr>
                 {% endfor %}
             </tbody>
         </table>

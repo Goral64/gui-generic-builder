@@ -10,6 +10,7 @@
 namespace App\Command;
 
 use App\Entity\CompileRun;
+use App\Platformio\PioBuildScript;
 use App\Repository\CompileRunRepository;
 use App\Repository\FirmwareBuildRepository;
 use App\Repository\FirmwareBuildVersionRepository;
@@ -23,6 +24,7 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
+use function file;
 use function file_exists;
 use function filemtime;
 use function defined;
@@ -87,6 +89,9 @@ class BuildStartedCommand extends Command
             if ($queued !== false) {
                 $run->setQueuedAt((new DateTimeImmutable())->setTimestamp($queued));
             }
+            // Kompilator z drugiego wiersza skryptu — ten sam znacznik wybiera kontener w kolejce
+            $lines = file($file, FILE_IGNORE_NEW_LINES) ?: [];
+            $run->setEngine(($lines[1] ?? '') === PioBuildScript::ENGINE_LINE ? CompileRun::ENGINE_PLATFORMIO : CompileRun::ENGINE_ARDUINO);
         }
 
         $this->runs->save($run);
