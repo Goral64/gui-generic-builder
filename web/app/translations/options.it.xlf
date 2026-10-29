@@ -122,6 +122,12 @@
         <note from="place">SUPLA_BMP180.name</note>
         <note from="pl">Sensor BMP180</note>
       </trans-unit>
+      <trans-unit id="d1759c334847">
+        <source>BMP280 temperature and pressure sensor over I2C (address 0x76 or 0x77). Assign SDA and SCL pins in the GUI, then enable BMP280 under I2C Sensors. Optionally enter the altitude in metres above sea level (-500 to 9000) to reduce pressure readings to sea level; an empty field disables correction. After changing the altitude, save the settings and restart the device.</source>
+        <target>Sensore di temperatura e pressione BMP280 via I2C (indirizzo 0x76 o 0x77). Assegna i pin SDA e SCL nella GUI, poi attiva BMP280 in I2C Sensors. Facoltativamente inserisci l’altitudine in metri sul livello del mare (da -500 a 9000) per riportare la pressione al livello del mare; un campo vuoto disattiva la correzione. Dopo aver cambiato l’altitudine, salva le impostazioni e riavvia il dispositivo.</target>
+        <note from="place">SUPLA_BMP280.desc</note>
+        <note from="pl">Czujnik temperatury i ciśnienia BMP280 przez I2C (adres 0x76 lub 0x77). W GUI przypisz piny SDA oraz SCL, a następnie włącz BMP280 w I2C Sensors. Opcjonalnie podaj wysokość n.p.m. w metrach (-500 do 9000), aby przeliczać ciśnienie do poziomu morza; puste pole wyłącza korektę. Po zmianie wysokości zapisz ustawienia i uruchom urządzenie ponownie.</note>
+      </trans-unit>
       <trans-unit id="9763666f1ae5">
         <source>Device settings-&gt;I2C. It enables the support of BMP280 sensors.</source>
         <target>Device settings-&gt;I2C. Abilita il supporto dei sensori BMP280.</target>
@@ -133,6 +139,12 @@
         <target>Sensore BMP280</target>
         <note from="place">SUPLA_BMP280.name</note>
         <note from="pl">Sensor BMP280</note>
+      </trans-unit>
+      <trans-unit id="0d7b63460a26">
+        <source>BMP280 — temperature and pressure</source>
+        <target>BMP280 — temperatura e pressione</target>
+        <note from="place">SUPLA_BMP280.name</note>
+        <note from="pl">BMP280 — temperatura i ciśnienie</note>
       </trans-unit>
       <trans-unit id="a28842fc2ecf">
         <source>Device settings-&gt;Buttons. It allows the operation of buttons along with other functionalities.</source>
@@ -301,9 +313,9 @@
         <note from="place">SUPLA_INA219.name</note>
         <note from="pl">INA219 — licznik energii DC</note>
       </trans-unit>
-      <trans-unit id="94deb20769da">
-        <source>&lt;b&gt;Jak uruchomić:&lt;/b&gt;&lt;br&gt;1. Otwórz stronę Ethernet w GUI urządzenia przez Wi-Fi.&lt;br&gt;2. Wybierz profil płytki albo ustaw adres układu PHY, pin zasilania i zegar zgodnie z dokumentacją płytki. Dla ESP32-PoE z PHY_PWR na GPIO12 ustaw POWER=12.&lt;br&gt;3. Zapisz i uruchom urządzenie ponownie.&lt;br&gt;&lt;b&gt;Połączenie:&lt;/b&gt; RMII to interfejs między ESP32 a układem Ethernet.&lt;br&gt;&lt;b&gt;Stałe GPIO:&lt;/b&gt; TXD0=19, TXD1=22, TX_EN=21, RXD0=25, RXD1=26, CRS_DV=27.&lt;br&gt;&lt;b&gt;Domyślne ustawienia:&lt;/b&gt; adres PHY=0, brak sterowania zasilaniem, MDC=GPIO23, MDIO=GPIO18, zewnętrzny zegar 50 MHz na GPIO0. Profil płytki może wymagać innych ustawień.&lt;br&gt;LAN8710A wymaga weryfikacji; pin POWER nie zapewnia osobnej konfiguracji resetu ani polaryzacji.</source>
-        <target>&lt;b&gt;Come avviare:&lt;/b&gt;&lt;br&gt;1. Apri la pagina Ethernet nella GUI del dispositivo tramite Wi-Fi.&lt;br&gt;2. Scegli il profilo della scheda oppure imposta l'indirizzo del PHY, il pin di alimentazione e il clock secondo la documentazione della scheda. Per ESP32-PoE con PHY_PWR su GPIO12 imposta POWER=12.&lt;br&gt;3. Salva e riavvia il dispositivo.&lt;br&gt;&lt;b&gt;Collegamento:&lt;/b&gt; RMII è l'interfaccia tra l'ESP32 e il chip Ethernet.&lt;br&gt;&lt;b&gt;GPIO fissi:&lt;/b&gt; TXD0=19, TXD1=22, TX_EN=21, RXD0=25, RXD1=26, CRS_DV=27.&lt;br&gt;&lt;b&gt;Impostazioni predefinite:&lt;/b&gt; indirizzo PHY=0, nessun controllo dell'alimentazione, MDC=GPIO23, MDIO=GPIO18, clock esterno 50 MHz su GPIO0. Il profilo della scheda può richiedere impostazioni diverse.&lt;br&gt;LAN8710A richiede una verifica; il pin POWER non consente una configurazione separata di reset né di polarità.</target>
+      <trans-unit id="eafcff64eb6e">
+        <source>&lt;b&gt;How to start:&lt;/b&gt;&lt;br&gt;1. Open the Ethernet page in the device GUI over Wi-Fi.&lt;br&gt;2. Select a board preset or set the PHY address, power pin and clock according to the board documentation. For ESP32-PoE with PHY_PWR on GPIO12 set POWER=12.&lt;br&gt;3. Save and restart the device.&lt;br&gt;&lt;b&gt;Connection:&lt;/b&gt; RMII is the interface between the ESP32 and the Ethernet chip.&lt;br&gt;&lt;b&gt;Fixed GPIO:&lt;/b&gt; TXD0=19, TXD1=22, TX_EN=21, RXD0=25, RXD1=26, CRS_DV=27.&lt;br&gt;&lt;b&gt;Defaults:&lt;/b&gt; PHY address=0, no power control, MDC=GPIO23, MDIO=GPIO18, external 50 MHz clock on GPIO0. A board preset may need different settings.&lt;br&gt;LAN8710A requires verification; the POWER pin does not provide separate reset or polarity configuration.</source>
+        <target>&lt;b&gt;Come iniziare:&lt;/b&gt;&lt;br&gt;1. Apri la pagina Ethernet nella GUI del dispositivo tramite Wi-Fi.&lt;br&gt;2. Scegli un profilo scheda o imposta indirizzo PHY, pin di alimentazione e clock secondo la documentazione della scheda. Per ESP32-PoE con PHY_PWR su GPIO12 imposta POWER=12.&lt;br&gt;3. Salva e riavvia il dispositivo.&lt;br&gt;&lt;b&gt;Collegamento:&lt;/b&gt; RMII è l’interfaccia tra l’ESP32 e il chip Ethernet.&lt;br&gt;&lt;b&gt;GPIO fissi:&lt;/b&gt; TXD0=19, TXD1=22, TX_EN=21, RXD0=25, RXD1=26, CRS_DV=27.&lt;br&gt;&lt;b&gt;Impostazioni predefinite:&lt;/b&gt; indirizzo PHY=0, nessun controllo dell’alimentazione, MDC=GPIO23, MDIO=GPIO18, clock esterno 50 MHz su GPIO0. Un profilo scheda può richiedere impostazioni diverse.&lt;br&gt;Il LAN8710A è da verificare; il pin POWER non consente di configurare separatamente reset e polarità.</target>
         <note from="place">SUPLA_LAN_RMII.alertOn</note>
         <note from="pl">&lt;b&gt;Jak uruchomić:&lt;/b&gt;&lt;br&gt;1. Otwórz stronę Ethernet w GUI urządzenia przez Wi-Fi.&lt;br&gt;2. Wybierz profil płytki albo ustaw adres układu PHY, pin zasilania i zegar zgodnie z dokumentacją płytki. Dla ESP32-PoE z PHY_PWR na GPIO12 ustaw POWER=12.&lt;br&gt;3. Zapisz i uruchom urządzenie ponownie.&lt;br&gt;&lt;b&gt;Połączenie:&lt;/b&gt; RMII to interfejs między ESP32 a układem Ethernet.&lt;br&gt;&lt;b&gt;Stałe GPIO:&lt;/b&gt; TXD0=19, TXD1=22, TX_EN=21, RXD0=25, RXD1=26, CRS_DV=27.&lt;br&gt;&lt;b&gt;Domyślne ustawienia:&lt;/b&gt; adres PHY=0, brak sterowania zasilaniem, MDC=GPIO23, MDIO=GPIO18, zewnętrzny zegar 50 MHz na GPIO0. Profil płytki może wymagać innych ustawień.&lt;br&gt;LAN8710A wymaga weryfikacji; pin POWER nie zapewnia osobnej konfiguracji resetu ani polaryzacji.</note>
       </trans-unit>
@@ -348,6 +360,18 @@
         <target>Finecorsa</target>
         <note from="place">SUPLA_LIMIT_SWITCH.name</note>
         <note from="pl">Krańcówki</note>
+      </trans-unit>
+      <trans-unit id="341932602bbe">
+        <source>One LM75, LM75B or LM75C I2C sensor at 0x48-0x4F with 0.5°C resolution. Assign I2C SDA and I2C SCL in GPIO Functions, enable LM75 in I2C Sensors, save and restart. ACK detection does not verify the model.</source>
+        <target>Un sensore I2C LM75, LM75B o LM75C all’indirizzo 0x48-0x4F, risoluzione 0,5 °C. Assegna I2C SDA e I2C SCL in GPIO Functions, attiva LM75 in I2C Sensors, salva e riavvia. Il rilevamento tramite ACK non verifica il modello.</target>
+        <note from="place">SUPLA_LM75.desc</note>
+        <note from="pl">Jeden czujnik LM75, LM75B lub LM75C na I2C pod adresem 0x48-0x4F, rozdzielczość 0,5°C. Przypisz I2C SDA i I2C SCL w GPIO Functions, włącz LM75 w I2C Sensors, zapisz i uruchom ponownie. Detekcja przez ACK nie potwierdza modelu.</note>
+      </trans-unit>
+      <trans-unit id="23b175896dbc">
+        <source>LM75 — temperature</source>
+        <target>LM75 — temperatura</target>
+        <note from="place">SUPLA_LM75.name</note>
+        <note from="pl">LM75 — temperatura</note>
       </trans-unit>
       <trans-unit id="4a5278b6e8ff">
         <source>Adds the I/O Expanders page and support for 16 digital inputs or outputs of the MCP23017 expander.</source>
@@ -499,6 +523,66 @@
         <note from="place">SUPLA_ROLLERSHUTTER.name</note>
         <note from="pl">Rolety</note>
       </trans-unit>
+      <trans-unit id="ca4a64a28211">
+        <source>Supports SHT30, SHT31 and SHT35 with automatic address detection at 0x44 or 0x45. Assign I2C SDA and I2C SCL in GPIO Functions, enable SHT3x in I2C Sensors, save and restart. Creates one temperature and humidity channel.</source>
+        <target>Supporta SHT30, SHT31 e SHT35 con rilevamento automatico dell’indirizzo 0x44 o 0x45. Assegna I2C SDA e I2C SCL in GPIO Functions, attiva SHT3x in I2C Sensors, salva e riavvia. Crea un canale di temperatura e umidità.</target>
+        <note from="place">SUPLA_SHT3X.desc</note>
+        <note from="pl">Obsługa SHT30, SHT31 i SHT35 z automatycznym wykrywaniem adresu 0x44 lub 0x45. Przypisz I2C SDA i I2C SCL w GPIO Functions, włącz SHT3x w I2C Sensors, zapisz i uruchom urządzenie ponownie. Tworzy jeden kanał temperatury i wilgotności.</note>
+      </trans-unit>
+      <trans-unit id="d8399bae8bc3">
+        <source>SHT3x — temperature and humidity</source>
+        <target>SHT3x — temperatura e umidità</target>
+        <note from="place">SUPLA_SHT3X.name</note>
+        <note from="pl">SHT3x — temperatura i wilgotność</note>
+      </trans-unit>
+      <trans-unit id="696ee45de1ef">
+        <source>Supports one SHT40, SHT41 or SHT45 at 0x44 or 0x45. Assign I2C SDA and I2C SCL in GPIO Functions, enable SHT4x in I2C Sensors, save and restart. One temperature and humidity channel. ACK detection does not verify the model; measurements validate CRC.</source>
+        <target>Supporta un SHT40, SHT41 o SHT45 all’indirizzo 0x44 o 0x45. Assegna I2C SDA e I2C SCL in GPIO Functions, attiva SHT4x in I2C Sensors, salva e riavvia. Un canale di temperatura e umidità. Il rilevamento tramite ACK non verifica il modello; le misure sono controllate con CRC.</target>
+        <note from="place">SUPLA_SHT4X.desc</note>
+        <note from="pl">Obsługa jednego SHT40, SHT41 lub SHT45 pod adresem 0x44 lub 0x45. Przypisz I2C SDA i I2C SCL w GPIO Functions, włącz SHT4x w I2C Sensors, zapisz i uruchom ponownie. Jeden kanał temperatury i wilgotności. Wykrywanie ACK nie potwierdza modelu; pomiary sprawdzają CRC.</note>
+      </trans-unit>
+      <trans-unit id="f7255cf076c7">
+        <source>SHT4x — temperature and humidity</source>
+        <target>SHT4x — temperatura e umidità</target>
+        <note from="place">SUPLA_SHT4X.name</note>
+        <note from="pl">SHT4x — temperatura i wilgotność</note>
+      </trans-unit>
+      <trans-unit id="951bde80734b">
+        <source>ILI9341 TFT + XPT2046 wiring (ESP32):&lt;br&gt;TFT: 3.3 V, GND, SCK, MOSI, TFT CS, DC, RESET; LED/BL optional.&lt;br&gt;Touch: shared SCK/MOSI, SPI MISO, separate Touch CS; Touch IRQ optional.&lt;br&gt;Assign signals in GPIO Parameters. TFT CS and Touch CS are different pins.</source>
+        <target>Collegamento ILI9341 TFT + XPT2046 (ESP32):&lt;br&gt;TFT: 3,3 V, GND, SCK, MOSI, TFT CS, DC, RESET; LED/BL opzionale.&lt;br&gt;Touch: SCK/MOSI condivisi, SPI MISO, Touch CS separato; Touch IRQ opzionale.&lt;br&gt;Assegna i segnali in GPIO Parameters. TFT CS e Touch CS sono pin diversi.</target>
+        <note from="place">SUPLA_TFT_ILI9341.alertOn</note>
+        <note from="pl">&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Wyświetlacz ILI9341&lt;/strong&gt;&lt;br&gt;TFT: 3,3 V, GND, SCK, MOSI, TFT CS, DC i RESET. LED/BL jest opcjonalny.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Dotyk XPT2046&lt;/strong&gt;&lt;br&gt;T_CLK do SPI SCK, T_DIN do SPI MOSI, T_DO do SPI MISO, T_CS do Touch CS. T_IRQ jest opcjonalny.&lt;/li&gt;&lt;li&gt;Przypisz sygnały w GPIO Parameters. TFT CS i Touch CS muszą być podłczone do różnych pinów.&lt;/li&gt;&lt;/ul&gt;</note>
+      </trans-unit>
+      <trans-unit id="bcfdcafe389f">
+        <source>ILI9341 display over SPI on ESP32 with optional XPT2046 touch. Assign SPI and TFT pins in GPIO Parameters, then configure pages, orientation and layout in the TFT section. Touch is disabled by default; select Enable touch, assign SPI MISO and a separate Touch CS, and optionally Touch IRQ. Swipes navigate pages; taps only identify tiles. Does not require OLED.</source>
+        <target>Display ILI9341 via SPI su ESP32 con touch XPT2046 opzionale. Assegna i pin SPI e TFT in GPIO Parameters, poi configura pagine, orientamento e layout nella sezione TFT. Il touch è disattivato di default; scegli Enable touch, assegna SPI MISO e un Touch CS separato, e facoltativamente Touch IRQ. Lo scorrimento cambia pagina, il tocco identifica solo il riquadro. Non richiede l’OLED.</target>
+        <note from="place">SUPLA_TFT_ILI9341.desc</note>
+        <note from="pl">Wyświetlacz ILI9341 przez SPI na ESP32 z opcjonalnym dotykiem XPT2046. W GPIO Parameters przypisz magistralę SPI i piny TFT, a strony, orientację i układ skonfiguruj w sekcji TFT. Dotyk jest domyślnie wyłączony; włącz go przez Enable touch, przypisz SPI MISO i osobny Touch CS, opcjonalnie Touch IRQ. Swipe zmienia strony, dotknięcie tylko identyfikuje kafelek. Nie wymaga OLED.</note>
+      </trans-unit>
+      <trans-unit id="24817401c9e4">
+        <source>TFT ILI9341 display — SPI</source>
+        <target>Display TFT ILI9341 — SPI</target>
+        <note from="place">SUPLA_TFT_ILI9341.name</note>
+        <note from="pl">Wyświetlacz TFT ILI9341 — SPI</note>
+      </trans-unit>
+      <trans-unit id="9e3a70c89785">
+        <source>&lt;p&gt;After flashing the firmware, open &lt;strong&gt;GPIO Functions&lt;/strong&gt; and assign the module pins:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;CLK / SCK → &lt;code&gt;SPI SCK&lt;/code&gt;&lt;/li&gt;&lt;li&gt;DO / SO → &lt;code&gt;SPI MISO&lt;/code&gt;&lt;/li&gt;&lt;li&gt;CS → &lt;code&gt;MAX6675 CS (K)&lt;/code&gt;, &lt;code&gt;MAX31855 CS&lt;/code&gt; or &lt;code&gt;MAX31856 CS (K)&lt;/code&gt;, matching the converter&lt;/li&gt;&lt;li&gt;DI / SDI → &lt;code&gt;SPI MOSI&lt;/code&gt; — MAX31856 only&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;Save the settings and restart the device. Each module creates one SUPLA temperature channel. Multiple modules share CLK and MISO, plus MOSI for MAX31856; assign a separate GPIO CS to each module.&lt;/p&gt;&lt;p&gt;MAX6675 and MAX31856 currently support type K thermocouples. The MAX31855 variant must match the connected thermocouple type.&lt;/p&gt;</source>
+        <target>&lt;p&gt;Dopo aver caricato il firmware, apri &lt;strong&gt;GPIO Functions&lt;/strong&gt; e assegna i pin del modulo:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;CLK / SCK → &lt;code&gt;SPI SCK&lt;/code&gt;&lt;/li&gt;&lt;li&gt;DO / SO → &lt;code&gt;SPI MISO&lt;/code&gt;&lt;/li&gt;&lt;li&gt;CS → &lt;code&gt;MAX6675 CS (K)&lt;/code&gt;, &lt;code&gt;MAX31855 CS&lt;/code&gt; o &lt;code&gt;MAX31856 CS (K)&lt;/code&gt;, secondo il convertitore&lt;/li&gt;&lt;li&gt;DI / SDI → &lt;code&gt;SPI MOSI&lt;/code&gt; — solo MAX31856&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;Salva le impostazioni e riavvia il dispositivo. Ogni modulo crea un canale di temperatura SUPLA. Più moduli condividono CLK e MISO, più MOSI per il MAX31856; assegna a ogni modulo un GPIO CS separato.&lt;/p&gt;&lt;p&gt;MAX6675 e MAX31856 supportano al momento termocoppie di tipo K. La variante MAX31855 deve corrispondere al tipo di termocoppia collegata.&lt;/p&gt;</target>
+        <note from="place">SUPLA_THERMOCOUPLE.alertOn</note>
+        <note from="pl">&lt;p&gt;Po wgraniu firmware otwórz &lt;strong&gt;GPIO Functions&lt;/strong&gt; i przypisz piny modułu:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;CLK / SCK → &lt;code&gt;SPI SCK&lt;/code&gt;&lt;/li&gt;&lt;li&gt;DO / SO → &lt;code&gt;SPI MISO&lt;/code&gt;&lt;/li&gt;&lt;li&gt;CS → &lt;code&gt;MAX6675 CS (K)&lt;/code&gt;, &lt;code&gt;MAX31855 CS&lt;/code&gt; lub &lt;code&gt;MAX31856 CS (K)&lt;/code&gt;, zgodnie z układem&lt;/li&gt;&lt;li&gt;DI / SDI → &lt;code&gt;SPI MOSI&lt;/code&gt; — tylko MAX31856&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;Zapisz ustawienia i uruchom urządzenie ponownie. Każdy moduł tworzy jeden kanał temperatury SUPLA. Przy kilku modułach współdziel CLK i MISO oraz MOSI dla MAX31856, a każdemu modułowi przypisz osobny GPIO CS.&lt;/p&gt;&lt;p&gt;MAX6675 i MAX31856 obsługują obecnie termopary typu K. Wariant MAX31855 musi odpowiadać typowi podłączonej termopary.&lt;/p&gt;</note>
+      </trans-unit>
+      <trans-unit id="43c15da0ca2d">
+        <source>SPI thermocouples without additional libraries. In GPIO Functions assign SPI SCK, SPI MISO and a separate CS of the selected converter for each thermocouple. MAX31856 also requires SPI MOSI. MAX6675 and MAX31856 support type K; the MAX31855 variant must match the connected thermocouple type. One temperature channel per module, reads at least one second apart, thermocouple fault detection. Save and restart the device.</source>
+        <target>Termocoppie SPI senza librerie aggiuntive. In GPIO Functions assegna SPI SCK, SPI MISO e un CS separato del convertitore scelto per ogni termocoppia. Il MAX31856 richiede anche SPI MOSI. MAX6675 e MAX31856 supportano il tipo K; la variante MAX31855 deve corrispondere al tipo di termocoppia collegata. Un canale di temperatura per modulo, letture a distanza di almeno un secondo, rilevamento dei guasti della termocoppia. Salva e riavvia il dispositivo.</target>
+        <note from="place">SUPLA_THERMOCOUPLE.desc</note>
+        <note from="pl">Obsługa termopar przez SPI bez dodatkowych bibliotek. W GPIO Functions przypisz SPI SCK, SPI MISO i osobny CS wybranego układu dla każdej termopary. MAX31856 wymaga także SPI MOSI. MAX6675 i MAX31856 obsługują typ K; MAX31855 musi odpowiadać typowi podłączonej termopary. Jeden kanał temperatury na moduł, odczyt co sekundę, wykrywanie błędów termopary. Zapisz i uruchom urządzenie ponownie.</note>
+      </trans-unit>
+      <trans-unit id="d3171b9adc72">
+        <source>MAX6675 / MAX31855 / MAX31856 thermocouples</source>
+        <target>Termocoppie MAX6675 / MAX31855 / MAX31856</target>
+        <note from="place">SUPLA_THERMOCOUPLE.name</note>
+        <note from="pl">Termopary MAX6675 / MAX31855 / MAX31856</note>
+      </trans-unit>
       <trans-unit id="8166a1dffc43">
         <source>Hardware -&gt; Ultrasonic Sensor. Supports HC-SR04 and JSN-SR04T in TRIG/ECHO mode through a KPOP channel: distance in cm or tank level in %. GPIO, range and interval settings, a five-sample median and two-point level calibration.</source>
         <target>Hardware -&gt; Ultrasonic Sensor. Supporta HC-SR04 e JSN-SR04T in modalità TRIG/ECHO tramite un canale KPOP: distanza in cm o livello del serbatoio in %. Impostazioni di GPIO, portata e intervallo, mediana di cinque campioni e calibrazione del livello a due punti.</target>
@@ -612,6 +696,12 @@
         <target>Altro</target>
         <note from="place">section.OTHER</note>
         <note from="pl">Inne</note>
+      </trans-unit>
+      <trans-unit id="576bfa959901">
+        <source>SPI</source>
+        <target>SPI</target>
+        <note from="place">section.SPI</note>
+        <note from="pl">SPI</note>
       </trans-unit>
       <trans-unit id="640ab2bae07b">
         <source>Test</source>
