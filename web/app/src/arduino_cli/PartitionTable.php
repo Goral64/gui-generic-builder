@@ -31,6 +31,7 @@ use function md5;
 use function preg_match;
 use function preg_split;
 use function str_starts_with;
+use function strtr;
 use function strtolower;
 use function strtoupper;
 use function substr;
@@ -40,6 +41,12 @@ final readonly class PartitionTable
 {
     /** Opcja aktualizacji firmware przez sieć — wymaga partycji OTA */
     public const OTA_OPTION = 'SUPLA_HTTP_UPDATE';
+
+    /**
+     * Znacznik w error.log, gdy obraz firmware nie mieści się w partycji aplikacji: „IMAGE_TOO_LARGE <obraz> > <partycja>”
+     * (bajty). Wiersz techniczny jak BOARD i OPTIONS — użytkownik dostaje komunikat w języku interfejsu (build.image_too_large).
+     */
+    public const IMAGE_TOO_LARGE = 'IMAGE_TOO_LARGE';
 
     private function __construct(
         public int $flashMb,
@@ -85,6 +92,39 @@ final readonly class PartitionTable
         }
 
         return $end > 0 ? new self(self::flashMb($end), $otadata && $otaSlot && $apps > 1, $appSize, md5(implode("\n", $rows))) : null;
+    }
+
+    /**
+     * Fragment skryptu kompilacji (bash) po udanej kompilacji ESP32: obraz firmware większy niż największa partycja
+     * aplikacji z partitions.bin kończy kompilację błędem. Kompilator sprawdza rozmiar sekcji ELF, a obraz .bin ma
+     * jeszcze wyrównanie segmentów — bootloader odrzuciłby taki obraz i płytka restartowałaby się w pętli.
+     * Wpis tabeli ma 32 bajty: magia 0xAA 0x50, typ (0 — aplikacja), podtyp, adres, rozmiar (little endian);
+     * pierwsze słowo wpisu aplikacji modulo 2^24 to 0x0050AA.
+     */
+    public static function imageSizeCheck(string $image, string $partitions): string
+    {
+        return strtr(<<<'BASH'
+            if [ ${EXIT_CODE} -eq 0 ] && [ -f "{PARTITIONS}" ] && [ -f "{IMAGE}" ]; then
+            	APP_MAX=$(od -An -v -tu4 -w32 "{PARTITIONS}" | awk '$1 % 16777216 == 20650 && $3 > m { m = $3 } END { print m + 0 }')
+            	APP_IMAGE=$(stat -c %s "{IMAGE}")
+            	if [ "${APP_MAX}" -gt 0 ] && [ "${APP_IMAGE}" -gt "${APP_MAX}" ]; then
+            		echo "{MESSAGE} ${APP_IMAGE} > ${APP_MAX}" >> error.log
+            		EXIT_CODE=1
+            	fi
+            fi
+            BASH, ['{IMAGE}' => $image, '{PARTITIONS}' => $partitions, '{MESSAGE}' => self::IMAGE_TOO_LARGE]);
+    }
+
+    /**
+     * Rozmiary ze znacznika IMAGE_TOO_LARGE w logu kompilacji; null — log bez znacznika.
+     *
+     * @return array{image: int, partition: int}|null
+     */
+    public static function imageTooLarge(string $log): ?array
+    {
+        return preg_match('/^' . self::IMAGE_TOO_LARGE . ' (\d+) > (\d+)$/m', $log, $match) === 1
+            ? ['image' => (int) $match[1], 'partition' => (int) $match[2]]
+            : null;
     }
 
     public static function fromFile(string $path): ?self

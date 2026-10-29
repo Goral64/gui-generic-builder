@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Service;
 
 use App\Service\ErrorSignatureService;
+use arduino_cli\PartitionTable;
 use PHPUnit\Framework\TestCase;
 
 final class ErrorSignatureServiceTest extends TestCase
@@ -43,6 +44,15 @@ final class ErrorSignatureServiceTest extends TestCase
 
         self::assertLessThanOrEqual(65535, strlen($excerpt));
         self::assertTrue(mb_check_encoding($excerpt, 'UTF-8'));
+    }
+
+    public function testObrazWiekszyNizPartycjaMaJednaSygnatureNiezaleznieOdRozmiarow(): void
+    {
+        $service = new ErrorSignatureService();
+        $log = static fn(int $sketch, int $image): string => "Sketch uses {$sketch} bytes (99%) of program storage space.\n"
+            . PartitionTable::IMAGE_TOO_LARGE . " {$image} > 1966080\nxxxxxxxxxxxxxxxxxx\nOPTIONS -DSUPLA_SUPLAN";
+
+        self::assertSame($service->computeSignature($log(1950486, 2028096)), $service->computeSignature($log(1960000, 1990000)));
     }
 
     public function testInnyBladMaInnaSygnature(): void

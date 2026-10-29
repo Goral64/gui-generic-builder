@@ -16,6 +16,8 @@
 
 namespace App\Platformio;
 
+use arduino_cli\PartitionTable;
+
 use function dirname;
 use function escapeshellarg;
 
@@ -96,6 +98,7 @@ tar -C \"\${ZRODLA}\" --exclude=.git --exclude=.pio -cf - . | tar -C {$project} 
 cd {$project}
 { {$helper} && pio run -e ggb; } > status.log 2>error.log
 EXIT_CODE=$?
+" . PartitionTable::imageSizeCheck('.pio/build/ggb/firmware.bin', '.pio/build/ggb/partitions.bin') . "
 echo xxxxxxxxxxxxxxxxxx
 echo OUTPUT {$output}
 echo BOARD {$this->board}

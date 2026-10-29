@@ -101,4 +101,31 @@ final class PartitionTableTest extends TestCase
         $summary = PartitionTable::fromArray(['flash' => 4, 'ota' => true, 'app' => 0x1E0000]);
         self::assertTrue($summary?->sameAs($other), 'katalog bez odcisku — zgodne podsumowanie traktowane jak ta sama tabela');
     }
+
+    public function testKontrolaRozmiaruObrazuWSkrypcieKompilacji(): void
+    {
+        $dir = sys_get_temp_dir() . '/ggb-image-size-' . getmypid();
+        mkdir($dir);
+        // Wpisy tabeli jak w partitions.bin: nvs, dwie partycje aplikacji (największa 0x1E0000), spiffs, znacznik MD5
+        $entry = static fn(int $type, int $subtype, int $offset, int $size, string $name): string
+            => pack('vCCVVa16V', 0x50AA, $type, $subtype, $offset, $size, $name, 0);
+        file_put_contents($dir . '/partitions.bin', $entry(1, 2, 0x9000, 0x5000, 'nvs') . $entry(0, 0x10, 0x10000, 0x1E0000, 'app0')
+            . $entry(0, 0x11, 0x1F0000, 0x100000, 'app1') . $entry(1, 0x82, 0x2F0000, 0x1E0000, 'spiffs')
+            . str_repeat("\xEB", 32) . str_repeat("\xFF", 64));
+        file_put_contents($dir . '/check.sh', "EXIT_CODE=0\n" . PartitionTable::imageSizeCheck('image.bin', 'partitions.bin') . "\necho \$EXIT_CODE\n");
+
+        try {
+            foreach ([0x1E0000 => '0', 0x1E0001 => '1'] as $size => $exitCode) {
+                file_put_contents($dir . '/image.bin', str_repeat("\0", $size));
+                @unlink($dir . '/error.log');
+                $result = (string) shell_exec('cd ' . escapeshellarg($dir) . ' && bash check.sh');
+                self::assertSame($exitCode, trim($result), "obraz {$size} B");
+                $log = is_file($dir . '/error.log') ? (string) file_get_contents($dir . '/error.log') : '';
+                self::assertSame($exitCode === '1' ? ['image' => $size, 'partition' => 0x1E0000] : null, PartitionTable::imageTooLarge($log));
+            }
+        } finally {
+            array_map('unlink', glob($dir . '/*') ?: []);
+            rmdir($dir);
+        }
+    }
 }

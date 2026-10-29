@@ -9,6 +9,8 @@
 
 namespace App\Service;
 
+use arduino_cli\PartitionTable;
+
 use function array_filter;
 use function array_unique;
 use function array_values;
@@ -55,6 +57,10 @@ class ErrorSignatureService
 
     private function normalize(string $content): string
     {
+        // Obraz za duży na partycję aplikacji — log zależy od zestawu opcji (rozmiary sekcji), a przyczyna jest jedna
+        if (PartitionTable::imageTooLarge($content) !== null) {
+            return PartitionTable::IMAGE_TOO_LARGE;
+        }
         // PlatformIO: przed wyjściem kompilacji log ma sekcję [env:ggb] z flagami i hashem zamówienia (wypisuje ją
         // ggb_env.py) — kompilacja zaczyna się od „Processing ggb”
         $processing = strpos($content, "\nProcessing ggb ");
