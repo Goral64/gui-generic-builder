@@ -48,6 +48,14 @@ final class SourceIdentity
     }
 
     /**
+     * Komunikat, gdy w repozytorium $url nie ma ustawionej gałęzi (np. usunięta po scaleniu).
+     */
+    public static function missingBranchMessage(string $url, string $branch): string
+    {
+        return "w repozytorium {$url} nie ma gałęzi {$branch}; źródła nie zostały zmienione";
+    }
+
+    /**
      * Fragment skryptu powłoki: kod wyjścia 0, gdy rewizja $ref (w bieżącym katalogu repozytorium) pochodzi
      * od jednego z początkowych commitów projektu.
      */

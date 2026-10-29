@@ -234,7 +234,10 @@ final class SourcesSync
                 // z origin), a tryb jest niedostępny do czasu poprawy ustawień
                 $root = $this->identityRoot($dir, $remote, $target);
                 if ($root === null) {
-                    $message = SourceIdentity::rejectionMessage($this->withoutToken($target->cloneUrl()), $target->branch);
+                    // Brak gałęzi to nie obcy projekt — inny komunikat, to samo zachowanie
+                    $message = $this->refExists($dir, $remote, $target)
+                        ? SourceIdentity::rejectionMessage($this->withoutToken($target->cloneUrl()), $target->branch)
+                        : SourceIdentity::missingBranchMessage($this->withoutToken($target->cloneUrl()), $target->branch);
                     $this->git(['remote', 'set-url', 'origin', $previousUrl], $dir, $target);
                     SourceIdentity::record($dir, null, $message);
 
@@ -416,6 +419,17 @@ final class SourcesSync
             'json' => Version::jsonVersionFrom(BuilderFile::parse($content, $name)) ?? '?',
             'file' => $name,
         ];
+    }
+
+    private function refExists(string $dir, string $ref, SourceTarget $target): bool
+    {
+        try {
+            $this->git(['rev-parse', '--verify', '--quiet', $ref], $dir, $target);
+
+            return true;
+        } catch (\RuntimeException) {
+            return false;
+        }
     }
 
     /**

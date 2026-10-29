@@ -237,6 +237,15 @@ final class SourcesSyncTest extends TestCase
             $_SERVER['GITHUB_GG'] = $dataDir . '/projekt.git';
             $sync->sync('test');
             self::assertTrue(SourceMode::Main->isReady($dataDir, $this->provider()));
+
+            // Gałąź usunięta z repozytorium (np. po scaleniu) — komunikat o braku gałęzi, nie o obcym projekcie
+            $_SERVER['GITHUB_GG_BRANCH'] = 'usunieta';
+            $report = $sync->sync('test')->toArray();
+            self::assertStringContainsString('nie ma gałęzi usunieta', $this->message($report, 'gg'));
+            self::assertSame($root, trim((string) shell_exec('git -C ' . escapeshellarg($gg) . ' rev-parse HEAD')));
+            $_SERVER['GITHUB_GG_BRANCH'] = 'main';
+            $sync->sync('test');
+            self::assertTrue(SourceMode::Main->isReady($dataDir, $this->provider()));
             self::assertFalse(SourceIdentity::isRejected($gg));
 
             // Pierwsze klonowanie innego projektu nie zostawia katalogu
