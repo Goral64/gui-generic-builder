@@ -2,11 +2,15 @@
 
 namespace App\Controller;
 
+use App\Arduino\PlatformioSources;
 use App\EspWebTools\EspWebToolsVersion;
+use App\Platformio\PackageInstaller;
+use App\Platformio\PioEnvironments;
 use App\Repository\CounterRepository;
 use App\Repository\FirmwareBuildVersionRepository;
 use App\Security\FirmwareRequest;
 use App\Security\RecaptchaVerifier;
+use App\Settings\Settings;
 use arduino_cli\Board;
 use arduino_cli\BoardCatalog;
 use arduino_cli\Build;
@@ -38,6 +42,7 @@ use function explode;
 use function htmlspecialchars;
 use function implode;
 use function is_array;
+use function is_file;
 use function is_string;
 use function json_decode;
 use function json_encode;
@@ -66,9 +71,32 @@ class FirmwareController extends AbstractController
         private readonly FirmwareBuildVersionRepository $versionRepository,
         private readonly EspWebToolsVersion $espWebTools,
         private readonly RecaptchaVerifier $recaptcha,
+        private readonly PlatformioSources $platformioSources,
+        private readonly PackageInstaller $platformioPackages,
         #[Autowire('%app.data_dir%')]
         private readonly string $dataDir,
     ) {}
+
+    /**
+     * Wersje do nagłówka strony, gdy tryb kompiluje przez PlatformIO (compile.platformio_<tryb> i platformio.ini
+     * w źródłach): rdzenie Arduino z platformio.ini i PlatformIO Core; null — arduino-cli.
+     *
+     * @return array{esp8266: string, esp32: string, core: string}|null
+     */
+    private function platformioVersions(): ?array
+    {
+        $mode = SourceMode::current();
+        if (!Settings::getBool(PioEnvironments::settingKey($mode)) || !is_file($mode->sourceDir($this->dataDir) . '/platformio.ini')) {
+            return null;
+        }
+        $source = $this->platformioSources->all()[$mode->directory()] ?? null;
+
+        return [
+            'esp8266' => $source['esp8266core'] ?? '',
+            'esp32' => $source['esp32core'] ?? '',
+            'core' => $this->platformioPackages->coreVersion(),
+        ];
+    }
 
     /**
      * Tryb główny bez źródeł GUI-Generic (brak ustawień github.repository/github.branch albo repozytorium jeszcze
@@ -120,6 +148,7 @@ class FirmwareController extends AbstractController
             'boardVersion'        => defined('BOARD_VERSION') ? BOARD_VERSION : '',
             'board32Version'      => defined('BOARD32_VERSION') ? BOARD32_VERSION : '',
             'arduinoVersion'      => defined('ARDUINO_VERSION') ? ARDUINO_VERSION : '',
+            'platformio'          => $this->platformioVersions(),
             'suplaDeviceVersion'      => defined('SUPLADEVICE_VERSION') ? SUPLADEVICE_VERSION : '',
             'espWebToolsVersion'      => $this->espWebTools->version() ?? '',
             'baseUrl'             => BASEURL,

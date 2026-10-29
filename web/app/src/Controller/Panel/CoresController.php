@@ -13,6 +13,7 @@ use App\Arduino\CoreInstaller;
 use App\Arduino\PlatformioSources;
 use App\Platformio\PackageInstaller;
 use App\Platformio\PioEnvironments;
+use App\Platformio\PlatformioReleases;
 use App\Panel\ActivityLogger;
 use App\Repository\ScheduleTaskStatusRepository;
 use App\Settings\SettingsProvider;
@@ -23,9 +24,14 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
+use function array_keys;
+use function array_map;
+use function array_values;
+use function explode;
 use function implode;
 use function in_array;
 use function is_string;
+use function preg_replace;
 
 class CoresController extends AbstractController
 {
@@ -36,6 +42,7 @@ class CoresController extends AbstractController
         private readonly ScheduleTaskStatusRepository $statuses,
         private readonly ActivityLogger $activity,
         private readonly PackageInstaller $packages,
+        private readonly PlatformioReleases $platformioReleases,
     ) {}
 
     #[Route('/rdzenie', name: 'panel_cores', methods: ['GET'])]
@@ -48,7 +55,7 @@ class CoresController extends AbstractController
             'sources' => $sources,
             'platformio' => $this->platformioModes(),
             'packages' => $this->packages->known(),
-            'platforms' => $this->packages->platforms(),
+            'platformioComponents' => $this->platformioComponents($sources),
             // Wersja rdzenia ESP32 z platformio.ini głównego repozytorium — tej używa GUI-Generic w PlatformIO
             'repoCore' => ['esp32' => $sources['gg']['esp32core'] ?? '', 'esp8266' => $sources['gg']['esp8266core'] ?? ''],
             'pending' => $this->installer->pending(),
@@ -56,6 +63,42 @@ class CoresController extends AbstractController
             'installTask' => $this->statuses->get('install_cores'),
             'catalogTask' => $this->statuses->get('make_cores'),
         ]);
+    }
+
+    /**
+     * Składniki PlatformIO do tabeli informacyjnej: zainstalowane (stan z instalacji pakietów), deklaracje
+     * z platformio.ini źródeł i najnowsze wydania (zadanie make_cores).
+     *
+     * @param array<string, array{label: string, esp8266: string, esp8266core: string, esp32: string, esp32core: string}> $sources
+     * @return list<array{label: string, id: string, installed: string, repo: string, latest: string, newer: bool}>
+     */
+    private function platformioComponents(array $sources): array
+    {
+        // PlatformIO zapisuje wersję bez zer wiodących (55.3.312), wydanie pioarduino ma je w nazwie (55.03.312)
+        $normalize = static fn(string $version): string => (string) preg_replace('/(?<=^|\.)0+(?=\d)/', '', $version);
+        $newer = static fn(string $installed, string $latest): bool => $latest !== '' && $installed !== ''
+            && !in_array($normalize($latest), array_map($normalize, explode(', ', $installed)), true);
+        $platforms = $this->packages->platforms();
+        $latest = $this->platformioReleases->latest();
+        $declared = static function (string $key) use ($sources): string {
+            $values = [];
+            foreach ($sources as $source) {
+                $value = $key === 'esp32' ? PlatformioSources::pioarduinoRelease($source['esp32']) : $source[$key];
+                if ($value !== '') {
+                    $values[$value] = true;
+                }
+            }
+
+            return implode(', ', array_keys($values));
+        };
+
+        $components = [
+            ['label' => 'PlatformIO Core', 'id' => 'platformio', 'installed' => $this->packages->coreVersion(), 'repo' => '', 'latest' => $latest['core']],
+            ['label' => 'ESP8266', 'id' => 'espressif8266', 'installed' => implode(', ', $platforms['espressif8266'] ?? []), 'repo' => $declared('esp8266'), 'latest' => ''],
+            ['label' => 'ESP32 (pioarduino)', 'id' => 'espressif32', 'installed' => implode(', ', $platforms['espressif32'] ?? []), 'repo' => $declared('esp32'), 'latest' => $latest['esp32']],
+        ];
+
+        return array_values(array_map(static fn(array $component): array => $component + ['newer' => $newer($component['installed'], $component['latest'])], $components));
     }
 
     #[Route('/rdzenie', name: 'panel_cores_save', methods: ['POST'])]

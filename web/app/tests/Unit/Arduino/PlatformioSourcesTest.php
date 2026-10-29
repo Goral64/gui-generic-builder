@@ -58,6 +58,15 @@ final class PlatformioSourcesTest extends TestCase
         self::assertSame('', PlatformioSources::coreFromPioarduino('espressif32@6.9.0'), 'inna postać — bez zgadywania');
     }
 
+    public function testWydaniePioarduinoZAdresu(): void
+    {
+        $url = 'https://github.com/pioarduino/platform-espressif32/releases/download/%s/platform-espressif32.zip';
+
+        self::assertSame('55.03.312', PlatformioSources::pioarduinoRelease(sprintf($url, '55.03.312')));
+        self::assertSame('55.03.38-1', PlatformioSources::pioarduinoRelease(sprintf($url, '55.03.38-1')));
+        self::assertSame('', PlatformioSources::pioarduinoRelease('espressif32@6.9.0'));
+    }
+
     public function testRdzenEsp8266ZZapamietanychWynikow(): void
     {
         file_put_contents($this->dir . '/github/gg/platformio.ini', "platform = espressif8266@^4.2.1\n");

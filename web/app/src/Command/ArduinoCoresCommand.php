@@ -14,6 +14,7 @@ use App\Arduino\CatalogBuilder;
 use App\Arduino\CatalogStorage;
 use App\Arduino\PlatformCoreResolver;
 use App\Arduino\PlatformioSources;
+use App\Platformio\PlatformioReleases;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -44,6 +45,7 @@ class ArduinoCoresCommand extends Command
         private readonly ArduinoCliReleases $cliReleases,
         private readonly PlatformioSources $platformio,
         private readonly PlatformCoreResolver $resolver,
+        private readonly PlatformioReleases $platformioReleases,
     ) {
         parent::__construct();
     }
@@ -62,6 +64,9 @@ class ArduinoCoresCommand extends Command
         foreach ($platforms as $platform => $core) {
             $io->text(sprintf('%-28s rdzeń wg platformio.ini: %s', $platform, $core));
         }
+        // Najnowsze PlatformIO Core i pioarduino — tylko informacja w panelu (wersje wybiera platformio.ini i obraz)
+        $latest = $this->platformioReleases->refresh();
+        $io->text(sprintf('PlatformIO Core najnowszy: %s, pioarduino najnowszy: %s', $latest['core'] ?: '?', $latest['esp32'] ?: '?'));
         $version = $this->cli->json(['version'])['VersionString'] ?? '';
         $coreList = $this->cli->json(['core', 'list']);
         $cores = $this->builder->cores(

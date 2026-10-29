@@ -62,6 +62,19 @@ final class PackageInstallerTest extends TestCase
         self::assertSame(['gg'], array_keys($this->installer()->install()));
     }
 
+    public function testWersjaPlatformioPoInstalacjiAlboGdyJejBrak(): void
+    {
+        $this->zrodla('gg', "platform = espressif8266\n");
+        $this->installer()->install();
+        self::assertSame('6.2.0', $this->installer()->coreVersion());
+
+        $this->state->put(PackageInstaller::CORE, ['version' => '']);
+        $this->commands = [];
+        $this->installer()->install();
+        self::assertSame(['pio --version'], $this->commands, 'bez zmian w platformio.ini — tylko odczyt brakującej wersji');
+        self::assertSame('6.2.0', $this->installer()->coreVersion());
+    }
+
     public function testBladPonawiaPrzyKolejnymUruchomieniu(): void
     {
         $this->zrodla('gg', "platform = espressif8266\n");
@@ -123,6 +136,9 @@ final class PackageInstallerTest extends TestCase
     public function wywolanie(string $command): string
     {
         $this->commands[] = $command;
+        if ($command === 'pio --version') {
+            return "PlatformIO Core, version 6.2.0\n";
+        }
         if (str_contains($command, 'pio platform list')) {
             return '[{"name": "espressif32", "version": "55.3.312"}]';
         }

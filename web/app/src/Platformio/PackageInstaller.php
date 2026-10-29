@@ -28,6 +28,7 @@ use function is_array;
 use function is_file;
 use function is_string;
 use function json_decode;
+use function preg_match;
 use function sha1;
 use function trim;
 
@@ -38,6 +39,9 @@ final class PackageInstaller
 
     /** Stan w app_state: zainstalowane platformy (nazwa => wersja) */
     public const PLATFORMS = 'platformio.platforms';
+
+    /** Stan w app_state: wersja PlatformIO Core w kontenerze platformio (nagłówek strony trybu z PlatformIO) */
+    public const CORE = 'platformio.core';
 
     /** Pobranie toolchainów przy pierwszej instalacji trwa minuty */
     private const TIMEOUT = 1800;
@@ -82,6 +86,10 @@ final class PackageInstaller
         if ($results !== []) {
             $this->state->put(self::STATE, $state);
             $this->state->put(self::PLATFORMS, $this->readPlatforms());
+        }
+        // Wersja PlatformIO zmienia się tylko z obrazem kontenera — odczyt po instalacji albo gdy jej brak
+        if ($results !== [] || $this->coreVersion() === '') {
+            $this->state->put(self::CORE, ['version' => $this->readCoreVersion()]);
         }
 
         return $results;
@@ -140,6 +148,30 @@ final class PackageInstaller
         }
 
         return $platforms;
+    }
+
+    /**
+     * Zapamiętana wersja PlatformIO Core (bez wywołań PlatformIO); '' gdy nieznana.
+     */
+    public function coreVersion(): string
+    {
+        $version = $this->state->get(self::CORE)['version'] ?? null;
+
+        return is_string($version) ? $version : '';
+    }
+
+    /**
+     * Wersja PlatformIO Core z „pio --version” („PlatformIO Core, version 6.2.0”); '' gdy nie da się odczytać.
+     */
+    private function readCoreVersion(): string
+    {
+        try {
+            $output = $this->cli->shell('pio --version');
+        } catch (\RuntimeException) {
+            return '';
+        }
+
+        return preg_match('/version\s+(\S+)/', $output, $match) === 1 ? $match[1] : '';
     }
 
     /**

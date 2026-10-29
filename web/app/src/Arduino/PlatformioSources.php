@@ -110,6 +110,14 @@ final class PlatformioSources
     }
 
     /**
+     * Wydanie platformy pioarduino z adresu (…/releases/download/55.03.312/… → 55.03.312); '' gdy nieznane.
+     */
+    public static function pioarduinoRelease(string $platform): string
+    {
+        return preg_match('#/download/(\d+\.\d+\.\d+(?:-\d+)?)/#', $platform, $m) === 1 ? $m[1] : '';
+    }
+
+    /**
      * Wersja rdzenia Arduino z nazwy wydania pioarduino (…/releases/download/55.03.37/… → 3.3.7); '' gdy nieznana.
      */
     public static function coreFromPioarduino(string $platform): string

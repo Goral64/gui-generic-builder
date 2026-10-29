@@ -96,12 +96,6 @@
             {% endfor %}
             </tbody>
         </table>
-        {% if platforms %}
-            <p>
-                Platformy PlatformIO:
-                {% for name, versions in platforms %}<code>{{ name }} {{ versions|join(', ') }}</code>{{ not loop.last ? ', ' }}{% endfor %}
-            </p>
-        {% endif %}
         <p class="muted">
             Repozytorium buduje się w PlatformIO. Builder kompiluje przez arduino-cli albo — w trybach z włączonym
             ustawieniem „Kompilacja przez PlatformIO” (sekcja Kompilacja) — przez PlatformIO według platformio.ini
@@ -114,10 +108,36 @@
     </section>
 
     <section class="card">
+        <h2>Składniki PlatformIO</h2>
+        <table class="list">
+            <thead>
+            <tr><th>Składnik</th><th>Zainstalowana</th><th>W repozytorium</th><th>Najnowsza</th></tr>
+            </thead>
+            <tbody>
+            {% for component in platformioComponents %}
+                <tr>
+                    <td>{{ component.label }}<span class="key">{{ component.id }}</span></td>
+                    <td><strong>{{ component.installed ?: '—' }}</strong></td>
+                    <td>{{ component.repo ?: '—' }}</td>
+                    <td>
+                        {{ component.latest ?: '—' }}
+                        {% if component.newer %}<span class="muted">(dostępna nowsza)</span>{% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        <p class="muted">
+            Bez wyboru wersji: platformy instaluje się według platformio.ini źródeł (tak jak buduje repozytorium),
+            a PlatformIO Core wynika z obrazu kontenera <code>platformio</code>.
+        </p>
+    </section>
+
+    <section class="card">
         <form method="post" action="{{ path('panel_cores_refresh') }}">
             <input type="hidden" name="_token" value="{{ csrf_token('panel_cores') }}">
             <p>
-                Lista wersji pochodzi z katalogu rdzeni (zadanie <code>make_cores</code>, codziennie; arduino-cli — wydania z GitHuba).
+                Lista wersji pochodzi z katalogu rdzeni (zadanie <code>make_cores</code>, codziennie; arduino-cli — wydania z GitHuba; PlatformIO — PyPI i wydania pioarduino).
                 Ostatnie odświeżenie: {{ catalogTask.lastFinishedAt ? catalogTask.lastFinishedAt|date('Y-m-d H:i:s') : '—' }}.
             </p>
             <button type="submit">Odśwież listę wersji</button>

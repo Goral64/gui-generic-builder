@@ -66,8 +66,14 @@
         <h1>GUI-Generic NX Builder<span class="version-tag">{{ isProduction ? '' : ' [DEV]' }}{{ isTest ? ' [TEST]' : '' }}{{ isFork ? ' [FORK]' : '' }}</span></h1>
 
         <p class="versions">GUI-Generic: v<strong>{{ guiVersion }}</strong>{% if hasChangelog %} (<a href="{{ baseUrl|trim('/', 'right') }}/changelog#{{ guiVersion }}" class="link-white" target="_blank" rel="noopener">{{ 'changelog.link'|trans }}</a>){% endif %}; Builder: v<strong>{{ builderVersion }}</strong><br>
+        {# Tryb kompilowany przez PlatformIO: rdzenie z platformio.ini źródeł zamiast zainstalowanych w arduino-cli #}
+        {% if platformio %}
+        Board ESP8266: v<strong>{{ platformio.esp8266 ?: '?' }}</strong>; Board ESP32: v<strong>{{ platformio.esp32 ?: '?' }}</strong><br>
+        PlatformIO: v<strong>{{ platformio.core ?: '?' }}</strong>; SuplaDevice: v<strong>{{ suplaDeviceVersion ?: '?' }}</strong><br>
+        {% else %}
         Board ESP8266: v<strong>{{ boardVersion }}</strong>; Board ESP32: v<strong>{{ board32Version }}</strong><br>
         Arduino CLI: v<strong>{{ arduinoVersion }}</strong>; SuplaDevice: v<strong>{{ suplaDeviceVersion ?: '?' }}</strong><br>
+        {% endif %}
         ESP Web Tools: v<strong>{{ espWebToolsVersion ?: '?' }}</strong></p>
 
         {# Linki — forum, video, uploader #}
