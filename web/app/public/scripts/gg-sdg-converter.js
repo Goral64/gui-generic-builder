@@ -17,7 +17,7 @@ const { TEXTS } = await import(`./gg-sdg-converter-texts.js${new URL(import.meta
  * AHT10 od NEW26.10.11.3, wysokość BME280 od NEW26.10.11, HC-SR04 od NEW26.10.12, I2C z grupą magistrali od NEW26.10.12.1); SDG_SOURCE: commit krycha88/SuplaDeviceGUI,
  * z którym sprawdzono formaty (typy kanałów, ConfigData, OledConfigBlob, Backup / Restore).
  */
-export const CONVERTER_VERSION = '26.10.31';
+export const CONVERTER_VERSION = '26.10.31.1';
 export const SDG_MIN_VERSION = 'NEW26.10.12.1';
 export const SDG_SOURCE = '92b7065';
 
@@ -777,8 +777,7 @@ export function planChannels(cfg, options = {}) {
     }
     unsupported(has(F.SDM_RX) && has(F.SDM_TX), T('sdm'));
     if (has(F.ADE7953_IRQ)) {
-        plan.uncertain.push(T('ade7953Uncertain'));
-        warn(T('notSupported', { label: 'ADE7953' }));
+        warn(T('ade7953Warn'));
     }
 
     // 7. Magistrala I2C i czujniki

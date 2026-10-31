@@ -167,6 +167,17 @@ test('odczyt analogowy — uwaga o ręcznym ustawieniu, numeracja kanałów zach
     assert.deepEqual(plan.channels.map((c) => c.transferred), [true, false]);
 });
 
+test('ADE7953 — uwaga o ręcznym ustawieniu zamiast braku obsługi', () => {
+    const dat = makeDat('esp32', { MAX_RELAY: '1' }, {
+        12: { nr: 0, fn: F.RELAY },
+        27: { nr: 0, fn: F.ADE7953_IRQ },
+    });
+    const { plan } = convert(dat);
+    assert.ok(plan.warnings.some((w) => w.includes('Licznik ADE7953 (tory A/B)')));
+    assert.ok(!plan.warnings.some((w) => w.includes('nie obsługuje')));
+    assert.ok(!plan.uncertain.some((w) => w.includes('ADE7953')));
+});
+
 test('ekspander w konfiguracji — numeracja oznaczona jako niepewna', () => {
     const dat = makeDat('esp8266', { MAX_RELAY: '1', ACTIVE_EXPENDER: '0,1' }, { 12: { nr: 0, fn: F.RELAY } });
     const { plan } = convert(dat);
