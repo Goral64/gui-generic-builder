@@ -127,12 +127,44 @@ test('kilka DS18B20 z adresami — czujniki zapisane w konfiguracji z numerami k
     assert.deepEqual(kv.get('2_ds_sensor'), Uint8Array.from([2, 0x28, 0xAA, 0x1B, 0x2C, 0x3D, 0x4E, 0x5F, 0x60]));
 });
 
-test('jeden DS18B20 bez adresu — uwaga o podłączeniu czujnika', () => {
+test('jeden DS18B20 bez adresu — uwaga o braku adresu', () => {
     const dat = makeDat('esp8266', { MULTI_MAX_DS18B20: '1' }, { 2: { nr: 0, fn: F.DS18B20 } });
     const { tar, plan } = convert(dat);
     assert.equal(plan.dsSensors.length, 0);
-    assert.ok(plan.warnings.some((w) => w.includes('podłącz czujnik')));
+    assert.ok(plan.warnings.some((w) => w.includes('nie ma adresu czujnika')));
     assert.ok(![...readKeyValue(readTar(tar).get('supla-dev.cfg')).keys()].some((key) => key.endsWith('_ds_sensor')));
+});
+
+test('jeden DS18B20 z adresem — kanał istnieje od razu, bez uwagi o adresie', () => {
+    const dat = makeDat('esp8266', { MULTI_MAX_DS18B20: '1', ADDR_DS18B20: '28EE2DBC1A160269' },
+        { 0: { nr: 0, fn: F.DS18B20 } });
+    const { tar, plan } = convert(dat);
+    assert.ok(!plan.warnings.some((w) => w.includes('DS18B20')));
+    assert.deepEqual(readKeyValue(readTar(tar).get('supla-dev.cfg')).get('1_ds_sensor'),
+        Uint8Array.from([0, 0x28, 0xEE, 0x2D, 0xBC, 0x1A, 0x16, 0x02, 0x69]));
+});
+
+test('numer w wierszu GPIO nigdy nie jest 0 — formularz nowego GUI-Generic ma pole z min=1', () => {
+    const dat = makeDat('esp32', { MAX_LIMIT_SWITCH: '2', MAX_DHT22: '1', MULTI_MAX_DS18B20: '1' }, {
+        27: { nr: 0, fn: F.LIMIT_SWITCH },
+        26: { nr: 1, fn: F.LIMIT_SWITCH },
+        21: { nr: 0, fn: F.DHT22 },
+        4: { nr: 0, fn: F.DS18B20 },
+        2: { nr: 0, fn: F.CFG_LED },
+    });
+    const { plan } = convert(dat);
+    assert.deepEqual(plan.entries.map((item) => [item.gpio, item.group]), [[27, 1], [26, 2], [4, 1], [21, 1], [2, 1]]);
+});
+
+test('odczyt analogowy — uwaga o ręcznym ustawieniu, numeracja kanałów zachowana', () => {
+    const dat = makeDat('esp32', { MAX_ANALOG_READING: '1', MAX_RELAY: '1' }, {
+        12: { nr: 0, fn: F.RELAY },
+        35: { nr: 0, fn: F.ANALOG_READING },
+    });
+    const { plan } = convert(dat);
+    assert.ok(plan.warnings.some((w) => w.includes('Pomiar analogowy')));
+    assert.ok(!plan.warnings.some((w) => w.includes('Odczyt analogowy 1 — nowy')));
+    assert.deepEqual(plan.channels.map((c) => c.transferred), [true, false]);
 });
 
 test('ekspander w konfiguracji — numeracja oznaczona jako niepewna', () => {
@@ -172,7 +204,7 @@ test('prawdziwy plik GG 2.0.6 (BME280 + OLED z nazwami ekranów, dane podmienion
     assert.deepEqual(plan.channels.map((c) => [c.number, c.label, Boolean(c.added)]), [
         [0, 'BME280 — temperatura i wilgotność', false], [1, 'BME280 — ciśnienie', false], [2, 'Przycisk OLED (GPIO0)', true]]);
     // przycisk konfiguracji GPIO0 steruje OLED: funkcja panelu PLUS (7 << 2), tryb konfiguracji włączony
-    assert.deepEqual(plan.entries.find((e) => e.gpio === 0), { gpio: 0, type: SDG.BUTTON, group: 0, buttonType: 7 << 2, number: 2 });
+    assert.deepEqual(plan.entries.find((e) => e.gpio === 0), { gpio: 0, type: SDG.BUTTON, group: 1, buttonType: 7 << 2, number: 2 });
     assert.ok(plan.warnings.some((w) => w.includes('132 m') && w.includes('16 hPa') && w.includes('26.10.11')));
     assert.equal(readKeyValue(readTar(tar).get('supla-dev.cfg')).get('bme_alt'), 132);
     assert.ok(!plan.warnings.some((w) => w.includes('Przycisk trybu konfiguracji')));
@@ -243,8 +275,8 @@ test('prawdziwy plik GG 26.09.23 (ESP-01, dane podmienione) — linki 32 B, GUID
         { gpio: 12, type: SDG.BUTTON, group: 1, buttonType: 0, number: 1 },
         { gpio: 15, type: SDG.RELAY, group: 2, buttonType: 0, number: 2 },
         { gpio: 14, type: SDG.BUTTON, group: 2, buttonType: 0, number: 3 },
-        { gpio: 5, type: SDG.DS18X20, group: 0, buttonType: 0, number: 4 },
-        { gpio: 2, type: SDG.STATUS_LED | SDG.FLAG_INVERTED, group: 0, buttonType: 0, number: 255 },
+        { gpio: 5, type: SDG.DS18X20, group: 1, buttonType: 0, number: 4 },
+        { gpio: 2, type: SDG.STATUS_LED | SDG.FLAG_INVERTED, group: 1, buttonType: 0, number: 255 },
     ]);
     const kv = readKeyValue(readTar(tar).get('supla-dev.cfg'));
     assert.deepEqual(kv.get('guid'), Uint8Array.from([0x91, 0x92, 0x93, 0x94, 0x95, 0x96, 0x97, 0, 0, 0, 0, 0, 0, 0, 0, 0]));
@@ -275,8 +307,8 @@ test('prawdziwy plik GG 2.0.3 (BME280, dane dostępowe podmienione)', () => {
     const entries = channelEntries(readTar(tar).get('supla/cfg'), 16);
     // SCL / SDA w grupie 1 (pierwsza magistrala I2C), wpisy bez kanału z numerem 255
     assert.deepEqual(entries.map((e) => [e.gpio, e.type, e.group, e.number]),
-        [[5, SDG.I2C_SCL, 1, 255], [4, SDG.I2C_SDA, 1, 255], [0, SDG.BUTTON, 0, 2],
-            [2, SDG.STATUS_LED | SDG.FLAG_INVERTED, 0, 255]]);
+        [[5, SDG.I2C_SCL, 1, 255], [4, SDG.I2C_SDA, 1, 255], [0, SDG.BUTTON, 1, 2],
+            [2, SDG.STATUS_LED | SDG.FLAG_INVERTED, 1, 255]]);
 });
 
 test('prawdziwy plik GG 4.0.8 (Sonoff S26, dane podmienione, przypadkowe bajty pól)', () => {
@@ -291,7 +323,7 @@ test('prawdziwy plik GG 4.0.8 (Sonoff S26, dane podmienione, przypadkowe bajty p
     assert.deepEqual(entries, [
         { gpio: 12, type: SDG.RELAY | SDG.FLAG_INVERTED, group: 1, buttonType: 0, number: 0 },
         { gpio: 0, type: SDG.BUTTON, group: 1, buttonType: 0, number: 1 },
-        { gpio: 13, type: SDG.STATUS_LED, group: 0, buttonType: 0, number: 255 },
+        { gpio: 13, type: SDG.STATUS_LED, group: 1, buttonType: 0, number: 255 },
     ]);
     const withAt = convert(dat, { actionTrigger: true });
     assert.deepEqual(withAt.plan.channels.map((c) => [c.number, c.kind]), [[0, 'relay'], [1, 'at']]);

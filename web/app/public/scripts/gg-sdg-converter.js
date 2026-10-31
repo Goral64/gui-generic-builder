@@ -17,7 +17,7 @@ const { TEXTS } = await import(`./gg-sdg-converter-texts.js${new URL(import.meta
  * AHT10 od NEW26.10.11.3, wysokość BME280 od NEW26.10.11, HC-SR04 od NEW26.10.12, I2C z grupą magistrali od NEW26.10.12.1); SDG_SOURCE: commit krycha88/SuplaDeviceGUI,
  * z którym sprawdzono formaty (typy kanałów, ConfigData, OledConfigBlob, Backup / Restore).
  */
-export const CONVERTER_VERSION = '26.10.17.1';
+export const CONVERTER_VERSION = '26.10.31';
 export const SDG_MIN_VERSION = 'NEW26.10.12.1';
 export const SDG_SOURCE = '92b7065';
 
@@ -438,6 +438,8 @@ const PRINTABLE = /^[\x20-\x7e]+$/;
 const ULTRASONIC_CHANNELS = { first: 81, end: 112 };
 const ULTRASONIC_DEFAULT = { minDistance: 200, maxDistance: 40000, intervalMs: 1000 };
 const MAX_CONTROL_GROUPS = 32;
+/** Numer w wierszu GPIO: formularz nowego GUI-Generic ma w każdym wierszu pole z min=1 (także ukryte), więc 0 blokuje zapis. */
+const DEFAULT_GROUP = 1;
 /** MULTI_DS_MAX_DEVICES_COUNT z supla-device. */
 const SDG_MAX_DS_SENSORS = 10;
 
@@ -479,7 +481,7 @@ export function planChannels(cfg, options = {}) {
         return channel;
     };
     const warn = (text) => plan.warnings.push(text);
-    const entry = (gpio, type, group = 0, buttonType = 0, number = NO_CHANNEL) => {
+    const entry = (gpio, type, group = DEFAULT_GROUP, buttonType = 0, number = NO_CHANNEL) => {
         plan.entries.push({ gpio, type, group, buttonType, number });
     };
     const atActive = new Set();
@@ -642,7 +644,7 @@ export function planChannels(cfg, options = {}) {
             const channel = addChannel(T('limitSwitch', { nr: nr + 1, gpio }), true, { kind: 'binary' });
             const pullUp = legacy || cfg.gpioElement(gpio, E.PULL_UP);
             entry(gpio, SDG.BINARY_SENSOR | SDG.FLAG_INVERTED | (pullUp ? 0 : SDG.FLAG_NO_PULLUP),
-                0, 0, channel.number);
+                nr + 1, 0, channel.number);
         }
     }
 
@@ -666,11 +668,11 @@ export function planChannels(cfg, options = {}) {
         if (ggCount > count) {
             warn(T('dsLimit', { max: SDG_MAX_DS_SENSORS }));
         }
-        entry(pinDs, SDG.DS18X20, 0, 0, first.number);
-        // Nowy GUI-Generic tworzy kanał termometru tylko dla czujnika zapisanego w konfiguracji albo znalezionego
-        // przy starcie. Adresy zna tylko GG z kilkoma czujnikami — zapisujemy je, żeby kanały istniały od razu.
+        entry(pinDs, SDG.DS18X20, DEFAULT_GROUP, 0, first.number);
+        // Nowy GUI-Generic tworzy kanał termometru tylko dla czujnika zapisanego w konfiguracji (sam go nie szuka),
+        // dlatego zapisujemy adresy z GG — przy jednym czujniku GG też je czasem ma.
         const addresses = Array.from({ length: count }, (_, i) => parseDsAddress(cfg.element('ADDR_DS18B20', i)));
-        if (count > 1 && addresses.every((address) => address !== null)) {
+        if (addresses.every((address) => address !== null)) {
             addresses.forEach((address, i) => {
                 plan.dsSensors.push({ subDeviceId: i + 1, number: first.number + i, address });
             });
@@ -694,7 +696,7 @@ export function planChannels(cfg, options = {}) {
         const gpio = cfg.getGpio(nr, F.DHT22);
         if (isPhysical(gpio)) {
             const channel = addChannel(`DHT22 ${nr + 1} (GPIO${gpio})`, true, { kind: 'dht' });
-            entry(gpio, SDG.DHT22, 0, 0, channel.number);
+            entry(gpio, SDG.DHT22, nr + 1, 0, channel.number);
         }
     }
     const unsupported = (condition, label, count = 1) => {
@@ -725,7 +727,10 @@ export function planChannels(cfg, options = {}) {
     unsupported(has(F.NTC_10K), 'NTC 10K');
     unsupported(has(F.MPX_5XXX), 'MPX5XXX', 2);
     for (let nr = 0; nr < cfg.int('MAX_ANALOG_READING'); nr++) {
-        unsupported(cfg.getGpio(nr, F.ANALOG_READING) !== OFF, T('analogReading', { nr: nr + 1 }));
+        if (cfg.getGpio(nr, F.ANALOG_READING) !== OFF) {
+            addChannel(T('analogReading', { nr: nr + 1 }), false, { kind: 'other' });
+            warn(T('analogReadingWarn', { nr: nr + 1 }));
+        }
     }
     unsupported(has(F.VINDRIKTNING_IKEA), 'IKEA Vindriktning');
     unsupported(has(F.PMSX003_RX), 'PMSx003', 3);
@@ -748,9 +753,9 @@ export function planChannels(cfg, options = {}) {
     const pinSel = cfg.getGpio(0, F.SEL);
     if (isPhysical(pinCf) && isPhysical(pinCf1) && isPhysical(pinSel)) {
         const channel = addChannel('HLW8012', true, { kind: 'em' });
-        entry(pinCf, SDG.POWER_CF, 0, 0, channel.number);
-        entry(pinCf1, SDG.POWER_CF1, 0, 0, channel.number);
-        entry(pinSel, SDG.POWER_SEL, 0, 0, channel.number);
+        entry(pinCf, SDG.POWER_CF, DEFAULT_GROUP, 0, channel.number);
+        entry(pinCf1, SDG.POWER_CF1, DEFAULT_GROUP, 0, channel.number);
+        entry(pinSel, SDG.POWER_SEL, DEFAULT_GROUP, 0, channel.number);
         warn(T('hlwWarn'));
     }
     const pzem = [1, 2, 3].map((nr) => [cfg.getGpio(nr, F.PZEM_RX), cfg.getGpio(nr, F.PZEM_TX)]);
@@ -761,14 +766,14 @@ export function planChannels(cfg, options = {}) {
             warn(T('pzem3Warn'));
         } else {
             const channel = addChannel('PZEM v3', true, { kind: 'em' });
-            entry(pzem[0][0], SDG.PZEM_RX, 0, 0, channel.number);
-            entry(pzem[0][1], SDG.PZEM_TX, 0, 0, channel.number);
+            entry(pzem[0][0], SDG.PZEM_RX, DEFAULT_GROUP, 0, channel.number);
+            entry(pzem[0][1], SDG.PZEM_TX, DEFAULT_GROUP, 0, channel.number);
         }
     }
     const pinCse = cfg.getGpio(0, F.CSE7766_RX);
     if (isPhysical(pinCse)) {
         const channel = addChannel('CSE7766', true, { kind: 'em' });
-        entry(pinCse, SDG.CSE7766_RX, 0, 0, channel.number);
+        entry(pinCse, SDG.CSE7766_RX, DEFAULT_GROUP, 0, channel.number);
     }
     unsupported(has(F.SDM_RX) && has(F.SDM_TX), T('sdm'));
     if (has(F.ADE7953_IRQ)) {
@@ -902,7 +907,7 @@ export function planChannels(cfg, options = {}) {
     let oledButtonGpio = null;
     if (oledButton && legacy && cfgGpio !== undefined && cfg.gpioElement(cfgGpio, E.FUNCTION) !== F.BUTTON) {
         oledButtonGpio = cfgGpio;
-        const item = { gpio: cfgGpio, type: SDG.BUTTON, group: 0,
+        const item = { gpio: cfgGpio, type: SDG.BUTTON, group: DEFAULT_GROUP,
             buttonType: BUTTON_TYPE.MONOSTABLE | (BUTTON_FUNCTION.PANEL_PLUS << BUTTON_FUNCTION_SHIFT), number: null };
         plan.entries.push(item);
         // Nowy GUI-Generic tworzy kanał Action Trigger dla każdego przycisku — numer za ostatnim kanałem GG
@@ -949,7 +954,7 @@ function ultrasonicSensor(plan, channel, entry, warn) {
     }
     const { trig, echo, depth } = plan.ultrasonic;
     channel.movedTo = number;
-    entry(trig, SDG.ULTRASONIC_TRIG, 0, 0, number);
+    entry(trig, SDG.ULTRASONIC_TRIG, DEFAULT_GROUP, 0, number);
     entry(echo, SDG.ULTRASONIC_ECHO);
     plan.ultrasonic.maxDistance = depth > ULTRASONIC_DEFAULT.minDistance / 100
         ? Math.min(depth * 100, ULTRASONIC_DEFAULT.maxDistance) : ULTRASONIC_DEFAULT.maxDistance;
