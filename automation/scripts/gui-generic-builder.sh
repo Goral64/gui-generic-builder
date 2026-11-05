@@ -104,8 +104,10 @@ fi
 SLOTS_DIR=/compile-slots
 if [ ${POL} ] && [ -d "${SLOTS_DIR}" ] && [ "${MAX_TOTAL:-0}" -gt 0 ]; then
     SLOT=""
+    OPENED=0
     for N in $(seq 1 ${MAX_TOTAL}); do
-        exec {SLOT_FD}>>"${SLOTS_DIR}/slot.${N}" || continue
+        exec {SLOT_FD}>>"${SLOTS_DIR}/slot.${N}" 2>/dev/null || continue
+        OPENED=$((OPENED + 1))
         # Odświeżenie czasu pliku — porządki katalogów tymczasowych nie usuwają używanych plików
         touch "${SLOTS_DIR}/slot.${N}"
         if flock -n ${SLOT_FD}; then
@@ -114,7 +116,10 @@ if [ ${POL} ] && [ -d "${SLOTS_DIR}" ] && [ "${MAX_TOTAL:-0}" -gt 0 ]; then
         fi
         exec {SLOT_FD}>&-
     done
-    if [ -z "${SLOT}" ]; then
+    # Katalog bez możliwości zapisu (np. usunięty na hoście po starcie kontenera) — kolejka nie może przez to stanąć
+    if [ ${OPENED} -eq 0 ]; then
+        echo "(${SLEEP}) UWAGA: katalog ${SLOTS_DIR} niedostępny — kompilacja bez wspólnego limitu"
+    elif [ -z "${SLOT}" ]; then
         echo "(${SLEEP}) Wspólny limit kompilacji na serwerze (${MAX_TOTAL}) zajęty, oczekuje ${PWAIT}"
         exit 0
     fi
