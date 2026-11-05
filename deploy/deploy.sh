@@ -159,20 +159,11 @@ main() {
         fi
     fi
 
-    # Jednorazowo (2026-11-05): nowa wersja buildera na tym samym serwerze nie wstała po aktualizacji (katalog miejsc
-    # kompilacji poza katalogiem domowym, Docker ze snapa go nie montuje) i nie ma jak zlecić jej aktualizacji z panelu.
-    # Wdrożenie jej własnym deploy.sh z poprawką; gdy nie wstanie — przerwanie, zanim zmienią się kontenery tej wersji.
-    local NEW_DIR=../gui-generic-builder-new
-    if [ -x "$NEW_DIR/deploy/deploy.sh" ] && [ -f "$NEW_DIR/.env" ]; then
-        info "Wdrożenie nowej wersji buildera ($NEW_DIR)"
-        ( cd "$NEW_DIR" && docker compose ps -a --format '{{.Service}} {{.State}} {{.Status}}' ) || true
-        local new_port new_code
-        new_port=$(grep -E '^BUILDER_PORT=' "$NEW_DIR/.env" | tail -n 1 | cut -d= -f2-)
-        ( cd "$NEW_DIR" && env -u GGB_SCHEDULER_STOPPED ./deploy/deploy.sh --force < /dev/null ) 2>&1 | tail -n 25 || true
-        new_code=$(curl -s -o /dev/null -w '%{http_code}' -A 'Mozilla/5.0 (ggb-deploy)' "http://localhost:$new_port/" || true)
-        echo "Nowa wersja (port $new_port): HTTP $new_code"
-        [ "$new_code" = 200 ] || fail "nowa wersja buildera nie odpowiada (HTTP $new_code) — wdrożenie tej wersji przerwane"
-    fi
+    # Wspólny katalog miejsc kompilacji (docker-compose.yml, automation) zakładany tutaj — Docker ze snapa nie tworzy
+    # brakujących katalogów montowania poza swoim obszarem
+    local slots
+    slots=$(env_value COMPILE_SLOTS_DIR || true)
+    mkdir -p "${slots:-../ggb-compile-slots}"
 
     # Twarde limity kontenerów kompilacji dobrane do maszyny (rdzenie − 2, 60% pamięci) — dopisywane do .env, gdy ich
     # tam nie ma, żeby każde docker compose up (także ręczne) dawało te same limity. Pusta wartość = bez limitu
