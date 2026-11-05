@@ -45,15 +45,25 @@ final class CompileLimit
 
     /**
      * Wiersze skryptu kompilacji ustawiające JOBS — liczbę procesów kompilatora (arduino-cli --jobs, pio run -j).
-     * 0 = rdzenie kontenera kompilacji podzielone przez wspólny limit kompilacji: przy pełnej kolejce procesor jest
-     * wykorzystany w całości, ale nie przeciążony (bez limitu każda kompilacja bierze wszystkie rdzenie); najmniej 2.
+     * 0 = rdzenie kontenera kompilacji (limit procesora kontenera, inaczej nproc) podzielone przez liczbę kompilacji
+     * w toku w chwili startu (zadania .sh.run, razem z tą): pojedyncza kompilacja dostaje wszystkie rdzenie, a przy
+     * kilku naraz procesor nie jest przeciążony wielokrotnie; najmniej 2.
      */
-    public static function jobsShell(int $jobs, int $maxTotal): string
+    public static function jobsShell(int $jobs, string $dataDir): string
     {
         if ($jobs > 0) {
             return "JOBS={$jobs}";
         }
 
-        return 'JOBS=$(( $(nproc) / ' . max(1, $maxTotal) . ' ))' . "\n" . '[ "${JOBS}" -ge 2 ] || JOBS=2';
+        return implode("\n", [
+            'JOBS=$(nproc)',
+            'if read -r CPU_QUOTA CPU_PERIOD < /sys/fs/cgroup/cpu.max 2>/dev/null && [ "${CPU_QUOTA}" != max ]; then',
+            '    JOBS=$(( CPU_QUOTA / CPU_PERIOD ))',
+            'fi',
+            'RUNNING=$(ls -1 ' . $dataDir . '/*bv*.sh.run 2>/dev/null | wc -l)',
+            '[ "${RUNNING}" -ge 1 ] || RUNNING=1',
+            'JOBS=$(( JOBS / RUNNING ))',
+            '[ "${JOBS}" -ge 2 ] || JOBS=2',
+        ]);
     }
 }

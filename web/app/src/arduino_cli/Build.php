@@ -1286,7 +1286,7 @@ if [ -f \"" . GUI_GENERIC . "_{$hash}/GUI-Generic.ino\" ]; then
 elif [ -f \"" . GUI_GENERIC . "_{$hash}/main.cpp\" ]; then
 	mv " . GUI_GENERIC . "_{$hash}/main.cpp " . GUI_GENERIC . "_{$hash}/GUI-Generic_{$hash}.ino
 fi
-" . CompileLimit::jobsShell(Settings::getInt('compile.jobs'), Settings::getInt('compile.max_total')) . "
+" . CompileLimit::jobsShell(Settings::getInt('compile.jobs'), DATA_DIR) . "
 arduino-cli compile --no-color --quiet --clean -e --jobs \${JOBS} " . ($ggLibs ? "--library \"$ggLibs\" " : '') . "--libraries \"" . GUI_GENERIC . "_{$hash}/libraries\" -b {$fqbn}{$properties} --output-dir {$output} . > status.log 2>error.log
 EXIT_CODE=$?
 " . PartitionTable::imageSizeCheck("{$output}/GUI-Generic_{$hash}.ino.bin", "{$output}/GUI-Generic_{$hash}.ino.partitions.bin") . "
@@ -1388,7 +1388,7 @@ echo xxxxxxxxxxxxxxxxxx
                 guid: Guid::format($symlink, true),
                 flashSize: $esp32 ? $flashSize : '',
                 bootloaderOffset: $esp32 ? $offset : '',
-                jobs: CompileLimit::jobsShell(Settings::getInt('compile.jobs'), Settings::getInt('compile.max_total')),
+                jobs: CompileLimit::jobsShell(Settings::getInt('compile.jobs'), DATA_DIR),
             ))->render();
         }
         // Od P5 skrypt nie tworzy symlinks/<hash> — bieżącą wersję zamówienia wskazuje baza (currentVersionPath())

@@ -31,9 +31,9 @@ final class PioBuildScriptTest extends TestCase
     public function testLiczbaProcesowKompilatora(): void
     {
         self::assertStringContainsString('pio run -e ggb; }', $this->script()->render(), 'bez JOBS — domyślna PlatformIO');
-        self::assertStringContainsString("JOBS=2\n{ ", $this->script(jobs: CompileLimit::jobsShell(2, 5))->render());
-        $auto = $this->script(jobs: CompileLimit::jobsShell(0, 5))->render();
-        self::assertStringContainsString('JOBS=$(( $(nproc) / 5 ))', $auto);
+        self::assertStringContainsString("JOBS=2\n{ ", $this->script(jobs: CompileLimit::jobsShell(2, '/app_data'))->render());
+        $auto = $this->script(jobs: CompileLimit::jobsShell(0, '/app_data'))->render();
+        self::assertStringContainsString('RUNNING=$(ls -1 /app_data/*bv*.sh.run', $auto);
         self::assertStringContainsString('pio run -e ggb -j ${JOBS}; }', $auto);
     }
 
