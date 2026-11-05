@@ -2,7 +2,7 @@
 
 /**
  * GUI-Generic Builder
- * StatusCollector.php — stan kontenerów, dysku, bazy i katalogów danych
+ * StatusCollector.php — stan kontenerów, dysku, bazy, katalogów danych i zasobów serwera
  * Wymaga dostępu do Dockera — działa w kontenerze scheduler.
  * @author Goral64
  */
@@ -18,9 +18,15 @@ use function array_map;
 use function disk_free_space;
 use function disk_total_space;
 use function explode;
+use function file_get_contents;
+use function preg_match;
+use function preg_match_all;
+use function substr_count;
 use function glob;
 use function rtrim;
 use function is_numeric;
+use function max;
+use function min;
 use function trim;
 
 use const GLOB_ONLYDIR;
@@ -70,6 +76,50 @@ final class StatusCollector
         }
 
         return $states;
+    }
+
+    /**
+     * Zasoby serwera: rdzenie, obciążenie, pamięć, liczba wątków (cały serwer, z /proc — w kontenerze bez lxcfs to
+     * wartości hosta) i liczba procesów kompilatora (cc1plus) w kontenerach kompilacji tego buildera.
+     *
+     * @return array{cpus: int, load: list<float>, memTotal: int, memAvailable: int, threads: int, threadsMax: int, compilers: int}
+     */
+    public function system(): array
+    {
+        $loadavg = (string) @file_get_contents('/proc/loadavg');
+        $meminfo = (string) @file_get_contents('/proc/meminfo');
+        $load = [0.0, 0.0, 0.0];
+        $threads = 0;
+        // „0.52 0.58 0.59 3/1186 785” — czwarte pole: działające/wszystkie wątki
+        if (preg_match('#^(\S+) (\S+) (\S+) \d+/(\d+)#', $loadavg, $m) === 1) {
+            $load = [(float) $m[1], (float) $m[2], (float) $m[3]];
+            $threads = (int) $m[4];
+        }
+        $memory = [];
+        if (preg_match_all('#^(MemTotal|MemAvailable):\s+(\d+) kB#m', $meminfo, $matches, PREG_SET_ORDER) > 0) {
+            foreach ($matches as $match) {
+                $memory[$match[1]] = (int) $match[2] * 1024;
+            }
+        }
+        $threadsMax = (int) trim((string) @file_get_contents('/proc/sys/kernel/threads-max'));
+        $pidMax = (int) trim((string) @file_get_contents('/proc/sys/kernel/pid_max'));
+
+        $compilers = 0;
+        foreach (['arduino_cli', 'platformio'] as $service) {
+            if (($this->dockerPrefix ?? '') !== '') {
+                $compilers += substr_count($this->run(['docker', 'exec', $this->dockerPrefix . '_' . $service, 'ps', '-eo', 'comm']), "cc1plus\n");
+            }
+        }
+
+        return [
+            'cpus' => (int) preg_match_all('#^processor\s*:#m', (string) @file_get_contents('/proc/cpuinfo')),
+            'load' => $load,
+            'memTotal' => $memory['MemTotal'] ?? 0,
+            'memAvailable' => $memory['MemAvailable'] ?? 0,
+            'threads' => $threads,
+            'threadsMax' => $pidMax > 0 && $threadsMax > 0 ? min($threadsMax, $pidMax) : max($threadsMax, $pidMax),
+            'compilers' => $compilers,
+        ];
     }
 
     /**

@@ -39,8 +39,10 @@ final class StatusStore
      * @param list<ContainerState>   $containers
      * @param array{total: int, free: int, usedPercent: int} $disk
      * @param array<string, int>|null $dataDirSizes null = zachowaj poprzedni pomiar
+     * @param array<string, mixed>|null $system zasoby serwera (StatusCollector::system())
+     * @param list<string> $warnings ostrzeżenia ResourceCheck
      */
-    public function write(array $containers, array $disk, int $databaseBytes, ?array $dataDirSizes): void
+    public function write(array $containers, array $disk, int $databaseBytes, ?array $dataDirSizes, ?array $system = null, array $warnings = []): void
     {
         $previous = $this->read();
         $now = time();
@@ -52,8 +54,28 @@ final class StatusStore
             'databaseBytes' => $databaseBytes,
             'dataDirSizes' => $dataDirSizes ?? ($previous['dataDirSizes'] ?? []),
             'dataDirSizesAt' => $dataDirSizes !== null ? $now : ($previous['dataDirSizesAt'] ?? null),
+            'system' => $system,
+            'warnings' => $warnings,
+            'warnedAt' => $previous['warnedAt'] ?? null,
         ];
 
+        $this->state->put(StateStore::RUNTIME_STATUS, $data);
+    }
+
+    /**
+     * Czy w ciągu ostatnich $seconds sekund wysłano powiadomienie o zasobach.
+     */
+    public function warnedWithin(int $seconds): bool
+    {
+        $warnedAt = $this->read()['warnedAt'] ?? null;
+
+        return is_int($warnedAt) && $warnedAt > time() - $seconds;
+    }
+
+    public function markWarned(): void
+    {
+        $data = $this->read();
+        $data['warnedAt'] = time();
         $this->state->put(StateStore::RUNTIME_STATUS, $data);
     }
 
