@@ -53,6 +53,28 @@ final class CompileSettings implements SettingsSectionInterface
             new SettingDefinition('compile.timeout_esp32_extra', 'Dodatkowy czas dla ESP32 [s]', SettingType::Integer, '60', min: 0, max: 600),
             new SettingDefinition('compile.max_parallel', 'Maksymalna liczba równoległych kompilacji', SettingType::Integer, '5', min: 1, max: 20),
             new SettingDefinition(
+                'compile.jobs',
+                'Procesy kompilatora na jedną kompilację',
+                SettingType::Integer,
+                '4',
+                min: 0,
+                max: 64,
+                help: 'Ile procesów kompilatora (cc1plus) uruchamia jedna kompilacja (arduino-cli --jobs, pio run -j). '
+                    . '0: tyle, ile rdzeni ma serwer — przy kilku kompilacjach naraz to kilkaset procesów i duże zużycie '
+                    . 'pamięci. Łącznie na serwerze: wspólny limit kompilacji × ta wartość. Nie zmienia firmware.',
+            ),
+            new SettingDefinition(
+                'compile.max_total',
+                'Wspólny limit kompilacji na serwerze',
+                SettingType::Integer,
+                '5',
+                min: 1,
+                max: 20,
+                help: 'Najwyżej tyle kompilacji naraz łącznie z innymi builderami na tym samym serwerze (np. stara i nowa '
+                    . 'wersja), które korzystają z tego samego katalogu miejsc kompilacji. Limit równoległych kompilacji '
+                    . 'tego buildera obowiązuje dalej.',
+            ),
+            new SettingDefinition(
                 'compile.sketch_cleanup_minutes',
                 'Wiek usuwanych katalogów tymczasowych szkiców [min]',
                 SettingType::Integer,

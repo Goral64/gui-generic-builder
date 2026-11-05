@@ -125,6 +125,10 @@
                 <input type="hidden" name="_token" value="{{ csrf_token('panel_action') }}">
                 <button type="submit" data-confirm="Zaktualizować builder z GitHuba? Wdrożenie zatrzyma na chwilę kolejkę kompilacji (jak „Uruchom teraz” zadania builder_update).">Aktualizuj builder</button>
             </form>
+            <form method="post" action="{{ path('panel_action', {action: 'services-restart'}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('panel_action') }}">
+                <button type="submit" class="danger" data-confirm="Zrestartować usługi kompilacji (arduino-cli, platformio, automation, scheduler)? Trwające kompilacje zostaną przerwane i wrócą do kolejki.">Restartuj usługi kompilacji</button>
+            </form>
             <form method="post" action="{{ path('panel_action', {action: 'maintenance'}) }}">
                 <input type="hidden" name="_token" value="{{ csrf_token('panel_action') }}">
                 <input type="hidden" name="enabled" value="{{ maintenance ? '0' : '1' }}">
@@ -147,6 +151,16 @@
             {% endif %}
             {% if not updateRunnerAlive %}<strong class="error">Skrypt na serwerze nie działa — zlecenie skończy się błędem.</strong>{% endif %}
             Szczegóły i dziennik: <a href="{{ path('panel_schedule') }}">Harmonogram</a>.
+        </p>
+        <p class="muted">
+            Restart usług kompilacji:
+            {% if restartPending %}
+                zlecony {{ restartPending|date('Y-m-d H:i:s') }}, czeka na skrypt na serwerze albo na odbiór wyniku przez scheduler.
+            {% else %}
+                brak zlecenia.
+            {% endif %}
+            {% if not updateRunnerAlive %}<strong class="error">Skrypt na serwerze nie działa — zlecenie nie zostanie wykonane.</strong>{% endif %}
+            Gdy scheduler nie odpowiada ponad 15 minut, skrypt na serwerze restartuje usługi sam (najwyżej raz na godzinę).
         </p>
     </section>
 

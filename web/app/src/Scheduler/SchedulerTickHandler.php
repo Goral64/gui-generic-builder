@@ -4,7 +4,7 @@
  * GUI-Generic Builder
  * SchedulerTickHandler.php — co minutę: plik ustawień dla automation, stan usług dla panelu,
  * brakujący katalog Arduino w bazie, zlecenia synchronizacji źródeł i zlecenia „uruchom teraz” z panelu,
- * wynik aktualizacji buildera z deploy/auto-update.sh
+ * wynik aktualizacji buildera z deploy/auto-update.sh i restartu usług z deploy/watchdog.sh
  * @author Goral64
  */
 
@@ -12,6 +12,7 @@ namespace App\Scheduler;
 
 use App\Arduino\CoreInstaller;
 use App\Deploy\AutoUpdate;
+use App\Deploy\ServiceRestart;
 use App\Monitoring\StatusCollector;
 use App\Monitoring\StatusStore;
 use App\Notification\AdminNotifier;
@@ -42,6 +43,7 @@ final class SchedulerTickHandler
         private readonly CompileLimit $compileLimit,
         private readonly CoreInstaller $coreInstaller,
         private readonly AutoUpdate $autoUpdate,
+        private readonly ServiceRestart $serviceRestart,
         private readonly ActivityLogger $activity,
         private readonly AdminNotifier $notifier,
     ) {}
@@ -53,6 +55,7 @@ final class SchedulerTickHandler
         $this->compileLimit->write();
         $this->writeStatus();
         $this->recordUpdateResult();
+        $this->recordRestartResult();
 
         // Pierwsze uruchomienie (świeża instalacja, wdrożenie P1) — katalogu Arduino nie ma jeszcze w bazie
         $catalog = ['make_cores' => StateStore::ARDUINO_CORES, 'make_boards' => StateStore::ARDUINO_BOARDS];
@@ -105,6 +108,27 @@ final class SchedulerTickHandler
         $this->notifier->notify(
             ($result['ok'] ? 'Aktualizacja buildera: ' : 'Błąd aktualizacji buildera: ') . $result['message'],
             "Zlecenie: {$result['id']}\nZlecił: {$result['actor']}\n\n{$result['log']}",
+        );
+    }
+
+    /**
+     * Wynik restartu usług wykonanego na hoście (zlecenie z panelu albo strażnik) — do dziennika i poczty.
+     */
+    private function recordRestartResult(): void
+    {
+        if (!$this->settings->isDatabaseAvailable()) {
+            return;
+        }
+        $result = $this->serviceRestart->takeResult();
+        if ($result === null) {
+            return;
+        }
+
+        $details = $result['message'] . ($result['reason'] !== '' ? ' (' . $result['reason'] . ')' : '');
+        $this->activity->log($result['ok'] ? 'services.restarted' : 'services.restart_failed', $result['id'] !== '' ? $result['id'] : null, $details, $result['actor']);
+        $this->notifier->notify(
+            ($result['ok'] ? 'Restart usług kompilacji: ' : 'Błąd restartu usług kompilacji: ') . $details,
+            "Zlecenie: " . ($result['id'] !== '' ? $result['id'] : '—') . "\nZlecił: {$result['actor']}\n\n{$result['log']}",
         );
     }
 

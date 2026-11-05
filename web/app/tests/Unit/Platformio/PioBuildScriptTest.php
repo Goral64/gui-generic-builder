@@ -27,6 +27,12 @@ final class PioBuildScriptTest extends TestCase
         self::assertNull(PioEnvironments::forSoc('esp32h2', self::INI), 'układ spoza listy');
     }
 
+    public function testLiczbaProcesowKompilatora(): void
+    {
+        self::assertStringContainsString('pio run -e ggb; }', $this->script()->render(), '0 = domyślna PlatformIO');
+        self::assertStringContainsString('pio run -e ggb -j 2; }', $this->script(jobs: 2)->render());
+    }
+
     public function testSkladniaBash(): void
     {
         foreach ([true, false] as $testMode) {
@@ -107,6 +113,7 @@ final class PioBuildScriptTest extends TestCase
         string $partitions = '',
         string $flashSize = '',
         string $bootloaderOffset = '',
+        int $jobs = 0,
     ): PioBuildScript {
         return new PioBuildScript(
             script: '/app_data/bv_gv_en_hash.sh',
@@ -130,6 +137,7 @@ final class PioBuildScriptTest extends TestCase
             guid: '0123abcd-0000-0000-0000-000000000000',
             flashSize: $flashSize,
             bootloaderOffset: $bootloaderOffset,
+            jobs: $jobs,
         );
     }
 }
