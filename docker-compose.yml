@@ -122,8 +122,9 @@ services:
       - ./app_data:${APP_DATA}
       - shared_gitconfig:/etc/gitconfig_shared
       # Miejsca kompilacji wspólne dla builderów na tym serwerze (stara i nowa wersja) — wspólny limit compile.max_total.
-      # Ten sam katalog na hoście w obu projektach
-      - ${COMPILE_SLOTS_DIR:-/var/lib/ggb/compile-slots}:/compile-slots
+      # Ten sam katalog na hoście w obu projektach: obok katalogów projektów, w katalogu domowym (Docker ze snapa
+      # montuje tylko katalogi z katalogu domowego)
+      - ${COMPILE_SLOTS_DIR:-../ggb-compile-slots}:/compile-slots
     networks:
       - webnet
     depends_on:
