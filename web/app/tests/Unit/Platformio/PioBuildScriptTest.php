@@ -6,6 +6,7 @@ namespace Tests\Unit\Platformio;
 
 use App\Platformio\PioBuildScript;
 use App\Platformio\PioEnvironments;
+use App\Scheduler\CompileLimit;
 use PHPUnit\Framework\TestCase;
 
 final class PioBuildScriptTest extends TestCase
@@ -29,8 +30,11 @@ final class PioBuildScriptTest extends TestCase
 
     public function testLiczbaProcesowKompilatora(): void
     {
-        self::assertStringContainsString('pio run -e ggb; }', $this->script()->render(), '0 = domyślna PlatformIO');
-        self::assertStringContainsString('pio run -e ggb -j 2; }', $this->script(jobs: 2)->render());
+        self::assertStringContainsString('pio run -e ggb; }', $this->script()->render(), 'bez JOBS — domyślna PlatformIO');
+        self::assertStringContainsString("JOBS=2\n{ ", $this->script(jobs: CompileLimit::jobsShell(2, 5))->render());
+        $auto = $this->script(jobs: CompileLimit::jobsShell(0, 5))->render();
+        self::assertStringContainsString('JOBS=$(( $(nproc) / 5 ))', $auto);
+        self::assertStringContainsString('pio run -e ggb -j ${JOBS}; }', $auto);
     }
 
     public function testSkladniaBash(): void
@@ -113,7 +117,7 @@ final class PioBuildScriptTest extends TestCase
         string $partitions = '',
         string $flashSize = '',
         string $bootloaderOffset = '',
-        int $jobs = 0,
+        string $jobs = '',
     ): PioBuildScript {
         return new PioBuildScript(
             script: '/app_data/bv_gv_en_hash.sh',

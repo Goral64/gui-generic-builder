@@ -61,8 +61,8 @@ final readonly class PioBuildScript
         public string $guid,
         public string $flashSize = '',
         public string $bootloaderOffset = '',
-        // Liczba równoległych procesów kompilatora (pio run -j); 0 = domyślna PlatformIO (liczba rdzeni)
-        public int $jobs = 0,
+        // Wiersze skryptu ustawiające JOBS (CompileLimit::jobsShell()); puste = domyślna PlatformIO (liczba rdzeni)
+        public string $jobs = '',
     ) {}
 
     public function render(): string
@@ -97,8 +97,8 @@ rm -rf {$output}";
 rm -rf {$project}
 mkdir -p {$project}
 tar -C \"\${ZRODLA}\" --exclude=.git --exclude=.pio -cf - . | tar -C {$project} -xf -
-cd {$project}
-{ {$helper} && pio run -e ggb" . ($this->jobs > 0 ? " -j {$this->jobs}" : '') . "; } > status.log 2>error.log
+cd {$project}" . ($this->jobs !== '' ? "\n{$this->jobs}" : '') . "
+{ {$helper} && pio run -e ggb" . ($this->jobs !== '' ? ' -j ${JOBS}' : '') . "; } > status.log 2>error.log
 EXIT_CODE=$?
 " . PartitionTable::imageSizeCheck('.pio/build/ggb/firmware.bin', '.pio/build/ggb/partitions.bin') . "
 echo xxxxxxxxxxxxxxxxxx

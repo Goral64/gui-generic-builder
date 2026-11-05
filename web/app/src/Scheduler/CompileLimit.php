@@ -42,4 +42,18 @@ final class CompileLimit
         );
         $filesystem->chmod($file, 0666);
     }
+
+    /**
+     * Wiersze skryptu kompilacji ustawiające JOBS — liczbę procesów kompilatora (arduino-cli --jobs, pio run -j).
+     * 0 = rdzenie kontenera kompilacji podzielone przez wspólny limit kompilacji: przy pełnej kolejce procesor jest
+     * wykorzystany w całości, ale nie przeciążony (bez limitu każda kompilacja bierze wszystkie rdzenie); najmniej 2.
+     */
+    public static function jobsShell(int $jobs, int $maxTotal): string
+    {
+        if ($jobs > 0) {
+            return "JOBS={$jobs}";
+        }
+
+        return 'JOBS=$(( $(nproc) / ' . max(1, $maxTotal) . ' ))' . "\n" . '[ "${JOBS}" -ge 2 ] || JOBS=2';
+    }
 }

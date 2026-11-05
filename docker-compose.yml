@@ -61,6 +61,13 @@ services:
     container_name: ${COMPOSE_PROJECT_NAME}_arduino_cli
     restart: unless-stopped
     pids_limit: 2048
+    # Kompilacje ustępują reszcie serwera: mała waga procesora (przy braku procesora najpierw ssh, cron, web, baza;
+    # wolny procesor wykorzystują w całości), przy braku pamięci jądro zabija najpierw kompilator. Twarde limity
+    # procesora i pamięci zależą od maszyny — w .env (puste = bez limitu)
+    cpu_shares: 128
+    oom_score_adj: 800
+    cpus: ${COMPILE_CPUS:-0}
+    mem_limit: ${COMPILE_MEM_LIMIT:-0}
     environment:
       - TZ=Europe/Warsaw
       - ARDUINO_VERSION=${ARDUINO_VERSION}
@@ -81,6 +88,11 @@ services:
     container_name: ${COMPOSE_PROJECT_NAME}_platformio
     restart: unless-stopped
     pids_limit: 2048
+    # Jak arduino-cli
+    cpu_shares: 128
+    oom_score_adj: 800
+    cpus: ${COMPILE_CPUS:-0}
+    mem_limit: ${COMPILE_MEM_LIMIT:-0}
     environment:
       - TZ=Europe/Warsaw
     volumes:
