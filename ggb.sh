@@ -43,7 +43,15 @@ require_project() {
     DB="${PROJECT}_db"
 }
 
-compose() { (cd "$DIR" && docker compose "$@"); }
+# Wspólny katalog miejsc kompilacji obu builderów (docker-compose.yml: COMPILE_SLOTS_DIR, domyślnie obok katalogu
+# projektu). Zakładany przed docker compose — Docker ze snapa nie tworzy brakujących katalogów montowania
+slots_dir() {
+    local slots
+    slots=$(env_value COMPILE_SLOTS_DIR)
+    (cd "$DIR" && mkdir -p "${slots:-../ggb-compile-slots}")
+}
+
+compose() { slots_dir; (cd "$DIR" && docker compose "$@"); }
 
 running() { [ -n "$(docker ps -q --filter "name=^$1\$")" ]; }
 
@@ -473,6 +481,7 @@ cmd_install() {
     (cd "$target" && docker compose build)
 
     info "Uruchamianie"
+    (DIR=$target; slots_dir)
     (cd "$target" && docker compose up -d)
 
     info "Baza danych"
