@@ -163,6 +163,13 @@ input.checkbox-setting {
     width: 180px;
     text-align: left;
 }
+/* Ostrzeżenia o zasobach serwera (ResourceCheck) */
+.mon-warnings {
+    margin: 8px 0 0;
+    padding: 8px 8px 8px 28px;
+    background: #fdeaea;
+    color: #b42318;
+}
 
 /* Kopiowanie i przyciski wyglądające jak odnośnik */
 .copy-button,

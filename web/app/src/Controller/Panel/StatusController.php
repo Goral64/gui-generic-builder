@@ -10,6 +10,8 @@ namespace App\Controller\Panel;
 
 use App\EspWebTools\EspWebToolsVersion;
 use App\Notification\AdminNotifier;
+use App\Deploy\AutoUpdate;
+use App\Deploy\ServiceRestart;
 use App\Panel\ActivityLogger;
 use App\Panel\ModeVersions;
 use App\Arduino\CoreInstaller;
@@ -37,6 +39,8 @@ class StatusController extends AbstractController
         private readonly SourcesSync $sources,
         private readonly EspWebToolsVersion $espWebTools,
         private readonly ModeVersions $modeVersions,
+        private readonly AutoUpdate $autoUpdate,
+        private readonly ServiceRestart $serviceRestart,
     ) {}
 
     #[Route('', name: 'panel_status', methods: ['GET'])]
@@ -56,6 +60,8 @@ class StatusController extends AbstractController
             'sourcesRequest' => $this->sources->pendingRequest(),
             'suplaDeviceVersions' => $this->sources->suplaDeviceVersions(),
             'sourceModes' => $this->sources->modes(),
+            'updateRunnerAlive' => $this->autoUpdate->runnerAlive(),
+            'restartPending' => $this->serviceRestart->pendingSince(),
         ]);
     }
 
@@ -73,6 +79,7 @@ class StatusController extends AbstractController
             'github-test' => $this->runGithubTest(),
             'maintenance' => $this->toggleMaintenance($request->request->getBoolean('enabled')),
             'sources-sync' => $this->requestSourcesSync(),
+            'services-restart' => $this->requestServicesRestart(),
             default => $this->addFlash('error', 'Nieznana akcja.'),
         };
 
@@ -98,6 +105,17 @@ class StatusController extends AbstractController
         $this->sources->request($this->activity->currentActor());
         $this->activity->log('panel.sources_sync');
         $this->addFlash('success', 'Zlecono synchronizację źródeł — automation wykona ją w ciągu minuty. Wynik pojawi się na tej stronie.');
+    }
+
+    /**
+     * Awaryjny restart usług kompilacji. Zlecenie zapisuje panel, bez schedulera (w awarii zwykle stoi);
+     * wykonuje je deploy/watchdog.sh na hoście.
+     */
+    private function requestServicesRestart(): void
+    {
+        $id = $this->serviceRestart->request($this->activity->currentActor());
+        $this->activity->log('services.restart_requested', $id);
+        $this->addFlash('success', 'Zlecono restart usług kompilacji — skrypt na serwerze wykona go w ciągu minuty. Wynik pojawi się w ostatnich działaniach.');
     }
 
     private function toggleMaintenance(bool $enabled): void

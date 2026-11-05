@@ -11,6 +11,12 @@ fi
 
 # Limit równoległych kompilacji z ustawienia compile.max_parallel (plik zapisuje scheduler co minutę)
 MAX_PARALLEL=5
+# Górny limit czasu jednej kompilacji (s) — po nim proces w kontenerze kompilacji jest zabijany, a zadanie kończy się
+# błędem. Zawieszona kompilacja nie zajmuje miejsca w limicie równoległych bez końca
+COMPILE_TIMEOUT=3600
+# Limit czasu poleceń pomocniczych (docker exec … ps, php bin/console) — zawieszony Docker albo PHP nie może
+# zostawiać procesów tego skryptu, który cron uruchamia 6 razy na minutę
+EXEC_TIMEOUT=120
 if [ -f "${DATA_DIR}/runtime/compile.env" ]; then
   . "${DATA_DIR}/runtime/compile.env"
 fi
@@ -32,7 +38,7 @@ do
         echo "${UPDATE_OUT}"
         rm -f ${NVER}
         # Wynik aktualizacji trafia do historii (panel); przy błędzie idzie powiadomienie na mail.admin
-        printf '%s' "${UPDATE_OUT}" | docker exec -i "${DOCKER_PREFIX}_web" \
+        printf '%s' "${UPDATE_OUT}" | timeout ${EXEC_TIMEOUT} docker exec -i "${DOCKER_PREFIX}_web" \
             php bin/console app:gui:update-recorded "${GITPULL}" --exit-code=${UPDATE_RC} > /dev/null 2>&1 \
             || echo "(${SLEEP}) UWAGA: nie zapisano wyniku aktualizacji ${GITPULL}"
         echo "(${SLEEP}) END GIT PULL ${GITPULL} `date '+%Y-%m-%d %H:%M:%S'`"
@@ -49,11 +55,11 @@ done
         [ -f "${RUN}" ] || continue
         [ $(( $(date +%s) - $(stat -c %Z "${RUN}") )) -ge 300 ] || continue
         # Brak dostępu do kontenera kompilacji — nie wiadomo, czy proces żyje, więc nic nie ruszamy
-        PROC=$(docker exec "${DOCKER_PREFIX}_arduino_cli" ps -eo args 2>/dev/null) || continue
+        PROC=$(timeout ${EXEC_TIMEOUT} docker exec "${DOCKER_PREFIX}_arduino_cli" ps -eo args 2>/dev/null) || continue
         JOB=$(basename "${RUN}")
         if ! printf '%s\n' "${PROC}" | grep -qF "${JOB}"; then
             echo "(${SLEEP}) Przerwane zadanie bez procesu kompilacji: ${JOB}"
-            docker exec "${DOCKER_PREFIX}_web" php bin/console app:build:interrupted "${JOB}" \
+            timeout ${EXEC_TIMEOUT} docker exec "${DOCKER_PREFIX}_web" php bin/console app:build:interrupted "${JOB}" \
                 || echo "(${SLEEP}) UWAGA: nie obsłużono przerwanego zadania ${JOB}"
         fi
     done
@@ -84,6 +90,28 @@ else
         fi
 fi
 
+# Wspólny limit kompilacji na serwerze (compile.max_total): miejsce to blokada pliku slot.N w katalogu współdzielonym
+# z innymi builderami, trzymana do końca tego skryptu (także przez docker exec kompilacji). Blokada znika razem
+# z procesem, więc zabita kompilacja nie zostawia zajętego miejsca. Bez katalogu albo MAX_TOTAL — bez limitu wspólnego.
+SLOTS_DIR=/compile-slots
+if [ ${POL} ] && [ -d "${SLOTS_DIR}" ] && [ "${MAX_TOTAL:-0}" -gt 0 ]; then
+    SLOT=""
+    for N in $(seq 1 ${MAX_TOTAL}); do
+        exec {SLOT_FD}>>"${SLOTS_DIR}/slot.${N}" || continue
+        # Odświeżenie czasu pliku — porządki katalogów tymczasowych nie usuwają używanych plików
+        touch "${SLOTS_DIR}/slot.${N}"
+        if flock -n ${SLOT_FD}; then
+            SLOT=${N}
+            break
+        fi
+        exec {SLOT_FD}>&-
+    done
+    if [ -z "${SLOT}" ]; then
+        echo "(${SLEEP}) Wspólny limit kompilacji na serwerze (${MAX_TOTAL}) zajęty, oczekuje ${PWAIT}"
+        exit 0
+    fi
+fi
+
 if [ ${POL} ]; then
     ZADANIE=`ls -la --full-time ${POL} | cut -f1 -d'.' | cut -f6,7 -d' '`
     # Przejęcie zadania od razu (zmiana nazwy jest atomowa) — skrypt rusza co 10 s, a bez tego kolejne uruchomienie
@@ -97,7 +125,7 @@ if [ ${POL} ]; then
     echo "(${SLEEP}) START COMPILE ${STARTCOMP}"
     # Historia kompilacji: wpis otwierany przed startem, zamykany przez app:build:set-status
     HASH_START=$(basename "${POL}" .sh | rev | cut -d'_' -f1 | rev)
-    docker exec "${DOCKER_PREFIX}_web" php bin/console app:build:started "${HASH_START}" --file="${POL}.run" > /dev/null 2>&1 \
+    timeout ${EXEC_TIMEOUT} docker exec "${DOCKER_PREFIX}_web" php bin/console app:build:started "${HASH_START}" --file="${POL}.run" > /dev/null 2>&1 \
         || echo "(${SLEEP}) UWAGA: nie zapisano rozpoczęcia kompilacji ${HASH_START}"
     # Tryby testowe (/test, /fork-test) kompilują z HEAD gałęzi — aktualizacja źródeł przed każdą kompilacją;
     # blokada, żeby równoległe kompilacje testowe nie przełączały repozytorium jednocześnie. Przy błędzie pobrania
@@ -125,7 +153,10 @@ if [ ${POL} ]; then
         ) 9>"${GITDIR}/.git/ggb-update.lock"
     fi
     echo "(${SLEEP}) Uruchamiam ${POL} w kontenerze ${DOCKER_PREFIX}_arduino_cli..."
-    docker exec "${DOCKER_PREFIX}"_arduino_cli bash -c "${POL}.run"
+    # timeout w kontenerze zabija całą grupę procesów kompilacji; zewnętrzny — gdyby zawiesił się sam docker exec
+    timeout $(( COMPILE_TIMEOUT + 300 )) docker exec "${DOCKER_PREFIX}"_arduino_cli timeout -k 60 ${COMPILE_TIMEOUT} bash -c "${POL}.run"
+    COMPILE_RC=$?
+    [ ${COMPILE_RC} -eq 124 ] && echo "(${SLEEP}) UWAGA: kompilacja przekroczyła ${COMPILE_TIMEOUT} s i została przerwana"
     ENDCOMP=`date '+%Y-%m-%d %H:%M:%S'`
     echo "(${SLEEP}) END COMPILE ${ENDCOMP}"
     TIMECOMP=$(($(date +%s -d "${ENDCOMP}")-$(date +%s -d "${STARTCOMP}")))
@@ -134,6 +165,6 @@ if [ ${POL} ]; then
 
     BUILD_HASH=$(basename "${POL}" .sh | rev | cut -d'_' -f1 | rev)
     echo "(${SLEEP}) Aktualizacja statusu kompilacji ${BUILD_HASH}..."
-    docker exec "${DOCKER_PREFIX}_web" php bin/console app:build:set-status "${BUILD_HASH}"
+    timeout ${EXEC_TIMEOUT} docker exec "${DOCKER_PREFIX}_web" php bin/console app:build:set-status "${BUILD_HASH}"
     echo
 fi

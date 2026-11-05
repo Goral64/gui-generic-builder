@@ -149,6 +149,23 @@ document.addEventListener('click', function (event) {
 			tekst('mon-disk', rozmiar(status.disk.free) + ' wolne z ' + rozmiar(status.disk.total) + ' (' + status.disk.usedPercent + '% zajęte)');
 		}
 		tekst('mon-db', rozmiar(status.databaseBytes || 0));
+		const system = status.system;
+		if (system) {
+			tekst('mon-cpu', system.cpus + ' rdzeni, obciążenie ' + system.load.map(function (l) { return l.toFixed(2); }).join(' / '));
+			tekst('mon-mem', rozmiar(system.memAvailable) + ' wolne z ' + rozmiar(system.memTotal));
+			tekst('mon-procs', 'wątki na serwerze: ' + system.threads + (system.threadsMax ? ' z ' + system.threadsMax : '')
+				+ ' · kompilator (cc1plus) w tym builderze: ' + system.compilers);
+		}
+		const ostrzezenia = document.getElementById('mon-warnings');
+		if (ostrzezenia) {
+			ostrzezenia.textContent = '';
+			(status.warnings || []).forEach(function (opis) {
+				const li = document.createElement('li');
+				li.textContent = opis;
+				ostrzezenia.appendChild(li);
+			});
+			ostrzezenia.hidden = !(status.warnings || []).length;
+		}
 		const katalogi = status.dataDirSizes || {};
 		const opis = Object.keys(katalogi).map(function (nazwa) {
 			return nazwa + ': ' + rozmiar(katalogi[nazwa]);

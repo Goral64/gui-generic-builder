@@ -159,6 +159,22 @@ main() {
         fi
     fi
 
+    # Twarde limity kontenerów kompilacji dobrane do maszyny (rdzenie − 2, 60% pamięci) — dopisywane do .env, gdy ich
+    # tam nie ma, żeby każde docker compose up (także ręczne) dawało te same limity. Pusta wartość = bez limitu
+    if ! grep -qE '^COMPILE_CPUS=' .env || ! grep -qE '^COMPILE_MEM_LIMIT=' .env; then
+        local cpus mem
+        cpus=$(( $(nproc) - 2 ))
+        [ "$cpus" -ge 1 ] || cpus=1
+        mem="$(( $(awk '/^MemTotal:/ {print $2}' /proc/meminfo) * 6 / 10 / 1024 ))m"
+        info "Limity kontenerów kompilacji w .env: COMPILE_CPUS=$cpus, COMPILE_MEM_LIMIT=$mem"
+        {
+            echo
+            echo "# Limity kontenerów kompilacji (arduino-cli, platformio) dopisane przez deploy.sh $(date '+%F'); puste = bez limitu"
+            grep -qE '^COMPILE_CPUS=' .env || echo "COMPILE_CPUS=$cpus"
+            grep -qE '^COMPILE_MEM_LIMIT=' .env || echo "COMPILE_MEM_LIMIT=$mem"
+        } >> .env
+    fi
+
     if [ ${#BUILD[@]} -gt 0 ]; then
         info "Przebudowa obrazów: ${BUILD[*]}"
         docker compose build -q "${BUILD[@]}"

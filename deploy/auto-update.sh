@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Aktualizacja buildera na zlecenie z panelu (zadanie harmonogramu „Aktualizacja buildera”, builder_update).
+# Przy okazji co minutę strażnik usług kompilacji (deploy/watchdog.sh).
 #
 # Scheduler w kontenerze nie może wdrożyć nowej wersji sam: deploy.sh go zatrzymuje, a klucz do GitHuba jest
 # na hoście. Zostawia więc zlecenie w app_data/runtime, a ten skrypt, uruchamiany co minutę z crona
@@ -96,6 +97,10 @@ main() {
     lock="$state/$(pwd | tr / _)"
     exec 9> "$lock.lock"
     flock -n 9 || exit 0
+
+    # Strażnik usług kompilacji (restart z panelu albo przy niedziałającym schedulerze) — pod tą samą blokadą,
+    # więc nie w trakcie aktualizacji
+    [ -x deploy/watchdog.sh ] && timeout 900 deploy/watchdog.sh > /dev/null 2>&1
 
     [ -f "$REQUEST" ] || exit 0
     ID=$(request_value id)

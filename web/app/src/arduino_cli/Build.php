@@ -11,6 +11,7 @@ use App\Repository\FirmwareBuildRepository;
 use App\Repository\FirmwareBuildVersionRepository;
 use App\Security\FirmwareRequest;
 use App\Service\BuildDataReader;
+use App\Scheduler\CompileLimit;
 use App\Settings\Settings;
 use App\Sources\SourceMode;
 use Config\Languages;
@@ -1124,7 +1125,8 @@ if [ -f \"" . GUI_GENERIC . "_{$hash}/GUI-Generic.ino\" ]; then
 elif [ -f \"" . GUI_GENERIC . "_{$hash}/main.cpp\" ]; then
 	mv " . GUI_GENERIC . "_{$hash}/main.cpp " . GUI_GENERIC . "_{$hash}/GUI-Generic_{$hash}.ino
 fi
-arduino-cli compile --no-color --quiet --clean -e " . ($ggLibs ? "--library \"$ggLibs\" " : '') . "--libraries \"" . GUI_GENERIC . "_{$hash}/libraries\" -b {$this->board}" . (str_starts_with(
+" . CompileLimit::jobsShell(Settings::getInt('compile.jobs'), Settings::getInt('compile.max_total')) . "
+arduino-cli compile --no-color --quiet --clean -e --jobs \${JOBS} " . ($ggLibs ? "--library \"$ggLibs\" " : '') . "--libraries \"" . GUI_GENERIC . "_{$hash}/libraries\" -b {$this->board}" . (str_starts_with(
                 $this->board,
                 'esp8266'
             ) ? ',ssl=basic' : '') . " --build-property \"build.extra_flags=-D{$this->mode} {$this->configOption} '-DBUILD_VERSION=\\\"" . GUI_VERSION . "\\\"' '-DOPTIONS_HASH=\\\"{$symlink}\\\"' '-DPSTR_ALIGN=1'{$this->flags}\" --output-dir {$output} . > status.log 2>error.log

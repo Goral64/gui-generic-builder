@@ -31,6 +31,9 @@ services:
     build: ./db
     container_name: ${COMPOSE_PROJECT_NAME}_db
     restart: unless-stopped
+    # Limit procesów i wątków każdej usługi (pids_limit): wyciek w jednym kontenerze nie zajmie procesów całego
+    # serwera, więc cron na hoście (aktualizacja, strażnik usług) i pozostałe usługi działają dalej
+    pids_limit: 512
     environment:
       TZ: Europe/Warsaw
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
@@ -57,6 +60,14 @@ services:
         ESP32_VERSION: ${ESP32_VERSION}
     container_name: ${COMPOSE_PROJECT_NAME}_arduino_cli
     restart: unless-stopped
+    pids_limit: 2048
+    # Kompilacje ustępują reszcie serwera: mała waga procesora (przy braku procesora najpierw ssh, cron, web, baza;
+    # wolny procesor wykorzystują w całości), przy braku pamięci jądro zabija najpierw kompilator. Twarde limity
+    # procesora i pamięci zależą od maszyny — w .env (puste = bez limitu)
+    cpu_shares: 128
+    oom_score_adj: 800
+    cpus: ${COMPILE_CPUS:-0}
+    mem_limit: ${COMPILE_MEM_LIMIT:-0}
     environment:
       - TZ=Europe/Warsaw
       - ARDUINO_VERSION=${ARDUINO_VERSION}
@@ -76,6 +87,12 @@ services:
     build: ./platformio
     container_name: ${COMPOSE_PROJECT_NAME}_platformio
     restart: unless-stopped
+    pids_limit: 2048
+    # Jak arduino-cli
+    cpu_shares: 128
+    oom_score_adj: 800
+    cpus: ${COMPILE_CPUS:-0}
+    mem_limit: ${COMPILE_MEM_LIMIT:-0}
     environment:
       - TZ=Europe/Warsaw
     volumes:
@@ -90,6 +107,7 @@ services:
     build: ./automation
     container_name: ${COMPOSE_PROJECT_NAME}_automation
     restart: unless-stopped
+    pids_limit: 512
     environment:
       - TZ=Europe/Warsaw
       - GIT_CONFIG_GLOBAL=/etc/gitconfig_shared/.gitconfig
@@ -99,6 +117,9 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
       - ./app_data:${APP_DATA}
       - shared_gitconfig:/etc/gitconfig_shared
+      # Miejsca kompilacji wspólne dla builderów na tym serwerze (stara i nowa wersja) — wspólny limit compile.max_total.
+      # Ten sam katalog na hoście w obu projektach
+      - ${COMPILE_SLOTS_DIR:-/var/lib/ggb/compile-slots}:/compile-slots
     networks:
       - webnet
     depends_on:
@@ -113,6 +134,7 @@ services:
       target: ${WEB_TARGET:-dev}
     container_name: ${COMPOSE_PROJECT_NAME}_web
     restart: unless-stopped
+    pids_limit: 512
     environment: *app-environment
     ports:
       - "${BUILDER_PORT}:80"
@@ -140,6 +162,7 @@ services:
     pull_policy: never
     container_name: ${COMPOSE_PROJECT_NAME}_scheduler
     restart: unless-stopped
+    pids_limit: 256
     working_dir: /var/www/html
     # Czeka na composer install wykonywany przy starcie web; --time-limit odświeża proces workera co godzinę
     command: sh -c "until [ -f vendor/autoload_runtime.php ]; do sleep 2; done; exec php bin/console messenger:consume scheduler_default --time-limit=3600 -v"
