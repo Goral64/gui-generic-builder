@@ -160,6 +160,12 @@ main() {
         fi
     fi
 
+    # Wspólny katalog miejsc kompilacji (docker-compose.yml, automation) zakładany tutaj — Docker ze snapa nie tworzy
+    # brakujących katalogów montowania poza swoim obszarem
+    local slots
+    slots=$(env_value COMPILE_SLOTS_DIR || true)
+    mkdir -p "${slots:-../ggb-compile-slots}"
+
     # Twarde limity kontenerów kompilacji dobrane do maszyny (rdzenie − 2, 60% pamięci) — dopisywane do .env, gdy ich
     # tam nie ma, żeby każde docker compose up (także ręczne) dawało te same limity. Pusta wartość = bez limitu
     if ! grep -qE '^COMPILE_CPUS=' .env || ! grep -qE '^COMPILE_MEM_LIMIT=' .env; then
