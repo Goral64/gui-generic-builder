@@ -98,7 +98,7 @@ if [ ${POL} ] && [ -d "${SLOTS_DIR}" ] && [ "${MAX_TOTAL:-0}" -gt 0 ]; then
     SLOT=""
     OPENED=0
     for N in $(seq 1 ${MAX_TOTAL}); do
-        exec {SLOT_FD}>>"${SLOTS_DIR}/slot.${N}" 2>/dev/null || continue
+        { exec {SLOT_FD}>>"${SLOTS_DIR}/slot.${N}"; } 2>/dev/null || continue
         OPENED=$((OPENED + 1))
         # Odświeżenie czasu pliku — porządki katalogów tymczasowych nie usuwają używanych plików
         touch "${SLOTS_DIR}/slot.${N}"
