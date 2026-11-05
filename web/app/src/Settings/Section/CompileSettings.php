@@ -44,9 +44,9 @@ final class CompileSettings implements SettingsSectionInterface
                 min: 0,
                 max: 64,
                 help: 'Ile procesów kompilatora (cc1plus) uruchamia jedna kompilacja (arduino-cli --jobs, pio run -j). '
-                    . '0: liczba rdzeni podzielona przez wspólny limit kompilacji — przy pełnej kolejce procesor jest '
-                    . 'wykorzystany w całości, a nie przeciążony (wcześniej każda kompilacja brała wszystkie rdzenie). '
-                    . 'Łącznie na serwerze: wspólny limit kompilacji × ta wartość. Nie zmienia firmware.',
+                    . '0: rdzenie kontenera kompilacji podzielone przez liczbę kompilacji w toku w chwili startu — '
+                    . 'pojedyncza kompilacja dostaje wszystkie rdzenie, kilka naraz dzieli je między siebie (najmniej 2). '
+                    . 'Wartość trafia do zamówienia przy jego złożeniu. Nie zmienia firmware.',
             ),
             new SettingDefinition(
                 'compile.max_total',

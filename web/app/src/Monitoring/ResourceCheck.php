@@ -12,7 +12,6 @@
 
 namespace App\Monitoring;
 
-use function intdiv;
 use function max;
 use function min;
 use function round;
@@ -25,11 +24,14 @@ final class ResourceCheck
     private const MEMORY_FREE_PERCENT = 10;
 
     /**
-     * Liczba procesów kompilatora jednej kompilacji — jak w skrypcie kompilacji (CompileLimit::jobsShell()).
+     * Łączna liczba procesów kompilatora przy $running kompilacjach naraz — jak w skrypcie kompilacji
+     * (CompileLimit::jobsShell()): ustawiona wartość na kompilację albo rdzenie dzielone między kompilacje, najmniej 2.
      */
-    public static function jobs(int $jobs, int $cpus, int $maxTotal): int
+    public static function compilers(int $jobs, int $cpus, int $running): int
     {
-        return $jobs > 0 ? $jobs : max(2, intdiv($cpus, max(1, $maxTotal)));
+        $running = max(1, $running);
+
+        return $jobs > 0 ? $jobs * $running : max($cpus, 2 * $running);
     }
 
     /**
@@ -40,7 +42,7 @@ final class ResourceCheck
     public function warnings(array $system, int $jobs, int $maxParallel, int $maxTotal): array
     {
         $warnings = [];
-        $expected = self::COMPILERS_MARGIN * max(1, min($maxParallel, $maxTotal)) * self::jobs($jobs, $system['cpus'], $maxTotal);
+        $expected = self::COMPILERS_MARGIN * self::compilers($jobs, $system['cpus'], min($maxParallel, $maxTotal));
         if ($system['compilers'] > $expected) {
             $warnings[] = "Procesów kompilatora (cc1plus) jest {$system['compilers']}, a przy obecnych ustawieniach powinno być "
                 . "najwyżej {$expected} — prawdopodobnie zostają po przerwanych kompilacjach. Pomoże restart usług kompilacji (strona Stan).";

@@ -2,10 +2,10 @@
 parameters:
     # Wersja buildera — podbijana przy każdym wdrożeniu (RR.MM.DD, kolejny etap tego samego dnia: .1, .2 …).
     # deploy.sh odmawia wdrożenia zmian kodu bez jej podbicia (świadome pominięcie: --bez-wersji).
-    builder.version: '26.11.05.3'
+    builder.version: '26.11.05.4'
     # Wersja kompilacji — segment bv ścieżki firmware (bv<build_version>-<wersja builder.json>). Zmieniać tylko,
     # gdy zmiana może zmienić firmware (skrypt kompilacji, flagi, płytki, partycje): wtedy = builder.version,
     # a zamówienia kompilują się od nowa. Pilnuje tego test BuildScriptRevisionTest.
     builder.build_version: '6.1.11'
     # Odcisk kodu skryptu kompilacji dla build_version (BuildScriptRevisionTest)
-    builder.build_fingerprint: '4b13c46c6287753af3826dc1894807c3a5513c51'
+    builder.build_fingerprint: '3f8c31fb2dc180c22c74c457d640ef0c4f53a4a8'

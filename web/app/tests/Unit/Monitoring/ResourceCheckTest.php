@@ -20,15 +20,15 @@ final class ResourceCheckTest extends TestCase
 
     public function testLiczbaProcesowJakWSkrypcieKompilacji(): void
     {
-        self::assertSame(3, ResourceCheck::jobs(3, 16, 5), 'ustawiona wartość');
-        self::assertSame(3, ResourceCheck::jobs(0, 16, 5), 'rdzenie / wspólny limit');
-        self::assertSame(2, ResourceCheck::jobs(0, 4, 5), 'najmniej 2');
+        self::assertSame(9, ResourceCheck::compilers(3, 16, 3), 'ustawiona wartość × kompilacje');
+        self::assertSame(16, ResourceCheck::compilers(0, 16, 3), 'rdzenie dzielone między kompilacje');
+        self::assertSame(10, ResourceCheck::compilers(0, 4, 5), 'najmniej 2 na kompilację');
     }
 
     public function testBezOstrzezenWNormalnymStanie(): void
     {
-        // 3 kompilacje × 3 procesy, zapas ×2
-        self::assertSame([], (new ResourceCheck())->warnings($this->system(compilers: 18), 0, 3, 5));
+        // 3 kompilacje dzielą 16 rdzeni, zapas ×2
+        self::assertSame([], (new ResourceCheck())->warnings($this->system(compilers: 30), 0, 3, 5));
     }
 
     public function testZaDuzoProcesowKompilatora(): void
@@ -37,7 +37,7 @@ final class ResourceCheckTest extends TestCase
 
         self::assertCount(1, $warnings);
         self::assertStringContainsString('984', $warnings[0]);
-        self::assertStringContainsString('najwyżej 18', $warnings[0]);
+        self::assertStringContainsString('najwyżej 32', $warnings[0]);
     }
 
     public function testMaloWatkowIPamieci(): void

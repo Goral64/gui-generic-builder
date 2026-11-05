@@ -1125,7 +1125,7 @@ if [ -f \"" . GUI_GENERIC . "_{$hash}/GUI-Generic.ino\" ]; then
 elif [ -f \"" . GUI_GENERIC . "_{$hash}/main.cpp\" ]; then
 	mv " . GUI_GENERIC . "_{$hash}/main.cpp " . GUI_GENERIC . "_{$hash}/GUI-Generic_{$hash}.ino
 fi
-" . CompileLimit::jobsShell(Settings::getInt('compile.jobs'), Settings::getInt('compile.max_total')) . "
+" . CompileLimit::jobsShell(Settings::getInt('compile.jobs'), DATA_DIR) . "
 arduino-cli compile --no-color --quiet --clean -e --jobs \${JOBS} " . ($ggLibs ? "--library \"$ggLibs\" " : '') . "--libraries \"" . GUI_GENERIC . "_{$hash}/libraries\" -b {$this->board}" . (str_starts_with(
                 $this->board,
                 'esp8266'
