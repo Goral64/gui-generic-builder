@@ -11,16 +11,16 @@
 <header class="panel-header">
     <span class="panel-title"><a href="/" class="panel-home">GUI-Generic Builder</a> — panel</span>
     <nav class="panel-nav">
-        <a href="{{ path('panel_status') }}" class="{{ app.request.attributes.get('_route') == 'panel_status' ? 'active' : '' }}">Stan</a>
-        <a href="{{ path('panel_settings') }}" class="{{ app.request.attributes.get('_route') starts with 'panel_settings' ? 'active' : '' }}">Ustawienia</a>
         <a href="{{ path('panel_monitoring') }}" class="{{ app.request.attributes.get('_route') starts with 'panel_monitoring' ? 'active' : '' }}">Monitoring</a>
         <a href="{{ path('panel_diagnostics') }}" class="{{ app.request.attributes.get('_route') starts with 'panel_diagnostics' ? 'active' : '' }}">Diagnostyka</a>
+        <a href="{{ path('panel_status') }}" class="{{ app.request.attributes.get('_route') == 'panel_status' ? 'active' : '' }}">Stan</a>
         <a href="{{ path('panel_schedule') }}" class="{{ app.request.attributes.get('_route') starts with 'panel_schedule' ? 'active' : '' }}">Harmonogram</a>
+        <a href="{{ path('panel_settings') }}" class="{{ app.request.attributes.get('_route') starts with 'panel_settings' ? 'active' : '' }}">Ustawienia</a>
         <a href="{{ path('panel_cores') }}" class="{{ app.request.attributes.get('_route') starts with 'panel_cores' ? 'active' : '' }}">Rdzenie Arduino</a>
         <a href="{{ path('panel_boards') }}" class="{{ app.request.attributes.get('_route') starts with 'panel_boards' ? 'active' : '' }}">Płytki</a>
+        <a href="{{ path('panel_build_config') }}" class="{{ app.request.attributes.get('_route') == 'panel_build_config' ? 'active' : '' }}">Konfiguracja budowy</a>
         <a href="{{ path('panel_accounts') }}" class="{{ app.request.attributes.get('_route') starts with 'panel_accounts' ? 'active' : '' }}">Konta</a>
         <a href="{{ path('panel_activity') }}" class="{{ app.request.attributes.get('_route') == 'panel_activity' ? 'active' : '' }}">Dziennik</a>
-        <a href="{{ path('panel_build_config') }}" class="{{ app.request.attributes.get('_route') == 'panel_build_config' ? 'active' : '' }}">Konfiguracja budowy</a>
     </nav>
     <span class="panel-user">
         {{ app.user ? app.user.displayName : '' }}

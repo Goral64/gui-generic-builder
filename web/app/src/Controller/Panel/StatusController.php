@@ -18,6 +18,7 @@ use App\Arduino\CoreInstaller;
 use App\Panel\PanelDiagnostics;
 use App\Repository\AdminActivityRepository;
 use App\Repository\AdminUserRepository;
+use App\Repository\ScheduleTaskStatusRepository;
 use App\Settings\SettingsProvider;
 use App\Sources\SourcesSync;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -39,11 +40,21 @@ class StatusController extends AbstractController
         private readonly SourcesSync $sources,
         private readonly EspWebToolsVersion $espWebTools,
         private readonly ModeVersions $modeVersions,
+        private readonly ScheduleTaskStatusRepository $statuses,
         private readonly AutoUpdate $autoUpdate,
         private readonly ServiceRestart $serviceRestart,
     ) {}
 
-    #[Route('', name: 'panel_status', methods: ['GET'])]
+    /**
+     * Strona startowa panelu — Monitoring (pierwsza zakładka).
+     */
+    #[Route('', name: 'panel_home', methods: ['GET'])]
+    public function home(): RedirectResponse
+    {
+        return $this->redirectToRoute('panel_monitoring');
+    }
+
+    #[Route('/stan', name: 'panel_status', methods: ['GET'])]
     public function index(): Response
     {
         return $this->render('panel/status.html.twig', [
@@ -61,6 +72,8 @@ class StatusController extends AbstractController
             'suplaDeviceVersions' => $this->sources->suplaDeviceVersions(),
             'sourceModes' => $this->sources->modes(),
             'updateRunnerAlive' => $this->autoUpdate->runnerAlive(),
+            'updateProgress' => $this->autoUpdate->progress(),
+            'updateRequested' => $this->statuses->get('builder_update')->getRequestedAt(),
             'restartPending' => $this->serviceRestart->pendingSince(),
         ]);
     }
@@ -79,6 +92,7 @@ class StatusController extends AbstractController
             'github-test' => $this->runGithubTest(),
             'maintenance' => $this->toggleMaintenance($request->request->getBoolean('enabled')),
             'sources-sync' => $this->requestSourcesSync(),
+            'builder-update' => $this->requestBuilderUpdate(),
             'services-restart' => $this->requestServicesRestart(),
             default => $this->addFlash('error', 'Nieznana akcja.'),
         };
@@ -105,6 +119,18 @@ class StatusController extends AbstractController
         $this->sources->request($this->activity->currentActor());
         $this->activity->log('panel.sources_sync');
         $this->addFlash('success', 'Zlecono synchronizację źródeł — automation wykona ją w ciągu minuty. Wynik pojawi się na tej stronie.');
+    }
+
+    /**
+     * To samo co „Uruchom teraz” zadania builder_update w harmonogramie: zlecenie dla deploy/auto-update.sh na hoście.
+     */
+    private function requestBuilderUpdate(): void
+    {
+        $status = $this->statuses->get('builder_update');
+        $status->request($this->activity->currentActor());
+        $this->statuses->save($status);
+        $this->activity->log('panel.schedule_run', 'builder_update');
+        $this->addFlash('success', 'Zlecono aktualizację buildera — scheduler przekaże ją skryptowi na serwerze w ciągu minuty. Postęp i wynik: Harmonogram.');
     }
 
     /**

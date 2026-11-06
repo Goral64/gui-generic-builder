@@ -121,6 +121,10 @@
                 <input type="hidden" name="_token" value="{{ csrf_token('panel_action') }}">
                 <button type="submit">Sprawdź dostęp do GitHuba</button>
             </form>
+            <form method="post" action="{{ path('panel_action', {action: 'builder-update'}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('panel_action') }}">
+                <button type="submit" data-confirm="Zaktualizować builder z GitHuba? Wdrożenie zatrzyma na chwilę kolejkę kompilacji (jak „Uruchom teraz” zadania builder_update).">Aktualizuj builder</button>
+            </form>
             <form method="post" action="{{ path('panel_action', {action: 'services-restart'}) }}">
                 <input type="hidden" name="_token" value="{{ csrf_token('panel_action') }}">
                 <button type="submit" class="danger" data-confirm="Zrestartować usługi kompilacji (arduino-cli, platformio, automation, scheduler)? Trwające kompilacje zostaną przerwane i wrócą do kolejki.">Restartuj usługi kompilacji</button>
@@ -135,6 +139,19 @@
             </form>
         </div>
         <p class="muted">Przerwa techniczna jest {{ maintenance ? 'włączona' : 'wyłączona' }}. Panel działa również w jej trakcie.</p>
+        <p class="muted">
+            Aktualizacja buildera:
+            {% if updateProgress %}
+                {{ updateProgress.state == 'waiting' ? 'czeka na skrypt na serwerze' : (updateProgress.state == 'running' ? 'w toku' : 'zakończona, wynik zapisze scheduler') }}
+                (od {{ updateProgress.since|date('H:i:s') }}).
+            {% elseif updateRequested %}
+                zlecona {{ updateRequested|date('Y-m-d H:i:s') }}, scheduler przekaże ją w ciągu minuty.
+            {% else %}
+                brak zlecenia.
+            {% endif %}
+            {% if not updateRunnerAlive %}<strong class="error">Skrypt na serwerze nie działa — zlecenie skończy się błędem.</strong>{% endif %}
+            Szczegóły i dziennik: <a href="{{ path('panel_schedule') }}">Harmonogram</a>.
+        </p>
         <p class="muted">
             Restart usług kompilacji:
             {% if restartPending %}
