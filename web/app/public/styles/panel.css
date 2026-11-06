@@ -263,3 +263,4 @@ nav.tabs a.tab .muted { font-weight: normal; font-size: 12px; }
 
 /* Zgłoszenia konwertera — opis i wynik konwersji */
 pre.converter-feedback { white-space: pre-wrap; font-size: 12px; max-height: 480px; overflow: auto; background: #f6f7f9; padding: 8px; margin: 0; }
+.diag-args { font-family: monospace; font-size: 11px; word-break: break-all; }

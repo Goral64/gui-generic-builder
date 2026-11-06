@@ -20,6 +20,8 @@ final class ResourceCheck
 {
     /** Procesów kompilatora może być najwyżej tyle razy więcej, niż wynika z ustawień (zapas na krótkie nakładanie) */
     private const COMPILERS_MARGIN = 2;
+    /** Zombie w kontenerach kompilacji — proces główny kontenera je sprząta, więc kilka chwilowo jest normalne */
+    private const ZOMBIES_MAX = 50;
     private const THREADS_PERCENT = 80;
     private const MEMORY_FREE_PERCENT = 10;
 
@@ -35,7 +37,7 @@ final class ResourceCheck
     }
 
     /**
-     * @param array{cpus: int, load: list<float>, memTotal: int, memAvailable: int, threads: int, threadsMax: int, compilers: int} $system
+     * @param array{cpus: int, load: list<float>, memTotal: int, memAvailable: int, threads: int, threadsMax: int, compilers: int, zombies: int} $system
      *
      * @return list<string>
      */
@@ -46,6 +48,10 @@ final class ResourceCheck
         if ($system['compilers'] > $expected) {
             $warnings[] = "Procesów kompilatora (cc1plus) jest {$system['compilers']}, a przy obecnych ustawieniach powinno być "
                 . "najwyżej {$expected} — prawdopodobnie zostają po przerwanych kompilacjach. Pomoże restart usług kompilacji (strona Stan).";
+        }
+        if ($system['zombies'] > self::ZOMBIES_MAX) {
+            $warnings[] = "Niesprzątniętych procesów (zombie) w kontenerach kompilacji jest {$system['zombies']} — kontener działa "
+                . 'bez procesu głównego, który je sprząta (stara konfiguracja). Pomoże restart usług kompilacji (strona Stan).';
         }
         if ($system['threadsMax'] > 0 && $system['threads'] * 100 > $system['threadsMax'] * self::THREADS_PERCENT) {
             $warnings[] = "Wątków na serwerze jest {$system['threads']} z dopuszczalnych {$system['threadsMax']} — "

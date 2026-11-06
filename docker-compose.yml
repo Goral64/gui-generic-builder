@@ -60,6 +60,9 @@ services:
         ESP32_VERSION: ${ESP32_VERSION}
     container_name: ${COMPOSE_PROJECT_NAME}_arduino_cli
     restart: unless-stopped
+    # Proces główny sprząta osierocone procesy kompilacji (tail -f z obrazu tego nie robi — po każdej przerwanej
+    # kompilacji zostawały zombie i zajmowały limit procesów). Bez docker-init, bo Docker ze snapa może go nie mieć
+    command: ["bash", "-c", "trap 'exit 0' TERM; while :; do sleep 3600 & wait $$!; done"]
     pids_limit: 2048
     # Kompilacje ustępują reszcie serwera: mała waga procesora (przy braku procesora najpierw ssh, cron, web, baza;
     # wolny procesor wykorzystują w całości), przy braku pamięci jądro zabija najpierw kompilator. Twarde limity
@@ -87,6 +90,8 @@ services:
     build: ./platformio
     container_name: ${COMPOSE_PROJECT_NAME}_platformio
     restart: unless-stopped
+    # Jak arduino-cli
+    command: ["bash", "-c", "trap 'exit 0' TERM; while :; do sleep 3600 & wait $$!; done"]
     pids_limit: 2048
     # Jak arduino-cli
     cpu_shares: 128

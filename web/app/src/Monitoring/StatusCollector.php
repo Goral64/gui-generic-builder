@@ -80,9 +80,9 @@ final class StatusCollector
 
     /**
      * Zasoby serwera: rdzenie, obciążenie, pamięć, liczba wątków (cały serwer, z /proc — w kontenerze bez lxcfs to
-     * wartości hosta) i liczba procesów kompilatora (cc1plus) w kontenerach kompilacji tego buildera.
+     * wartości hosta) i liczba procesów kompilatora (cc1plus) oraz zombie w kontenerach kompilacji tego buildera.
      *
-     * @return array{cpus: int, load: list<float>, memTotal: int, memAvailable: int, threads: int, threadsMax: int, compilers: int}
+     * @return array{cpus: int, load: list<float>, memTotal: int, memAvailable: int, threads: int, threadsMax: int, compilers: int, zombies: int}
      */
     public function system(): array
     {
@@ -104,10 +104,15 @@ final class StatusCollector
         $threadsMax = (int) trim((string) @file_get_contents('/proc/sys/kernel/threads-max'));
         $pidMax = (int) trim((string) @file_get_contents('/proc/sys/kernel/pid_max'));
 
+        // Działające cc1plus osobno od zombie (procesy zakończone, których nikt nie sprzątnął — każdy zajmuje miejsce
+        // w limicie procesów kontenera i serwera)
         $compilers = 0;
+        $zombies = 0;
         foreach (['arduino_cli', 'platformio'] as $service) {
             if (($this->dockerPrefix ?? '') !== '') {
-                $compilers += substr_count($this->run(['docker', 'exec', $this->dockerPrefix . '_' . $service, 'ps', '-eo', 'comm']), "cc1plus\n");
+                $ps = $this->run(['docker', 'exec', $this->dockerPrefix . '_' . $service, 'ps', '-eo', 'stat=,comm=']);
+                $compilers += preg_match_all('#^\s*[^Z\s]\S*\s+cc1plus$#m', $ps);
+                $zombies += preg_match_all('#^\s*Z#m', $ps);
             }
         }
 
@@ -119,6 +124,7 @@ final class StatusCollector
             'threads' => $threads,
             'threadsMax' => $pidMax > 0 && $threadsMax > 0 ? min($threadsMax, $pidMax) : max($threadsMax, $pidMax),
             'compilers' => $compilers,
+            'zombies' => $zombies,
         ];
     }
 

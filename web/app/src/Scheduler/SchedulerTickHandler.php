@@ -13,6 +13,7 @@ namespace App\Scheduler;
 use App\Arduino\CoreInstaller;
 use App\Deploy\AutoUpdate;
 use App\Deploy\ServiceRestart;
+use App\Monitoring\CompilerDiagnostics;
 use App\Monitoring\ResourceCheck;
 use App\Monitoring\StatusCollector;
 use App\Monitoring\StatusStore;
@@ -50,6 +51,7 @@ final class SchedulerTickHandler
         private readonly ActivityLogger $activity,
         private readonly AdminNotifier $notifier,
         private readonly ResourceCheck $resourceCheck,
+        private readonly CompilerDiagnostics $diagnostics,
     ) {}
 
     public function __invoke(SchedulerTick $message): void
@@ -58,6 +60,7 @@ final class SchedulerTickHandler
         $this->state->reset();
         $this->compileLimit->write();
         $this->writeStatus();
+        $this->writeDiagnostics();
         $this->recordUpdateResult();
         $this->recordRestartResult();
 
@@ -134,6 +137,18 @@ final class SchedulerTickHandler
             ($result['ok'] ? 'Restart usług kompilacji: ' : 'Błąd restartu usług kompilacji: ') . $details,
             "Zlecenie: " . ($result['id'] !== '' ? $result['id'] : '—') . "\nZlecił: {$result['actor']}\n\n{$result['log']}",
         );
+    }
+
+    /**
+     * Procesy w kontenerach kompilacji dla strony Diagnostyka w panelu.
+     */
+    private function writeDiagnostics(): void
+    {
+        try {
+            $this->diagnostics->collect();
+        } catch (\Throwable) {
+            // Jak stan usług — informacja pomocnicza
+        }
     }
 
     /**
