@@ -48,9 +48,12 @@ final class CompilerDiagnostics
     /** Próbki co minutę z ostatniej doby */
     private const HISTORY_MAX = 1440;
 
-    /** Liczniki cgroup v2 kontenera (przy cgroup v1 pliki leżą gdzie indziej — wtedy widać tylko /proc/self/cgroup) */
+    /** Liczniki cgroup kontenera: v2 (pliki wprost w /sys/fs/cgroup) albo v1 (podkatalogi kontrolerów, np. Docker ze snapa) */
     private const CGROUP_SCRIPT = 'for f in pids.current pids.max pids.events memory.current memory.peak memory.max '
-        . 'memory.events cpu.max cpu.stat; do [ -f /sys/fs/cgroup/$f ] && echo "== $f" && cat /sys/fs/cgroup/$f; done; '
+        . 'memory.events cpu.max cpu.stat pids/pids.current pids/pids.max pids/pids.events memory/memory.usage_in_bytes '
+        . 'memory/memory.max_usage_in_bytes memory/memory.limit_in_bytes memory/memory.failcnt memory/memory.oom_control '
+        . 'cpu/cpu.cfs_quota_us cpu/cpu.cfs_period_us cpu/cpu.shares cpu/cpu.stat; '
+        . 'do [ -f /sys/fs/cgroup/$f ] && echo "== $f" && cat /sys/fs/cgroup/$f; done; '
         . 'echo "== /proc/self/cgroup"; cat /proc/self/cgroup; echo "== limit procesów"; grep -i "max processes" /proc/self/limits; true';
 
     public function __construct(
