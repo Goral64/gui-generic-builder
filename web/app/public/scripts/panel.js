@@ -154,7 +154,8 @@ document.addEventListener('click', function (event) {
 			tekst('mon-cpu', system.cpus + ' rdzeni, obciążenie ' + system.load.map(function (l) { return l.toFixed(2); }).join(' / '));
 			tekst('mon-mem', rozmiar(system.memAvailable) + ' wolne z ' + rozmiar(system.memTotal));
 			tekst('mon-procs', 'wątki na serwerze: ' + system.threads + (system.threadsMax ? ' z ' + system.threadsMax : '')
-				+ ' · kompilator (cc1plus) w tym builderze: ' + system.compilers);
+				+ ' · kompilator (cc1plus) w tym builderze: ' + system.compilers
+				+ (system.zombies !== undefined ? ' · zombie: ' + system.zombies : ''));
 		}
 		const ostrzezenia = document.getElementById('mon-warnings');
 		if (ostrzezenia) {

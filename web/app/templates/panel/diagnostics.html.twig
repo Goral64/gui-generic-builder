@@ -1,0 +1,87 @@
+{% extends 'panel/layout.html.twig' %}
+
+{% block title %}Diagnostyka{% endblock %}
+{% block heading %}Diagnostyka kontenerów kompilacji{% endblock %}
+
+{% macro czas(s) %}{% if s >= 86400 %}{{ (s // 86400) }} d {{ (s % 86400) // 3600 }} h{% elseif s >= 3600 %}{{ s // 3600 }} h {{ (s % 3600) // 60 }} min{% elseif s >= 60 %}{{ s // 60 }} min{% else %}{{ s }} s{% endif %}{% endmacro %}
+
+{% block content %}
+    {% import _self as m %}
+    <p class="muted">
+        Zbiera scheduler co minutę{% if updatedAt %}, ostatnio {{ updatedAt|date('Y-m-d H:i:s') }}{% endif %}.
+        Odśwież stronę, żeby zobaczyć nowy stan. Pełne dane: <a href="{{ path('panel_diagnostics_data') }}">JSON</a>.
+        „Osierocony” — rodzicem jest proces główny kontenera (PID 1); zombie to proces zakończony, którego nikt nie sprzątnął.
+    </p>
+
+    {% if containers is empty %}
+        <div class="flash flash-info">Brak danych — scheduler jeszcze ich nie zebrał.</div>
+    {% endif %}
+
+    <section class="card">
+        <h2>Zmiany liczników (ostatnia doba, najnowsze na górze)</h2>
+        <table class="list">
+            <thead>
+                <tr>
+                    <th>Czas</th>
+                    {% for service in services %}<th>{{ service }}: kompilacje / cc1plus / zombie / procesy</th>{% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+            {% for sample in changes %}
+                <tr>
+                    <td>{{ sample.t|date('Y-m-d H:i') }}</td>
+                    {% for service in services %}
+                        {% set c = sample[service] ?? null %}
+                        <td>{% if c %}{{ c.jobs }} / {{ c.cc1plus }} / {{ c.zombies }} / {{ c.procs }}{% else %}—{% endif %}</td>
+                    {% endfor %}
+                </tr>
+            {% else %}
+                <tr><td colspan="{{ services|length + 1 }}">Brak próbek.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </section>
+
+    {% for service, c in containers %}
+        <section class="card">
+            <h2>{{ c.name }}{% if not c.available %} <span class="muted">— brak odpowiedzi kontenera</span>{% endif %}</h2>
+
+            <h3>Procesy według polecenia</h3>
+            <table class="list">
+                <thead><tr><th>Polecenie</th><th>Stan</th><th>Ile</th><th>Osieroconych</th><th>Najstarszy</th><th>Pamięć</th></tr></thead>
+                <tbody>
+                {% for g in c.summary %}
+                    <tr>
+                        <td>{{ g.comm }}</td>
+                        <td>{{ g.zombie ? 'zombie' : 'działa' }}</td>
+                        <td>{{ g.count }}</td>
+                        <td>{{ g.orphans }}</td>
+                        <td>{{ m.czas(g.oldest) }}</td>
+                        <td>{{ (g.rssKb / 1024)|round }} MB</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+
+            <h3>Liczniki cgroup</h3>
+            <pre class="converter-feedback">{{ c.cgroup ?: '—' }}</pre>
+
+            <h3>Lista procesów ({{ c.rows|length }}{% if c.rowsTotal > c.rows|length %} z {{ c.rowsTotal }}{% endif %}, od najstarszych)</h3>
+            <table class="list">
+                <thead><tr><th>PID</th><th>Rodzic</th><th>Stan</th><th>Wiek</th><th>Pamięć</th><th>Polecenie</th></tr></thead>
+                <tbody>
+                {% for r in c.rows %}
+                    <tr>
+                        <td>{{ r.pid }}</td>
+                        <td>{{ r.ppid }}</td>
+                        <td>{{ r.stat }}</td>
+                        <td>{{ m.czas(r.seconds) }}</td>
+                        <td>{{ (r.rssKb / 1024)|round }} MB</td>
+                        <td class="diag-args">{{ r.args }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    {% endfor %}
+{% endblock %}

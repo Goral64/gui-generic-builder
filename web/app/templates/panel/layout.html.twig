@@ -14,6 +14,7 @@
         <a href="{{ path('panel_status') }}" class="{{ app.request.attributes.get('_route') == 'panel_status' ? 'active' : '' }}">Stan</a>
         <a href="{{ path('panel_settings') }}" class="{{ app.request.attributes.get('_route') starts with 'panel_settings' ? 'active' : '' }}">Ustawienia</a>
         <a href="{{ path('panel_monitoring') }}" class="{{ app.request.attributes.get('_route') starts with 'panel_monitoring' ? 'active' : '' }}">Monitoring</a>
+        <a href="{{ path('panel_diagnostics') }}" class="{{ app.request.attributes.get('_route') starts with 'panel_diagnostics' ? 'active' : '' }}">Diagnostyka</a>
         <a href="{{ path('panel_schedule') }}" class="{{ app.request.attributes.get('_route') starts with 'panel_schedule' ? 'active' : '' }}">Harmonogram</a>
         <a href="{{ path('panel_cores') }}" class="{{ app.request.attributes.get('_route') starts with 'panel_cores' ? 'active' : '' }}">Rdzenie Arduino</a>
         <a href="{{ path('panel_boards') }}" class="{{ app.request.attributes.get('_route') starts with 'panel_boards' ? 'active' : '' }}">Płytki</a>

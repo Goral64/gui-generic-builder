@@ -10,12 +10,12 @@ use PHPUnit\Framework\TestCase;
 final class ResourceCheckTest extends TestCase
 {
     /**
-     * @return array{cpus: int, load: list<float>, memTotal: int, memAvailable: int, threads: int, threadsMax: int, compilers: int}
+     * @return array{cpus: int, load: list<float>, memTotal: int, memAvailable: int, threads: int, threadsMax: int, compilers: int, zombies: int}
      */
-    private function system(int $compilers = 0, int $threads = 1000, int $memAvailable = 8 << 30): array
+    private function system(int $compilers = 0, int $zombies = 0, int $threads = 1000, int $memAvailable = 8 << 30): array
     {
         return ['cpus' => 16, 'load' => [1.0, 1.0, 1.0], 'memTotal' => 32 << 30, 'memAvailable' => $memAvailable,
-            'threads' => $threads, 'threadsMax' => 100000, 'compilers' => $compilers];
+            'threads' => $threads, 'threadsMax' => 100000, 'compilers' => $compilers, 'zombies' => $zombies];
     }
 
     public function testLiczbaProcesowJakWSkrypcieKompilacji(): void
@@ -38,6 +38,15 @@ final class ResourceCheckTest extends TestCase
         self::assertCount(1, $warnings);
         self::assertStringContainsString('984', $warnings[0]);
         self::assertStringContainsString('najwyżej 32', $warnings[0]);
+    }
+
+    public function testZombieWKontenerachKompilacji(): void
+    {
+        self::assertSame([], (new ResourceCheck())->warnings($this->system(zombies: 3), 0, 3, 5));
+        $warnings = (new ResourceCheck())->warnings($this->system(zombies: 700), 0, 3, 5);
+
+        self::assertCount(1, $warnings);
+        self::assertStringContainsString('700', $warnings[0]);
     }
 
     public function testMaloWatkowIPamieci(): void
