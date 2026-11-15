@@ -107,8 +107,12 @@ def environment(env_name, env_flags, fqbn, order_flags, version, options_hash, h
         size = options['FlashSize'].upper().rstrip('B') + 'B'
         lines.append(f'board_build.flash_size = {size}')
         lines.append(f'board_upload.flash_size = {size}')
-    lines.append('build_flags =')
     zigbee = options.get('ZigbeeMode', '').startswith('zczr')
+    if not zigbee and 'ZIGBEE' in env_name.upper():
+        # Środowisko Zigbee firmware (jedyne dla ESP32-C6) dołącza bibliotekę Zigbee; zamówienie bez Zigbee nie ma
+        # jej zależności i nie przechodzi linkowania — biblioteka pomijana jak w pozostałych środowiskach
+        lines.append('lib_ignore = Zigbee')
+    lines.append('build_flags =')
     lines += ['    ' + flag for flag in build_flags(env_flags, order_flags, version, options_hash, host, zigbee)]
     return lines
 

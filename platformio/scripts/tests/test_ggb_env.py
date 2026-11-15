@@ -89,6 +89,25 @@ class EnvironmentTest(unittest.TestCase):
         self.assertIn('board_upload.flash_size = 8MB', lines)
         self.assertIn('    -D ZIGBEE_MODE_ZCZR', lines)
 
+    def test_zamowienie_bez_zigbee_w_srodowisku_zigbee_pomija_biblioteke(self):
+        lines = ggb_env.environment('GUI-Generic-NX-ESP32C6-ZIGBEE-4MB', ESP32_FLAGS,
+                                    'esp32:esp32:esp32c6:PartitionScheme=min_spiffs', '-DSUPLA_RELAY', 'v', 'h',
+                                    boards_txt='esp32c6.menu.PartitionScheme.min_spiffs.build.partitions=min_spiffs\n')
+        self.assertIn('lib_ignore = Zigbee', lines)
+        self.assertLess(lines.index('lib_ignore = Zigbee'), lines.index('build_flags ='))
+        self.assertNotIn('    -D ZIGBEE_MODE_ZCZR', lines)
+
+    def test_zamowienie_zigbee_zostawia_biblioteke(self):
+        lines = ggb_env.environment('GUI-Generic-NX-ESP32C6-ZIGBEE-4MB', ESP32_FLAGS,
+                                    'esp32:esp32:esp32c6:ZigbeeMode=zczr', '-DSUPLA_ZIGBEE', 'v', 'h',
+                                    partitions='partitions/zigbee_zczr_4mb.csv')
+        self.assertNotIn('lib_ignore = Zigbee', lines)
+        self.assertIn('    -D ZIGBEE_MODE_ZCZR', lines)
+
+    def test_srodowisko_bez_zigbee_bez_zmian(self):
+        lines = ggb_env.environment('GUI-Generic-NX-ESP32', ESP32_FLAGS, 'esp32:esp32:d32', '-DSUPLA_RELAY', 'v', 'h')
+        self.assertNotIn('lib_ignore = Zigbee', lines)
+
     def test_flagi_na_koncu_sekcji(self):
         lines = ggb_env.environment('E', [], 'esp32:esp32:esp32s3', '-DSUPLA_RELAY', 'v', 'h')
         index = lines.index('build_flags =')

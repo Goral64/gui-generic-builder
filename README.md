@@ -11,6 +11,7 @@ a builder kompiluje dla niego gotowy plik `.bin` i pozwala wgrać go wprost z pr
 2. **Zlecenie kompilacji** — po wysłaniu formularza powstaje plik zlecenia w katalogu danych; kolejkę obsługuje
    usługa `automation` (cron co minutę, kilka zleceń równolegle).
 3. **Kompilacja** — wykonuje ją `arduino-cli` w osobnym kontenerze, z zainstalowanymi rdzeniami ESP8266 i ESP32.
+   W nowej wersji można w formularzu wybrać zamiast niego PlatformIO.
 4. **Wynik** — gotowy firmware trafia do katalogu danych, a użytkownik dostaje odnośnik do pobrania,
    adres do aktualizacji OTA oraz przycisk instalacji przez [ESP Web Tools](https://esphome.github.io/esp-web-tools/)
    (Web Serial — wymaga przeglądarki opartej na Chromium i połączenia HTTPS albo adresu `localhost`).
@@ -52,7 +53,7 @@ Docker Compose, z własnymi portami, katalogiem danych i bazą.
 | `automation` | kolejka kompilacji (cron) |
 | `scheduler` | harmonogram zadań Symfony: synchronizacja źródeł, porządki, kopie zapasowe |
 | `init` | jednorazowe przygotowanie katalogu danych przy starcie |
-| `platformio` | alternatywny kompilator (przygotowany, nieużywany) |
+| `platformio` | drugi kompilator (PlatformIO z platformą pioarduino), do wyboru w formularzu nowej wersji |
 
 Konfiguracja dzieli się na dwie części: **budowa i start kontenerów** (plik `.env` — porty, hasła bazy, klucz
 szyfrowania) oraz **ustawienia runtime** (baza danych, zmieniane w panelu: repozytoria GUI-Generic, poczta,
@@ -83,6 +84,13 @@ Skrypt przeprowadzi przez wszystkie kroki:
 
 Po instalacji strona odpowiada pod `http://<adres>:<port>/`, a panel pod `/set-panel`.
 W panelu zostaje uzupełnić pocztę (powiadomienia o błędach kompilacji) i — opcjonalnie — reCAPTCHA.
+
+### PlatformIO (nowa wersja)
+
+Domyślnie kompiluje Arduino CLI. PlatformIO włącza się w panelu osobno dla każdego trybu (ustawienia
+`compile.platformio_*`) — wtedy w formularzu pojawia się wybór kompilatora. Pakiety PlatformIO (ok. 10 GB)
+pobiera harmonogram po pierwszym uruchomieniu; ich stan widać w panelu na stronie rdzeni.
+Zamówienie skompilowane przez PlatformIO ma własny GUID, więc nie miesza się z zamówieniami Arduino.
 
 ### reCAPTCHA jest opcjonalna
 
@@ -141,7 +149,7 @@ db/            obraz MariaDB
 deploy/        wdrożenia: deploy.sh (na serwerze) i remote.sh (przez SSH)
 esp-web-tools/ submoduł ze źródłami ESP Web Tools (fork)
 init/          przygotowanie katalogu danych
-platformio/    alternatywny kompilator
+platformio/    drugi kompilator (PlatformIO)
 tools/         narzędzia pomocnicze (budowanie ESP Web Tools)
 web/app/       aplikacja Symfony (src, templates, public, tests)
 ggb.sh         zarządzanie instalacją
@@ -196,7 +204,7 @@ stan zadań harmonogramu.
 Kod buildera jest udostępniony na licencji MIT (plik `LICENSE`). Elementy pochodzące z innych projektów
 zachowują swoje licencje:
 
-- ESP Web Tools (`web/app/public/esp-web-tools/`, `web/app/public/installer*/`, submoduł `esp-web-tools/`)
+- ESP Web Tools (`web/app/public/esp-web-tools/`, submoduł `esp-web-tools/`)
   — Apache-2.0,
 - style strony konfiguracyjnej z biblioteki supla-device (`web/app/public/styles/sdg.css`) — GPL-2.0.
 
