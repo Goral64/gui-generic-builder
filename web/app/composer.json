@@ -1,35 +1,36 @@
 {
 	"name" : "goral64/gui-generic-builder",
-	"description": "Project for generic GUI builder.",
+	"description": "Builder firmware GUI-Generic dla ESP8266 i ESP32 — kompilacja na zamówienie z przeglądarki.",
 	"type": "project",
 	"license": "MIT",
-	"version": "1.0.0",
 	"authors": [
 		{
-			"name": "Goral64",
-			"email": "goral64@gmail.com"
+			"name": "Goral64"
 		}
 	],
 	"minimum-stability": "stable",
 	"prefer-stable": true,
 	"require": {
 		"php": "^8.4",
+		"doctrine/doctrine-bundle": "^3.4",
+		"doctrine/doctrine-migrations-bundle": "^4.0",
 		"doctrine/migrations": "^3.9",
+		"doctrine/orm": "^3.8",
 		"dragonmantank/cron-expression": "^3.4",
 		"monolog/monolog": "^3.4",
 		"symfony/dotenv": "7.4.*",
 		"symfony/expression-language": "7.4.*",
+		"symfony/flex": "^2.4",
 		"symfony/framework-bundle": "7.4.*",
-		"symfony/mailer": "^8.0",
+		"symfony/mailer": "7.4.*",
 		"symfony/messenger": "7.4.*",
 		"symfony/options-resolver": "7.4.*",
-		"symfony/orm-pack": "^2.7",
 		"symfony/process": "7.4.*",
 		"symfony/runtime": "7.4.*",
 		"symfony/scheduler": "7.4.*",
 		"symfony/security-bundle": "7.4.*",
 		"symfony/security-csrf": "7.4.*",
-		"symfony/twig-bundle": "^8.0",
+		"symfony/twig-bundle": "7.4.*",
 		"symfony/yaml": "7.4.*"
 	},
 	"autoload" : {
@@ -64,7 +65,8 @@
 		},
 		"sort-packages": true,
 		"allow-plugins": {
-			"symfony/runtime": true
+			"symfony/runtime": true,
+			"symfony/flex": true
 		}
 	}
 }

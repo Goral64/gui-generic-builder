@@ -58,6 +58,9 @@ jobs:
       - name: Instalacja zależności (composer install)
         run: composer install --no-interaction --no-progress --prefer-dist
 
+      - name: Znane podatności w zależnościach (composer audit)
+        run: composer audit --no-interaction
+
       - name: Testy jednostkowe (PHPUnit)
         run: vendor/bin/phpunit
 
