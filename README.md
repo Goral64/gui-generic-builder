@@ -182,7 +182,7 @@ stan zadań harmonogramu.
 ## Licencja
 
 Kod buildera jest udostępniony na licencji MIT (plik `LICENSE`). ESP Web Tools (`web/app/public/esp-web-tools/`,
-`web/app/public/installer*/`, submoduł `esp-web-tools/`) zachowuje swoją licencję Apache-2.0.
+submoduł `esp-web-tools/`) zachowuje swoją licencję Apache-2.0.
 
 Firmware kompilowany przez builder powstaje ze źródeł GUI-Generic i biblioteki supla-device i podlega
 ich licencjom.
