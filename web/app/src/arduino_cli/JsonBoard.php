@@ -2,11 +2,10 @@
 
 namespace arduino_cli;
 
-use page\Html;
+use App\View\Fragments;
 
 use function array_keys;
 use function array_merge;
-use function array_splice;
 use function ceil;
 use function max;
 use function array_unique;
@@ -18,7 +17,6 @@ use function json_decode;
 use function json_encode;
 use function is_object;
 use function is_string;
-use function nl2br;
 use function preg_replace;
 use function sprintf;
 use function strtoupper;
@@ -51,8 +49,9 @@ class JsonBoard
     ];
     protected $format = null;
     protected $cpu = null;
-    protected $errors = "";
-    protected $success = "";
+    protected string $errors = "";
+    protected string $success = "";
+    /** @var list<array<string, mixed>> pozycje szablonu fragment/details */
     protected array $details = [];
     protected object $definition;
     protected array $options = [];
@@ -100,19 +99,19 @@ class JsonBoard
         if(is_object($definition)) {
             $this->definition = $definition;
             if($this->checkBoard()) {
-                $this->success = F('json_board.title');
+                $this->success = T('json_board.title');
             }
             else {
-                $this->errors = F('json_board.invalid');
+                $this->errors = T('json_board.invalid');
             }
         }
         else {
-            $this->errors = F('json_board.invalid_json');
+            $this->errors = T('json_board.invalid_json');
         }
         if(!empty($this->success)) {
             $result = [
-                "success" => Html::span($this->success, "style='color:green;'"),
-                "details" => Html::span(nl2br(implode("", $this->details)), "style='font-size:15px;'"),
+                "success" => Fragments::message(Fragments::OK, $this->success),
+                "details" => Fragments::details($this->details),
                 "options" => $this->options,
                 "cpu" => json_decode(Board::getBoardCpu($this->cpu, true)),
                 "cpuFreq" => json_decode(Board::getCpuFrequency($this->cpu, true)),
@@ -124,8 +123,8 @@ class JsonBoard
         }
         elseif(!empty($this->errors)) {
             $result = [
-                "error" => Html::span($this->errors, "style='color:red;'"),
-                "details" => Html::span(nl2br(implode("", $this->details)), "style='font-size:15px;'"),
+                "error" => Fragments::message(Fragments::ERROR, $this->errors),
+                "details" => Fragments::details($this->details),
             ];
         }
         return $result;
@@ -136,7 +135,7 @@ class JsonBoard
         $result = true;
         $format = '';
         if(!isset($this->definition->NAME) || !isset($this->definition->GPIO)) {
-            $this->details[] = F('json_board.missing_params');
+            $this->details[] = self::text(T('json_board.missing_params'));
             return false;
         }
         $addedFlag = false;
@@ -148,7 +147,7 @@ class JsonBoard
         }
         $this->format = $this->getFormatByGpio($this->definition->GPIO);
         if(is_null($this->format)) {
-            $this->details[] = F('json_board.invalid_gpio');
+            $this->details[] = self::text(T('json_board.invalid_gpio'));
             return false;
         }
         if(isset($this->definition->BTNADC) || isset($this->definition->COND) || !isset($this->definition->FLAG) || !isset($this->definition->BASE) || $addedFlag) {
@@ -159,20 +158,21 @@ class JsonBoard
         if(isset($this->definition->CPU)) {
             $cpuField = self::cpuFromField($this->definition->CPU);
             if($cpuField === null) {
-                $this->details[] = F('json_board.unknown_cpu', ['cpu' => is_string($this->definition->CPU) ? $this->definition->CPU : (string) json_encode($this->definition->CPU)]);
+                $this->details[] = self::text(T('json_board.unknown_cpu', ['cpu' => is_string($this->definition->CPU) ? $this->definition->CPU : (string) json_encode($this->definition->CPU)]));
                 return false;
             }
             if(!in_array($gpioCount, self::CPU_LENGTHS[$cpuField], true)) {
-                $this->details[] = F('json_board.cpu_mismatch', ['cpu' => $cpuField, 'count' => $gpioCount]);
+                $this->details[] = self::text(T('json_board.cpu_mismatch', ['cpu' => $cpuField, 'count' => $gpioCount]));
                 return false;
             }
         }
         $this->cpu = $this->getCpuByDefinition($this->definition);
-        $this->details[] = F('json_board.name') . ": " . Html::b($this->definition->NAME) . "\n";
-        $this->details[] = F('json_board.format') . ": " . F($format) . "\n";
-        $this->details[] = "CPU: " . Html::b($this->cpu) . "\n";
+        $name = $this->definition->NAME;
+        $this->details[] = self::field(T('json_board.name'), is_scalar($name) ? (string) $name : (string) json_encode($name));
+        $this->details[] = self::text(T('json_board.format') . ": " . T($format) . "\n");
+        $this->details[] = self::field("CPU", self::scalar($this->cpu));
         if($gpioCount == 36 && !isset($this->definition->CPU)) {
-            $this->details[] = F('json_board.esp32_assumed') . "\n";
+            $this->details[] = self::text(T('json_board.esp32_assumed') . "\n");
         }
         if(isset($this->definition->FLASH) && $this->definition->FLASH) {
             if((new FlashSizes())->validFlashSize("eesz=" . $this->definition->FLASH)) {
@@ -182,7 +182,7 @@ class JsonBoard
                 $this->flashSize = "PartitionScheme=" . $this->definition->FLASH;
             }
             if($this->flashSize) {
-                $this->details[] = "Flash Size: " . Html::b(FlashSizes::getSizeName($this->flashSize)) . "\n";
+                $this->details[] = self::field("Flash Size", self::scalar(FlashSizes::getSizeName($this->flashSize)));
             }
         }
 
@@ -190,6 +190,7 @@ class JsonBoard
         $gpioCells = [];
         GPIO::init();
         foreach($this->definition->GPIO as $i => $gpio) {
+            $note = null;
             if($i == 13 && !in_array($this->cpu, [CPU::ESP32, CPU::ESP32C3, CPU::ESP32C5, CPU::ESP32C6, CPU::ESP32S2, CPU::ESP32S3])) {
                 $function = GPIO::A0[$this->format][$gpio] ?? $gpio;
                 if($gpio > 0 && $gpio != 15) {
@@ -215,19 +216,19 @@ class JsonBoard
                     }
                     else {
                         $result = false;
-                        $function .= " <em style='color:red;'>(" . F('json_board.unsupported') . "!)</em>";
+                        $note = T('json_board.unsupported') . "!";
                     }
                 }
                 else {
                     $result = false;
-                    $function .= " <em style='color:red;'>(" . F('json_board.unsupported') . "!!!)</em>";
+                    $note = T('json_board.unsupported') . "!!!";
                 }
             }
-            $gpioCells[] = [GPIO::NAME[$this->cpu][$i], $function];
+            $gpioCells[] = [GPIO::NAME[$this->cpu][$i], $function, $note];
         }
         if(count($this->definition->GPIO) == 13) {
             if(isset($this->definition->FLAG)) {
-                $gpioCells[] = [GPIO::NAME[$this->cpu][13], GPIO::A0[$this->format][$this->definition->FLAG] ?? $this->definition->FLAG];
+                $gpioCells[] = [GPIO::NAME[$this->cpu][13], GPIO::A0[$this->format][$this->definition->FLAG] ?? $this->definition->FLAG, null];
                 if($this->definition->FLAG > 0 && $this->definition->FLAG != 15) {
                     if($this->definition->FLAG == 2) {
                         $this->options = array_merge($this->options, ["SUPLA_NTC_10K"]);
@@ -238,69 +239,55 @@ class JsonBoard
                 }
             }
             elseif(isset($this->definition->BTNADC)) {
-                $gpioCells[] = [GPIO::NAME[$this->cpu][13], F('json_board.analog_button')];
+                $gpioCells[] = [GPIO::NAME[$this->cpu][13], T('json_board.analog_button'), null];
             }
         }
         $this->details[] = self::gpioTable($gpioCells);
         // Dodatkowe sekcje (przyciski analogowe, warunki, ekspandery) — osobna tabela pod GPIO
-        $extraStart = count($this->details);
+        $sections = [];
         if(isset($this->definition->BTNADC)) {
-            $detail = "<tr><td colspan='2'><b>" . F('json_board.analog_buttons') . ":</b></td></tr>";
-            $this->details[] = $detail;
+            $rows = [];
             $index = 0;
-            $action = strtolower(F(self::BTNACTION[2]));
+            $action = strtolower(T(self::BTNACTION[2]));
             foreach($this->definition->BTNADC as $btnAdc) {
                 $index++;
                 if($btnAdc > 0) {
                     if(isset($this->definition->BTNACTION)) {
-                        $action = strtolower(F(self::BTNACTION[$this->definition->BTNACTION[$index - 1]]));
+                        $action = strtolower(T(self::BTNACTION[$this->definition->BTNACTION[$index - 1]]));
                     }
-                    $detail = "<tr><td>" . "#Button " . $index . ":</td><td>" . $btnAdc . " <em>($action)</em></td></tr>";
-                    $this->details[] = $detail;
+                    $rows[] = ['key' => "#Button " . $index . ":", 'value' => self::scalar($btnAdc), 'note' => $action];
                 }
             }
+            $sections[] = ['title' => T('json_board.analog_buttons'), 'rows' => $rows];
         }
         if(isset($this->definition->COND)) {
             $this->options = array_merge($this->options, ["SUPLA_CONDITIONS"]);
-            $detail = "<tr><td colspan='2'><b>" . F('json_board.conditions') . ":</b></td></tr>";
-            $this->details[] = $detail;
+            $rows = [];
             foreach($this->definition->COND as $condition) {
                 Condition::addOptions($this->options, $condition);
                 $conditionDetails = sprintf(
                     "%s %s #%s:%s%s",
-                    F(Condition::getConditionDesc($condition[4])),
-                    F(Condition::getTypeDesc($condition[2])),
+                    T(Condition::getConditionDesc($condition[4])),
+                    T(Condition::getTypeDesc($condition[2])),
                     $condition[3],
                     $condition[5] !== "" ? " ON: " . $condition[5] : "",
                     $condition[6] !== "" ? " OFF: " . $condition[6] : ""
                 );
-                $detail = "<tr><td>#" . F(
-                        Condition::getTypeExecuitiveDesc($condition[0])
-                    ) . " " . ($condition[1] + 1) . "</td><td>$conditionDetails</td></tr>";
-                $this->details[] = $detail;
+                $rows[] = [
+                    'key' => "#" . T(Condition::getTypeExecuitiveDesc($condition[0])) . " " . ($condition[1] + 1),
+                    'value' => $conditionDetails,
+                    'note' => null,
+                ];
             }
+            $sections[] = ['title' => T('json_board.conditions'), 'rows' => $rows];
         }
 
-        if(isset($this->definition->MCP23017)) {
-            $this->options = array_merge($this->options, ["SUPLA_MCP23017"]);
-            $detail = "<tr><td colspan='2'><b>" . F("MCP23017") . ":</b></td></tr>";
-            // @TODO sprawdzenie poprawności definicji
-            $detail .= $this->getExpanderDetails($this->definition->MCP23017);
-            $this->details[] = $detail;
-        }
-        if(isset($this->definition->PCF8574)) {
-            $this->options = array_merge($this->options, ["SUPLA_PCF8574"]);
-            $detail = "<tr><td colspan='2'><b>" . F("PCF8574") . ":</b></td></tr>";
-            // @TODO sprawdzenie poprawności definicji
-            $detail .= $this->getExpanderDetails($this->definition->PCF8574);
-            $this->details[] = $detail;
-        }
-        if(isset($this->definition->PCF8575)) {
-            $this->options = array_merge($this->options, ["SUPLA_PCF8575"]);
-            $detail = "<tr><td colspan='2'><b>" . F("PCF8575") . ":</b></td></tr>";
-            // @TODO sprawdzenie poprawności definicji
-            $detail .= $this->getExpanderDetails($this->definition->PCF8575);
-            $this->details[] = $detail;
+        // @TODO sprawdzenie poprawności definicji ekspanderów
+        foreach(['MCP23017', 'PCF8574', 'PCF8575'] as $expander) {
+            if(isset($this->definition->$expander)) {
+                $this->options = array_merge($this->options, ["SUPLA_" . $expander]);
+                $sections[] = ['title' => T($expander), 'rows' => $this->getExpanderDetails($this->definition->$expander)];
+            }
         }
         if(isset($this->definition->BUILD)) {
             foreach($this->definition->BUILD as $buildOption) {
@@ -309,22 +296,24 @@ class JsonBoard
                 }
             }
         }
-        if(count($this->details) > $extraStart) {
-            array_splice($this->details, $extraStart, 0, ["<table class='json-board'>"]);
-            $this->details[] = "</table>";
+        if($sections !== []) {
+            $this->details[] = ['type' => 'table', 'sections' => $sections];
         }
         if($this->format == self::FORMAT_OLD) {
             $definition = self::translateFromOld2New($this->definition);
             unset($definition->FLAG, $definition->BASE);
-            $this->details[] = "\n" . "<b>" . F('json_board.format') . "</b> NEW (GUI Generic):" . "\n" . json_encode(
-                    $definition
-                ) . "\n";
+            $this->details[] = [
+                'type' => 'code',
+                'label' => T('json_board.format'),
+                'suffix' => 'NEW (GUI Generic):',
+                'text' => (string) json_encode($definition),
+            ];
         }
         if(!$result) {
-            $this->details[] = "\n" . F('json_board.partial_support');
-            $this->details[] = "\n" . F('json_board.may_not_work');
+            $this->details[] = self::text("\n" . T('json_board.partial_support'));
+            $this->details[] = self::text("\n" . T('json_board.may_not_work'));
         }
-        $this->details[] = "\n" . F('json_board.ready');
+        $this->details[] = self::text("\n" . T('json_board.ready'));
         $options = array_unique($this->options);
         // $this->options = [["name" => "SUPLA_TEMPLATE_BOARD_JSON", "checked" => true]];
         $this->options = [];
@@ -337,32 +326,58 @@ class JsonBoard
     /**
      * Tabela GPIO szablonu: kolumny po maksymalnie GPIO_ROWS wierszy (jak ESP8266), wypełniane od góry, kolumna po kolumnie.
      *
-     * @param list<array{0: string, 1: mixed}> $cells pin i funkcja
+     * @param list<array{0: string, 1: mixed, 2: ?string}> $cells pin, funkcja i uwaga (brak obsługi)
+     *
+     * @return array<string, mixed> pozycja szczegółów dla szablonu fragment/details
      */
-    private static function gpioTable(array $cells): string
+    private static function gpioTable(array $cells): array
     {
         $count = count($cells);
         $columns = max(1, (int) ceil($count / self::GPIO_ROWS));
         $rows = (int) ceil($count / $columns);
-        $html = "<table class='json-board'><tr><th colspan='" . (2 * $columns) . "'>GPIO:</th></tr>";
+        $table = [];
         for($row = 0; $row < $rows; $row++) {
-            $html .= "<tr>";
+            $line = [];
             for($column = 0; $column < $columns; $column++) {
                 $cell = $cells[$column * $rows + $row] ?? null;
-                $html .= $cell === null
-                    ? "<td class='pin'></td><td></td>"
-                    : "<td class='pin'>#" . $cell[0] . "</td><td>" . (is_scalar($cell[1]) ? (string) $cell[1] : '') . "</td>";
+                $line[] = $cell === null
+                    ? null
+                    : ['pin' => $cell[0], 'function' => self::scalar($cell[1]), 'note' => $cell[2]];
             }
-            $html .= "</tr>";
+            $table[] = $line;
         }
 
-        return $html . "</table>";
+        return ['type' => 'gpio', 'columns' => $columns, 'rows' => $table];
     }
 
-    protected function getExpanderDetails($expanderJSON): string
+    /**
+     * @return array{type: string, text: string}
+     */
+    private static function text(string $text): array
+    {
+        return ['type' => 'text', 'text' => $text];
+    }
+
+    /**
+     * @return array{type: string, label: string, value: string}
+     */
+    private static function field(string $label, string $value): array
+    {
+        return ['type' => 'field', 'label' => $label, 'value' => $value];
+    }
+
+    private static function scalar(mixed $value): string
+    {
+        return is_scalar($value) ? (string) $value : '';
+    }
+
+    /**
+     * @return list<array{key: string, value: string, note: null}> wiersze sekcji ekspandera
+     */
+    protected function getExpanderDetails($expanderJSON): array
     {
         $expanderDetails = [];
-        $detail = "";
+        $rows = [];
         foreach($expanderJSON as $expander) {
             foreach($expander as $expanderData) {
                 if(is_array($expanderData) || !$expanderData) {
@@ -372,12 +387,12 @@ class JsonBoard
             }
         }
         foreach($expanderDetails as $key => $expander) {
-            $detail .= "<tr><td>I2C:</td><td> 0x2" . $key . "</td></tr>";
+            $rows[] = ['key' => "I2C:", 'value' => " 0x2" . $key, 'note' => null];
             foreach($expander as $keyData => $expanderData) {
-                $detail .= "<tr><td>#$keyData:</td><td>" . F($expanderData) . "</td></tr>";
+                $rows[] = ['key' => "#$keyData:", 'value' => T($expanderData), 'note' => null];
             }
         }
-        return $detail;
+        return $rows;
     }
 
     /**

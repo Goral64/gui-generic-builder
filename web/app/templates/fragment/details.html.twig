@@ -1,0 +1,48 @@
+{#
+    Szczegóły okna komunikatu. Pozycje (pole type):
+      text   — tekst, znaki nowego wiersza jako <br>
+      field  — „etykieta: wartość” w jednym wierszu
+      strong — wyróżniony tekst w osobnym wierszu
+      gpio   — tabela GPIO szablonu: rows = wiersze komórek {pin, function, note} albo null (puste miejsce)
+      table  — dodatkowe sekcje szablonu: sections = [{title, rows: [{key, value, note}]}]
+      code   — podpis i tekst pod nim (np. definicja JSON w nowym formacie)
+      log    — dziennik kompilacji jako tekst
+#}
+<span class="msg-details">
+{%- for item in items -%}
+    {%- if item.type == 'text' -%}
+        {{ item.text|nl2br }}
+    {%- elseif item.type == 'field' -%}
+        {{ item.label }}: <strong>{{ item.value }}</strong><br>
+    {%- elseif item.type == 'strong' -%}
+        <strong>{{ item.text }}</strong><br>
+    {%- elseif item.type == 'gpio' -%}
+        <table class="json-board"><tr><th colspan="{{ 2 * item.columns }}">GPIO:</th></tr>
+        {%- for row in item.rows -%}
+            <tr>
+            {%- for cell in row -%}
+                {%- if cell is null -%}
+                    <td class="pin"></td><td></td>
+                {%- else -%}
+                    <td class="pin">#{{ cell.pin }}</td><td>{{ cell.function }}{% if cell.note %} <em class="msg-unsupported">({{ cell.note }})</em>{% endif %}</td>
+                {%- endif -%}
+            {%- endfor -%}
+            </tr>
+        {%- endfor -%}
+        </table>
+    {%- elseif item.type == 'table' -%}
+        <table class="json-board">
+        {%- for section in item.sections -%}
+            <tr><td colspan="2"><b>{{ section.title }}:</b></td></tr>
+            {%- for row in section.rows -%}
+                <tr><td>{{ row.key }}</td><td>{{ row.value }}{% if row.note %} <em>({{ row.note }})</em>{% endif %}</td></tr>
+            {%- endfor -%}
+        {%- endfor -%}
+        </table>
+    {%- elseif item.type == 'code' -%}
+        <br><b>{{ item.label }}</b> {{ item.suffix }}<br>{{ item.text }}<br>
+    {%- elseif item.type == 'log' -%}
+        <pre class="msg-log">{{ item.log }}</pre>
+    {%- endif -%}
+{%- endfor -%}
+</span>

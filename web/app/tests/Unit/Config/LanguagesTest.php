@@ -124,7 +124,7 @@ final class LanguagesTest extends TestCase
     }
 
     /**
-     * Klucze wpisane w kodzie: F('…') w PHP i '…'|trans w szablonach.
+     * Klucze wpisane w kodzie: F('…') i T('…') w PHP oraz '…'|trans w szablonach.
      */
     public function testUzywaneKluczeSaWSlowniku(): void
     {
@@ -138,7 +138,7 @@ final class LanguagesTest extends TestCase
         $used = [];
         foreach ($files as $file) {
             $source = (string) file_get_contents($file);
-            preg_match_all("/\\bF\\('([a-z_]+\\.[a-z0-9_.]+)'/", $source, $php);
+            preg_match_all("/\\b[FT]\\('([a-z_]+\\.[a-z0-9_.]+)'/", $source, $php);
             preg_match_all("/'([a-z_]+\\.[a-z0-9_.]+)'\\|trans\\b/", $source, $twig);
             foreach ([...$php[1], ...$twig[1]] as $key) {
                 $used[$key] = basename($file);

@@ -24,6 +24,7 @@ use arduino_cli\SocRules;
 use App\Sources\Changelog;
 use App\Sources\SourceMode;
 use App\Sources\SourceUnavailablePage;
+use App\View\Fragments;
 use Config\Languages;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -38,7 +39,6 @@ use function array_map;
 use function array_search;
 use function defined;
 use function explode;
-use function htmlspecialchars;
 use function implode;
 use function is_array;
 use function is_file;
@@ -54,10 +54,6 @@ use const ARDUINO_VERSION;
 
 /**
  * Główny kontroler aplikacji — obsługuje stronę główną i wszystkie żądania firmware.
- * Zastępuje MainAction (Etap 2 migracji do Symfony).
- * Etap 3: wstrzyknięcie zależności przez konstruktor.
- * Etap 4: renderowanie przez Twig zamiast klas page\*.
- * Etap 5: odczyt liczników z DB (DB-first z fallback na plik).
  */
 class FirmwareController extends AbstractController
 {
@@ -290,7 +286,7 @@ class FirmwareController extends AbstractController
         if ($html === '') {
             foreach ($this->versionRepository->findAllForHash($hash) as $version) {
                 if ($version->getErrorLog() !== null) {
-                    $html = '<pre>' . htmlspecialchars($version->getErrorLog(), ENT_QUOTES) . '</pre>';
+                    $html = Fragments::log($version->getErrorLog());
                     break;
                 }
             }

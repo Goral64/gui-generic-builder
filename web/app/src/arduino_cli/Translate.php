@@ -70,3 +70,14 @@ function F(mixed $id, array $params = []): string
 
 	return str_replace(['"', "'"], ['&quot;', '&#39;'], $text);
 }
+
+/**
+ * Tekst w języku strony bez encji — dla szablonów Twig (App\View\Fragments), które escapują wartości same.
+ *
+ * @param mixed $id klucz tłumaczenia albo wartość z danych — bez tłumaczenia zwracana bez zmian
+ * @param array<string, string|int> $params parametry ICU ({nazwa})
+ */
+function T(mixed $id, array $params = []): string
+{
+	return Translate::trans(is_scalar($id) ? (string)$id : '', $params);
+}

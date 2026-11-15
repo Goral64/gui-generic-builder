@@ -4,8 +4,7 @@ namespace arduino_cli;
 
 use App\Sources\OrderPath;
 use App\Sources\SourceMode;
-
-use page\Html;
+use App\View\Fragments;
 
 class GuidBoard
 {
@@ -20,7 +19,10 @@ class GuidBoard
     protected $cpu = null;
     // Tryb, z którego pochodzi zamówienie (/, /test, /fork, /fork-test)
     protected ?SourceMode $orderMode = null;
+    /** @var list<string|array<string, mixed>> teksty (ze znakami nowego wiersza) albo pozycje szablonu fragment/details */
     protected array $details = [];
+    /** @var list<string> wiersze pod tytułem komunikatu (GUID) */
+    protected array $headerLines = [];
 
     private static array $instances = [];
 
@@ -58,25 +60,29 @@ class GuidBoard
             $guid = Guid::clean($guid);
             if($this->checkBoard($guid))
             {
-                $this->success = F('guid.board') . Html::br() . Html::br() . Guid::format($guid,true);
+                $this->success = T('guid.board');
+                $this->headerLines = [Guid::format($guid,true)];
             }
             else
             {
-                $this->errors = F('guid.not_found') . Html::br() . Html::br() . $guid;
+                $this->errors = T('guid.not_found');
+                $this->headerLines = [$guid];
             }
         }
         else
         {
-            $this->errors = F('guid.invalid') . Html::br() . Html::br() . $guid;
-            $this->details[] = F('guid.format');
-            $this->details[] = "\n" . F('guid.example_hyphens') . "\n<strong>599b1630-2f0c-7db5-11ce-75fe16523045</strong>\n" . F('guid.example_plain')
-                . "\n<strong>599b16302f0c7db511ce75fe16523045</strong>";
+            $this->errors = T('guid.invalid');
+            $this->headerLines = [$guid];
+            $this->details[] = T('guid.format') . "\n" . T('guid.example_hyphens') . "\n";
+            $this->details[] = ['type' => 'strong', 'text' => '599b1630-2f0c-7db5-11ce-75fe16523045'];
+            $this->details[] = T('guid.example_plain') . "\n";
+            $this->details[] = ['type' => 'strong', 'text' => '599b16302f0c7db511ce75fe16523045'];
         }
         if(!empty($this->success))
         {
             $mode = $this->orderMode ?? SourceMode::current();
-            $result = ["success" => Html::span($this->success, "style='color:green;'"), "options" => $this->options,
-                "details" => Html::span(\nl2br(implode("", $this->details)), "style='font-size:15px;'"),
+            $result = ["success" => Fragments::message(Fragments::OK, $this->success, $this->headerLines), "options" => $this->options,
+                "details" => $this->renderDetails(),
                 "cpu" => \json_decode(Board::getBoardCpu($this->cpu, true)), "cpuFreq" => \json_decode(Board::getCpuFrequency($this->cpu, true)),
                 "flashSize" => \json_decode(FlashSizes::getFlashSizes($this->cpu, true)), "flashSizeSelected" => $this->flashSize ?? "",
                 "boardGuid" => $this->cpu,
@@ -92,10 +98,21 @@ class GuidBoard
         }
         else if(!empty($this->errors))
         {
-            $result = ["error" => Html::span($this->errors, "style='color:red;'"),
-                "details" => Html::span(\nl2br(implode("", $this->details)), "style='font-size:15px;'")];
+            $result = ["error" => Fragments::message(Fragments::ERROR, $this->errors, $this->headerLines),
+                "details" => $this->renderDetails()];
         }
         return $result;
+    }
+
+    private function renderDetails(): string
+    {
+        $items = [];
+        foreach($this->details as $detail)
+        {
+            $items[] = is_array($detail) ? $detail : ['type' => 'text', 'text' => $detail];
+        }
+
+        return Fragments::details($items);
     }
 
     protected function checkBoard(string $guid): bool
@@ -111,16 +128,16 @@ class GuidBoard
 
             if(glob(DATA_DIR . '/*_' . $guid . '.sh'))
             {
-                $this->details[] = F('guid.waiting_again');
+                $this->details[] = T('guid.waiting_again');
             }
             else if(glob(DATA_DIR . '/*_' . $guid . '.sh.run'))
             {
-                $this->details[] = F('guid.building_again');
+                $this->details[] = T('guid.building_again');
             }
             else
             {
-                $this->details[] = F('guid.built', ['date' => date("Y-m-d H:i",$stored->generatedAt ?? time())]) . "\n";
-                $this->details[] = sprintf("GUI-Generic: %s, Builder: %s, Board %s: %s, " . F('guid.language') . ": %s",
+                $this->details[] = T('guid.built', ['date' => date("Y-m-d H:i",$stored->generatedAt ?? time())]) . "\n";
+                $this->details[] = sprintf("GUI-Generic: %s, Builder: %s, Board %s: %s, " . T('guid.language') . ": %s",
                     substr($path->gv ?? '', 1),
                     substr($path->bv ?? '', 1),
                     $build->getMode(), $build->getBoardVersion(),
@@ -145,22 +162,22 @@ class GuidBoard
             }
             foreach($carried->replaced as $old => $new)
             {
-                $this->details[] = F('guid.option_replaced', ['old' => $old, 'new' => $new]) . "\n";
+                $this->details[] = T('guid.option_replaced', ['old' => $old, 'new' => $new]) . "\n";
             }
             if($carried->missing !== [])
             {
-                $this->details[] = F('guid.options_removed', ['options' => implode(", ", $carried->missing)]) . "\n";
+                $this->details[] = T('guid.options_removed', ['options' => implode(", ", $carried->missing)]) . "\n";
             }
         }
         else
         {
             if(glob(DATA_DIR . '/*_' . $guid . '.sh'))
             {
-                $this->details[] = F('guid.waiting_first');
+                $this->details[] = T('guid.waiting_first');
             }
             else if(glob(DATA_DIR . '/*_' . $guid . '.sh.run'))
             {
-                $this->details[] = F('guid.building_first');
+                $this->details[] = T('guid.building_first');
             }
             else
             {

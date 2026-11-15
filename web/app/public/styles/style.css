@@ -228,6 +228,21 @@ iframe {
 	margin: 10px 7px 14px;
 }
 
+/* Fragmenty okna komunikatu (templates/fragment) */
+.msg-ok {
+	color: green;
+}
+.msg-error,
+.msg-unsupported {
+	color: red;
+}
+.msg-details {
+	font-size: 15px;
+}
+.msg-log {
+	text-align: left;
+}
+
 /* Tabela GPIO szablonu JSON (JsonBoard) — zwarta, wyśrodkowana, kolumny po maksymalnie 14 wierszy */
 .msgBoxContent table.json-board {
 	width: auto;
