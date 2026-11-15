@@ -1621,36 +1621,6 @@ parameters:
 			path: src/arduino_cli/Options.php
 
 		-
-			message: '#^Binary operation "\*" between string and 100 results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 2
-			path: src/arduino_cli/Options.php
-
-		-
-			message: '#^Binary operation "\*" between string and 10000 results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 2
-			path: src/arduino_cli/Options.php
-
-		-
-			message: '#^Binary operation "\*" between string and 1000000 results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 2
-			path: src/arduino_cli/Options.php
-
-		-
-			message: '#^Binary operation "\+" between \(array\|float\|int\) and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 2
-			path: src/arduino_cli/Options.php
-
-		-
-			message: '#^Binary operation "\+" between mixed and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 2
-			path: src/arduino_cli/Options.php
-
-		-
 			message: '#^Cannot access an offset on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 5
@@ -1876,12 +1846,6 @@ parameters:
 			message: '#^Parameter \#2 \$haystack of function in_array expects array, mixed given\.$#'
 			identifier: argument.type
 			count: 1
-			path: src/arduino_cli/Options.php
-
-		-
-			message: '#^Parameter \#2 \$string of function explode expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 2
 			path: src/arduino_cli/Options.php
 
 		-

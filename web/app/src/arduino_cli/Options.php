@@ -9,7 +9,6 @@ use Config\Languages;
 use function array_keys;
 use function array_merge;
 use function array_unique;
-use function explode;
 use function is_array;
 use function is_string;
 use function str_replace;
@@ -379,23 +378,8 @@ class Options
     public function setRegistered(): void
     {
         $this->registered = [];
-        $gitVer = $localVer = BUILDER_VERSION;
         // Plik opisu opcji ze źródeł trybu: builder.yaml albo builder.json
         $config = BuilderFile::fromDir(GUI_SOURCE_DIR);
-        if(!empty($config["version"])) {
-            $gitVer = $config["version"];
-        }
-        [$x, $y, $z] = explode(".", $gitVer);
-        $gitVer = $x * 1000000 + $y * 10000 + $z * 100;
-        $localConfig = BuilderFile::parse((string) @file_get_contents(SRC_DIR . "/builder.json"), SRC_DIR . "/builder.json");
-        if(!empty($localConfig["version"])) {
-            $localVer = $localConfig["version"];
-        }
-        [$x, $y, $z] = explode(".", $localVer);
-        $localVer = $x * 1000000 + $y * 10000 + $z * 100;
-        if($localVer > $gitVer) {
-            $config = $localConfig;
-        }
         $this->setRegisteredFromConfig($config);
         $platformio = @file_get_contents(GUI_SOURCE_DIR . "/platformio.ini");
         $this->availableOptions = [];
