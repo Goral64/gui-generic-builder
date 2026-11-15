@@ -5,7 +5,8 @@
  * BuildMarkInvalidCommand.php — oznacza zamówienia nie do skompilowania statusem „invalid”
  *
  * Dotyczy zamówień sprzed walidacji formularza:
- * - rozmiar pamięci z innego układu (ESP32 z opcją „eesz”, ESP8266 z „PartitionScheme”) — błąd „invalid option”,
+ * - rozmiar pamięci z innego układu (ESP32 z opcją „eesz”, ESP8266 z „PartitionScheme”) albo taki, którego rdzeń
+ *   dla płytki nie ma (np. ESP8285 z 4 MB) — błąd „invalid option”,
  * - opcja niedostępna na układzie płytki (pole „soc” w builder.json, np. LAN8720 bez kontrolera EMAC).
  * Kompilacja kończy się u nich zawsze błędem, więc nie mają wracać do kolejki.
  *
@@ -70,7 +71,7 @@ class BuildMarkInvalidCommand extends Command
             $options = json_decode($row['options'], true);
             $unsupported = $socRules->unsupported(is_array($options) ? $options : [], BoardCatalog::current()->soc($row['board']));
             $reason = match (true) {
-                Build::invalidFlashSize($row['board'], $row['flash_size']) => 'pamięć ' . $row['flash_size'],
+                Build::invalidFlashSize($row['board'], $row['flash_size'], BoardCatalog::current()) => 'pamięć ' . $row['flash_size'],
                 $unsupported !== [] => 'opcje ' . implode(', ', $unsupported),
                 default => null,
             };

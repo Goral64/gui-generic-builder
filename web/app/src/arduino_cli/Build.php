@@ -1289,24 +1289,27 @@ echo xxxxxxxxxxxxxxxxxx
 
     /**
      * Czy rozmiar pamięci pochodzi z innego układu niż wybrana płytka: ESP8266 ma opcję „eesz”, ESP32
-     * „PartitionScheme”. Taka para daje FQBN odrzucane przez arduino-cli („invalid option”).
+     * „PartitionScheme”. Taka para daje FQBN odrzucane przez arduino-cli („invalid option”). Z katalogiem płytek
+     * także rozmiar, którego rdzeń dla tej płytki nie ma (np. ESP8285 z 4 MB).
      */
-    public static function invalidFlashSize(string $board, string $flashSize): bool
+    public static function invalidFlashSize(string $board, string $flashSize, ?BoardCatalog $catalog = null): bool
     {
         if($board === '' || $flashSize === '') {
             return false;
         }
 
         return (str_starts_with($board, 'esp32:') && str_starts_with($flashSize, 'eesz='))
-            || (str_starts_with($board, 'esp8266:') && str_starts_with($flashSize, 'PartitionScheme='));
+            || (str_starts_with($board, 'esp8266:') && str_starts_with($flashSize, 'PartitionScheme='))
+            || $catalog?->coreHasFlashSize(BoardCatalog::baseFqbn($board), $flashSize) === false;
     }
 
     /**
-     * Zamówienie nie do skompilowania: rozmiar pamięci z innego układu albo opcja niedostępna na układzie płytki.
+     * Zamówienie nie do skompilowania: rozmiar pamięci z innego układu albo spoza rdzenia, albo opcja niedostępna
+     * na układzie płytki.
      */
     public function isInvalid(): bool
     {
-        return self::invalidFlashSize($this->board, $this->flash_size) || $this->unsupportedOptions() !== [];
+        return self::invalidFlashSize($this->board, $this->flash_size, BoardCatalog::current()) || $this->unsupportedOptions() !== [];
     }
 
     /**
