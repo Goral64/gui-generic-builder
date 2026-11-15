@@ -129,6 +129,7 @@ function setCompilationOptions(data) {
 	// Kompilator zamówienia (GUID) — ponowienie kompiluje tym samym kompilatorem
 	const compiler = document.getElementById('compiler');
 	if (compiler && data.compiler) compiler.value = data.compiler;
+	showBoardVersions();
 
 	// Rozmiar z szablonu lub zamówienia (GUID) ma pierwszeństwo przed zapamiętanym
 	flashSoc = data.soc || '';
@@ -166,6 +167,16 @@ function setCompilationOptions(data) {
 
 // Zapamiętany w przeglądarce rozmiar pamięci FLASH dla układu. localStorage to tylko wygoda —
 // brak dostępu (tryb prywatny, zablokowane dane) niczego nie psuje
+// Wersje „Board ESP8266” i „Board ESP32” w nagłówku — rdzenie Arduino wybranego kompilatora
+// (arduino-cli i PlatformIO mogą używać różnych wersji)
+function showBoardVersions() {
+	const compiler = document.getElementById('compiler');
+	const engine = compiler ? compiler.value : 'arduino';
+	document.querySelectorAll('.board-version').forEach(el => {
+		el.textContent = (engine === 'platformio' && el.dataset.platformio) ? el.dataset.platformio : el.dataset.arduino;
+	});
+}
+
 function rememberedFlash(soc) {
 	try {
 		return soc ? localStorage.getItem('ggb.flashSize.' + soc) : null;
@@ -562,6 +573,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
 	// Obsługa zmiany stanu checkboxa opcji
 	document.addEventListener('change', function(e) {
+		if (e.target.id === 'compiler') showBoardVersions();
+
 		if (e.target.classList.contains('onoff-chkbox')) {
 			const val = e.target.value;
 			const checked = e.target.checked;

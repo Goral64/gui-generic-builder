@@ -20,6 +20,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 use function array_filter;
 use function array_keys;
+use function array_unique;
 use function array_values;
 use function date;
 use function escapeshellarg;
@@ -29,6 +30,7 @@ use function is_file;
 use function is_string;
 use function json_decode;
 use function preg_match;
+use function preg_split;
 use function sha1;
 use function trim;
 
@@ -42,6 +44,15 @@ final class PackageInstaller
 
     /** Stan w app_state: wersja PlatformIO Core w kontenerze platformio (nagłówek strony trybu z PlatformIO) */
     public const CORE = 'platformio.core';
+
+    /** Stan w app_state: wersje rdzeni Arduino w pakietach PlatformIO (esp8266, esp32 => lista wersji) */
+    public const FRAMEWORKS = 'platformio.frameworks';
+
+    /** Pakiety z rdzeniem Arduino: układ => nazwa pakietu PlatformIO */
+    private const FRAMEWORK_PACKAGES = [
+        'esp8266' => 'framework-arduinoespressif8266',
+        'esp32' => 'framework-arduinoespressif32',
+    ];
 
     /** Pobranie toolchainów przy pierwszej instalacji trwa minuty */
     private const TIMEOUT = 1800;
@@ -86,6 +97,10 @@ final class PackageInstaller
         if ($results !== []) {
             $this->state->put(self::STATE, $state);
             $this->state->put(self::PLATFORMS, $this->readPlatforms());
+        }
+        // Wersje rdzeni Arduino z pakietów — po instalacji albo gdy jeszcze ich nie zapisano
+        if ($results !== [] || $this->state->get(self::FRAMEWORKS) === null) {
+            $this->state->put(self::FRAMEWORKS, $this->readFrameworks());
         }
         // Wersja PlatformIO zmienia się tylko z obrazem kontenera — odczyt po instalacji albo gdy jej brak
         if ($results !== [] || $this->coreVersion() === '') {
@@ -148,6 +163,65 @@ final class PackageInstaller
         }
 
         return $platforms;
+    }
+
+    /**
+     * Zapamiętane wersje rdzeni Arduino używanych przez PlatformIO (bez wywołań PlatformIO) — odpowiednik
+     * „Board ESP8266” i „Board ESP32” z arduino-cli. Kilka wersji, gdy tryby wskazują różne platformy.
+     *
+     * @return array{esp8266: list<string>, esp32: list<string>}
+     */
+    public function frameworkVersions(): array
+    {
+        $state = $this->state->get(self::FRAMEWORKS) ?? [];
+        $versions = ['esp8266' => [], 'esp32' => []];
+        foreach (array_keys($versions) as $soc) {
+            $list = $state[$soc] ?? [];
+            $versions[$soc] = array_values(array_filter(is_array($list) ? $list : [], 'is_string'));
+        }
+
+        return $versions;
+    }
+
+    /**
+     * Wersja rdzenia Arduino z wersji pakietu PlatformIO: rdzeń ESP8266 zapisany jest jako 3.30102.0 (= 3.1.2),
+     * rdzeń ESP32 wprost (3.3.12).
+     */
+    public static function coreFromPackage(string $version): string
+    {
+        if (preg_match('/^(\d+)\.\1(\d{2})(\d{2})\.\d+$/', $version, $match) === 1) {
+            return $match[1] . '.' . (int) $match[2] . '.' . (int) $match[3];
+        }
+
+        return $version;
+    }
+
+    /**
+     * Wersje rdzeni Arduino z zainstalowanych pakietów (package.json); puste listy, gdy nie da się odczytać.
+     *
+     * @return array{esp8266: list<string>, esp32: list<string>}
+     */
+    private function readFrameworks(): array
+    {
+        $versions = ['esp8266' => [], 'esp32' => []];
+        foreach (self::FRAMEWORK_PACKAGES as $soc => $package) {
+            // Kolejne wersje tego samego pakietu PlatformIO trzyma w katalogach <pakiet>@<wersja>
+            $command = 'cd "${PLATFORMIO_CORE_DIR:-$HOME/.platformio}/packages" 2>/dev/null && for d in ' . $package . ' ' . $package
+                . '@*; do [ -f "$d/package.json" ] && sed -n \'s/.*"version": *"\([^"]*\)".*/\1/p\' "$d/package.json" | head -1; done; true';
+            try {
+                $output = $this->cli->shell($command);
+            } catch (\RuntimeException) {
+                continue;
+            }
+            foreach (preg_split('/\R/', trim($output)) ?: [] as $line) {
+                if (preg_match('/^\d+\.\d+[\w.+-]*$/', trim($line)) === 1) {
+                    $versions[$soc][] = self::coreFromPackage(trim($line));
+                }
+            }
+            $versions[$soc] = array_values(array_unique($versions[$soc]));
+        }
+
+        return $versions;
     }
 
     /**

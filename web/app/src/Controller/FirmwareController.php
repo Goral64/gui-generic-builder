@@ -127,6 +127,9 @@ class FirmwareController extends AbstractController
         $paypalLang   = $lang === 'en' ? 'EN' : strtoupper(Languages::flag($lang));
         $paypalLocale = $lang === 'en' ? 'en_US' : $lang . '_' . $paypalLang;
 
+        $platformioVersion = $this->platformioVersion();
+        $frameworks = $this->platformioPackages->frameworkVersions();
+
         return $this->render('page/index.html.twig', [
             'guiVersion'          => defined('GUI_VERSION') ? GUI_VERSION : '',
             // Link do listy zmian tylko, gdy źródła trybu mają CHANGELOG.md
@@ -135,7 +138,10 @@ class FirmwareController extends AbstractController
             'boardVersion'        => defined('BOARD_VERSION') ? BOARD_VERSION : '',
             'board32Version'      => defined('BOARD32_VERSION') ? BOARD32_VERSION : '',
             'arduinoVersion'      => defined('ARDUINO_VERSION') ? ARDUINO_VERSION : '',
-            'platformioVersion'   => $this->platformioVersion(),
+            'platformioVersion'   => $platformioVersion,
+            // Rdzenie Arduino używane przez PlatformIO — nagłówek pokazuje je po wybraniu tego kompilatora
+            'platformioBoardVersion'   => $platformioVersion !== null ? implode(', ', $frameworks['esp8266']) : '',
+            'platformioBoard32Version' => $platformioVersion !== null ? implode(', ', $frameworks['esp32']) : '',
             'suplaDeviceVersion'      => defined('SUPLADEVICE_VERSION') ? SUPLADEVICE_VERSION : '',
             'espWebToolsVersion'      => $this->espWebTools->version() ?? '',
             'baseUrl'             => BASEURL,
