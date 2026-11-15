@@ -35,7 +35,6 @@
 		"psr-4" : {
 			"App\\" : "src/",
 			"arduino_cli\\" : "src/arduino_cli",
-			"page\\" : "src/page",
 			"Config\\" : "src/Config"
 		}
 	},

@@ -81,3 +81,17 @@ function F($tekst): string
 	}
 	return "";
 }
+
+/**
+ * Tekst w języku strony bez encji — dla szablonów Twig (App\View\Fragments), które escapują wartości same.
+ */
+function T(mixed $tekst): string
+{
+	$tekst = \is_scalar($tekst) ? (string)$tekst : '';
+	$translation = Translate::get()->getTranslation($tekst);
+	if(!empty($translation))
+	{
+		return (string)$translation;
+	}
+	return str_contains($tekst, "_DET") ? "" : $tekst;
+}

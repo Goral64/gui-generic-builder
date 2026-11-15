@@ -8,6 +8,7 @@
 
 namespace Config;
 
+use App\View\Fragments;
 use Throwable;
 
 use function date;
@@ -46,8 +47,7 @@ final class ErrorHandler
                 http_response_code(500);
                 $lang = Languages::getCurrentLanguage();
                 $message = self::getLocalizedMessage($lang);
-                echo "<h1>{$message['title']}</h1>";
-                echo "<p>{$message['message']}</p>";
+                echo Fragments::render('notice', ['lang' => $lang] + $message);
                 //echo "<!--\n" . $exception->getMessage() . "\n-->";
                 exit;
             });

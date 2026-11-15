@@ -979,12 +979,6 @@ parameters:
 			path: src/arduino_cli/GuidBoard.php
 
 		-
-			message: '#^Property arduino_cli\\GuidBoard\:\:\$details type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/arduino_cli/GuidBoard.php
-
-		-
 			message: '#^Property arduino_cli\\GuidBoard\:\:\$flashSize has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
@@ -1039,18 +1033,6 @@ parameters:
 			path: src/arduino_cli/JsonBoard.php
 
 		-
-			message: '#^Binary operation "\." between ''\<tr\>\<td\>\#00\</td\>\<td\>''\|''\<tr\>\<td\>\#01\</td\>\<td\>''\|''\<tr\>\<td\>\#02\</td\>\<td\>''\|''\<tr\>\<td\>\#03\</td\>\<td\>''\|''\<tr\>\<td\>\#04\</td\>\<td\>''\|''\<tr\>\<td\>\#05\</td\>\<td\>''\|''\<tr\>\<td\>\#06\</td\>\<td\>''\|''\<tr\>\<td\>\#07\</td\>\<td\>''\|''\<tr\>\<td\>\#08\</td\>\<td\>''\|''\<tr\>\<td\>\#09\</td\>\<td\>''\|''\<tr\>\<td\>\#10\</td\>\<td\>''\|''\<tr\>\<td\>\#11\</td\>\<td\>''\|''\<tr\>\<td\>\#12\</td\>\<td\>''\|''\<tr\>\<td\>\#13\</td\>\<td\>''\|''\<tr\>\<td\>\#14\</td\>\<td\>''\|''\<tr\>\<td\>\#15\</td\>\<td\>''\|''\<tr\>\<td\>\#16\</td\>\<td\>''\|''\<tr\>\<td\>\#17\</td\>\<td\>''\|''\<tr\>\<td\>\#18\</td\>\<td\>''\|''\<tr\>\<td\>\#19\</td\>\<td\>''\|''\<tr\>\<td\>\#20\</td\>\<td\>''\|''\<tr\>\<td\>\#21\</td\>\<td\>''\|''\<tr\>\<td\>\#22\</td\>\<td\>''\|''\<tr\>\<td\>\#23\</td\>\<td\>''\|''\<tr\>\<td\>\#24\</td\>\<td\>''\|''\<tr\>\<td\>\#25\</td\>\<td\>''\|''\<tr\>\<td\>\#26\</td\>\<td\>''\|''\<tr\>\<td\>\#27\</td\>\<td\>''\|''\<tr\>\<td\>\#28\</td\>\<td\>''\|''\<tr\>\<td\>\#29\</td\>\<td\>''\|''\<tr\>\<td\>\#30\</td\>\<td\>''\|''\<tr\>\<td\>\#32\</td\>\<td\>''\|''\<tr\>\<td\>\#33\</td\>\<td\>''\|''\<tr\>\<td\>\#34\</td\>\<td\>''\|''\<tr\>\<td\>\#35\</td\>\<td\>''\|''\<tr\>\<td\>\#36\</td\>\<td\>''\|''\<tr\>\<td\>\#37\</td\>\<td\>''\|''\<tr\>\<td\>\#38\</td\>\<td\>''\|''\<tr\>\<td\>\#39\</td\>\<td\>''\|''\<tr\>\<td\>\#40\</td\>\<td\>''\|''\<tr\>\<td\>\#41\</td\>\<td\>''\|''\<tr\>\<td\>\#42\</td\>\<td\>''\|''\<tr\>\<td\>\#43\</td\>\<td\>''\|''\<tr\>\<td\>\#44\</td\>\<td\>''\|''\<tr\>\<td\>\#45\</td\>\<td\>''\|''\<tr\>\<td\>\#46\</td\>\<td\>''\|''\<tr\>\<td\>\#47\</td\>\<td\>''\|''\<tr\>\<td\>\#48\</td\>\<td\>''\|''\<tr\>\<td\>\#A0\</td\>\<td\>'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: src/arduino_cli/JsonBoard.php
-
-		-
-			message: '#^Binary operation "\." between ''\<tr\>\<td\>\#13\</td\>\<td\>''\|''\<tr\>\<td\>\#17\</td\>\<td\>''\|''\<tr\>\<td\>\#A0\</td\>\<td\>'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: src/arduino_cli/JsonBoard.php
-
-		-
 			message: '#^Binary operation "\." between ''PartitionScheme\='' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 4
@@ -1060,18 +1042,6 @@ parameters:
 			message: '#^Binary operation "\." between ''eesz\='' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 4
-			path: src/arduino_cli/JsonBoard.php
-
-		-
-			message: '#^Binary operation "\." between non\-falsy\-string and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: src/arduino_cli/JsonBoard.php
-
-		-
-			message: '#^Binary operation "\.\=" between mixed and non\-falsy\-string results in an error\.$#'
-			identifier: assignOp.invalid
-			count: 2
 			path: src/arduino_cli/JsonBoard.php
 
 		-
@@ -1459,18 +1429,6 @@ parameters:
 			path: src/arduino_cli/JsonBoard.php
 
 		-
-			message: '#^Parameter \#1 \$content of static method page\\Html\:\:b\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: src/arduino_cli/JsonBoard.php
-
-		-
-			message: '#^Parameter \#1 \$content of static method page\\Html\:\:span\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: src/arduino_cli/JsonBoard.php
-
-		-
 			message: '#^Parameter \#1 \$gpios of static method arduino_cli\\GPIO\:\:translateFromOld2New\(\) expects array, mixed given\.$#'
 			identifier: argument.type
 			count: 1
@@ -1479,7 +1437,7 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$json of function json_decode expects string, mixed given\.$#'
 			identifier: argument.type
-			count: 7
+			count: 6
 			path: src/arduino_cli/JsonBoard.php
 
 		-
@@ -1543,24 +1501,6 @@ parameters:
 			path: src/arduino_cli/JsonBoard.php
 
 		-
-			message: '#^Property arduino_cli\\JsonBoard\:\:\$definition \(object\) does not accept mixed\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: src/arduino_cli/JsonBoard.php
-
-		-
-			message: '#^Property arduino_cli\\JsonBoard\:\:\$details type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/arduino_cli/JsonBoard.php
-
-		-
-			message: '#^Property arduino_cli\\JsonBoard\:\:\$errors has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/arduino_cli/JsonBoard.php
-
-		-
 			message: '#^Property arduino_cli\\JsonBoard\:\:\$expanderFunction type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -1598,12 +1538,6 @@ parameters:
 
 		-
 			message: '#^Property arduino_cli\\JsonBoard\:\:\$registered has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/arduino_cli/JsonBoard.php
-
-		-
-			message: '#^Property arduino_cli\\JsonBoard\:\:\$success has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
 			path: src/arduino_cli/JsonBoard.php

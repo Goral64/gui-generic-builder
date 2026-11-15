@@ -337,6 +337,24 @@ esp32-web-install-button i {
 	height: unset;
 }
 
+/* Fragmenty okna komunikatu (templates/fragment) */
+.msg-ok {
+	color: green;
+}
+.msg-error,
+.msg-unsupported {
+	color: red;
+}
+.msg-details {
+	font-size: 15px;
+}
+.msg-log {
+	text-align: left;
+}
+table.json-board {
+	margin: 0 auto;
+}
+
 .msgBoxInstall {
 	font-size: 14px;
 	width: 700px;

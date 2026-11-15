@@ -8,6 +8,8 @@
 
 namespace Config;
 
+use App\View\Fragments;
+
 /**
  * Maintenance
  */
@@ -19,7 +21,7 @@ class Maintenance
         {
             $lang = Languages::getCurrentLanguage();
             $message = self::getLocalizedMessage($lang);
-            echo "<html lang='$lang'><head><meta http-equiv='content-type' content='text/html; charset=UTF-8'><title>GUI-Generic Builder</title></head><body><h3>{$message['title']}</h3><h5>{$message['message']}</h5></body></html>";
+            echo Fragments::render('notice', ['lang' => $lang] + $message);
             exit;
         }
     }

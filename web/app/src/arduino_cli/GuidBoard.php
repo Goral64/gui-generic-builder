@@ -4,8 +4,7 @@ namespace arduino_cli;
 
 use App\Sources\OrderPath;
 use App\Sources\SourceMode;
-
-use page\Html;
+use App\View\Fragments;
 
 class GuidBoard
 {
@@ -18,7 +17,10 @@ class GuidBoard
     protected $cpu = null;
     // Tryb, z którego pochodzi zamówienie (/, /test, /fork, /fork-test)
     protected ?SourceMode $orderMode = null;
+    /** @var list<string|array<string, mixed>> teksty (ze znakami nowego wiersza) albo pozycje szablonu fragment/details */
     protected array $details = [];
+    /** @var list<string> wiersze pod tytułem komunikatu (GUID) */
+    protected array $headerLines = [];
 
     private static array $instances = [];
 
@@ -56,25 +58,30 @@ class GuidBoard
             $guid = Guid::clean($guid);
             if($this->checkBoard($guid))
             {
-                $this->success = F("Płytka wg podanego GUID:" . Html::br() . Html::br() . Guid::format($guid,true));
+                $this->success = T("Płytka wg podanego GUID:");
+                $this->headerLines = [Guid::format($guid,true)];
             }
             else
             {
-                $this->errors = F("BŁĄD: Brak płytki o podanym GUID") . Html::br() . Html::br() . $guid;
+                $this->errors = T("BŁĄD: Brak płytki o podanym GUID");
+                $this->headerLines = [$guid];
             }
         }
         else
         {
-            $this->errors = F("BŁĄD: Nieprawidłowy GUID") . Html::br() . Html::br() . $guid;
-            $this->details[] = F("GUID powinien składać się z 32 znaków alfanumerycznych od 0 do 9 i od A do F (wielkość liter bez znaczenia)");
-            $this->details[] = "\n" . F("Przykładowo z łącznikami:") . "\n<strong>599b1630-2f0c-7db5-11ce-75fe16523045</strong>\n" . F("lub bez łączników:")
-                . "\n<strong>599b16302f0c7db511ce75fe16523045</strong>";
+            $this->errors = T("BŁĄD: Nieprawidłowy GUID");
+            $this->headerLines = [$guid];
+            $this->details[] = T("GUID powinien składać się z 32 znaków alfanumerycznych od 0 do 9 i od A do F (wielkość liter bez znaczenia)")
+                . "\n" . T("Przykładowo z łącznikami:") . "\n";
+            $this->details[] = ['type' => 'strong', 'text' => '599b1630-2f0c-7db5-11ce-75fe16523045'];
+            $this->details[] = T("lub bez łączników:") . "\n";
+            $this->details[] = ['type' => 'strong', 'text' => '599b16302f0c7db511ce75fe16523045'];
         }
         if(!empty($this->success))
         {
             $mode = $this->orderMode ?? SourceMode::current();
-            $result = ["success" => Html::span($this->success, "style='color:green;'"), "options" => $this->options,
-                "details" => Html::span(\nl2br(implode("", $this->details)), "style='font-size:15px;'"),
+            $result = ["success" => Fragments::message(Fragments::OK, $this->success, $this->headerLines), "options" => $this->options,
+                "details" => $this->renderDetails(),
                 "cpu" => \json_decode(Board::getBoardCpu($this->cpu, true)), "cpuFreq" => \json_decode(Board::getCpuFrequency($this->cpu, true)),
                 "flashSize" => \json_decode(FlashSizes::getFlashSizes($this->cpu, true)), "flashSizeSelected" => $this->flashSize ?? "",
                 "boardGuid" => $this->cpu,
@@ -89,10 +96,21 @@ class GuidBoard
         }
         else if(!empty($this->errors))
         {
-            $result = ["error" => Html::span($this->errors, "style='color:red;'"),
-                "details" => Html::span(\nl2br(implode("", $this->details)), "style='font-size:15px;'")];
+            $result = ["error" => Fragments::message(Fragments::ERROR, $this->errors, $this->headerLines),
+                "details" => $this->renderDetails()];
         }
         return $result;
+    }
+
+    private function renderDetails(): string
+    {
+        $items = [];
+        foreach($this->details as $detail)
+        {
+            $items[] = is_array($detail) ? $detail : ['type' => 'text', 'text' => $detail];
+        }
+
+        return Fragments::details($items);
     }
 
     protected function checkBoard(string $guid): bool
@@ -108,15 +126,15 @@ class GuidBoard
 
             if(glob(DATA_DIR . '/*_' . $guid . '.sh'))
             {
-                $this->details[] = F("Płytka oczekuje na nowe wygenerowanie.");
+                $this->details[] = T("Płytka oczekuje na nowe wygenerowanie.");
             }
             else if(glob(DATA_DIR . '/*_' . $guid . '.sh.run'))
             {
-                $this->details[] = F("Płytka w trakcie nowego generowania.");
+                $this->details[] = T("Płytka w trakcie nowego generowania.");
             }
             else
             {
-                $this->details[] = sprintf(F("Płytka wygenerowana %s"),date("Y-m-d H:i",$stored->generatedAt ?? time())) . "\n";
+                $this->details[] = sprintf(T("Płytka wygenerowana %s"),date("Y-m-d H:i",$stored->generatedAt ?? time())) . "\n";
                 $this->details[] = sprintf("GUI-Generic: %s, Builder: %s, Board %s: %s, Kod języka: %s",
                     substr($path->gv ?? '', 1),
                     substr($path->bv ?? '', 1),
@@ -141,11 +159,11 @@ class GuidBoard
             }
             foreach($carried->replaced as $old => $new)
             {
-                $this->details[] = sprintf(F("Opcja %s została zastąpiona przez %s."), $old, $new) . "\n";
+                $this->details[] = sprintf(T("Opcja %s została zastąpiona przez %s."), $old, $new) . "\n";
             }
             if($carried->missing !== [])
             {
-                $this->details[] = sprintf(F("UWAGA: zamówienie zawiera opcje, których już nie ma: %s."), implode(", ", $carried->missing)) . "\n";
+                $this->details[] = sprintf(T("UWAGA: zamówienie zawiera opcje, których już nie ma: %s."), implode(", ", $carried->missing)) . "\n";
             }
             // Taktowanie nie jest opcją zamówienia (FCPU160 zamienia się na ,xtal=160), a formularz po wczytaniu GUID
             // odznacza wszystkie checkboxy — bez tego ponowienie zamówienia 160 MHz dawało 80 MHz i inny GUID
@@ -158,11 +176,11 @@ class GuidBoard
         {
             if(glob(DATA_DIR . '/*_' . $guid . '.sh'))
             {
-                $this->details[] = F("Płytka oczekuje na pierwsze wygenerowanie.");
+                $this->details[] = T("Płytka oczekuje na pierwsze wygenerowanie.");
             }
             else if(glob(DATA_DIR . '/*_' . $guid . '.sh.run'))
             {
-                $this->details[] = F("Płytka w trakcie pierwszego generowania.");
+                $this->details[] = T("Płytka w trakcie pierwszego generowania.");
             }
             else
             {
