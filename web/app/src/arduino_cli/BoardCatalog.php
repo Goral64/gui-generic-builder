@@ -346,6 +346,34 @@ final class BoardCatalog
     }
 
     /**
+     * Czy rdzeń ma dla płytki taki rozmiar pamięci („eesz=…” / „PartitionScheme=…”), bez zawężania ustawieniami panelu.
+     * Null, gdy nie da się tego ustalić: płytki nie ma w katalogu, rdzeń nie podaje tej opcji albo rozmiar to tabela
+     * partycji firmware („Partitions=…”).
+     */
+    public function coreHasFlashSize(string $fqbn, string $flashSize): ?bool
+    {
+        [$name] = explode('=', $flashSize, 2);
+        if (!in_array($name, ['eesz', 'PartitionScheme'], true)) {
+            return null;
+        }
+        $options = $this->details($fqbn)['config_options'] ?? [];
+        foreach (is_array($options) ? $options : [] as $option) {
+            if (!is_array($option) || ($option['option'] ?? null) !== $name) {
+                continue;
+            }
+            foreach (is_array($option['values'] ?? null) ? $option['values'] : [] as $value) {
+                if (is_array($value) && is_string($value['value'] ?? null) && $name . '=' . $value['value'] === $flashSize) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        return null;
+    }
+
+    /**
      * Wszystkie rozmiary pamięci płytki z rdzenia (dla panelu); schematy Zigbee tylko dla układów z radiem 802.15.4.
      *
      * @return array<string, string> nazwa => identyfikator

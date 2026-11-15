@@ -5,7 +5,7 @@
  * BuildMarkInvalidCommand.php — oznacza zamówienia nie do skompilowania statusem „invalid”
  *
  * Dotyczy zamówień sprzed walidacji formularza z rozmiarem pamięci z innego układu (ESP32 z opcją „eesz”, ESP8266
- * z „PartitionScheme”) — błąd „invalid option”. Kompilacja kończy się u nich zawsze błędem, więc nie mają wracać
+ * z „PartitionScheme”) albo takim, którego rdzeń dla płytki nie ma (np. ESP8285 z 4 MB) — błąd „invalid option”. Kompilacja kończy się u nich zawsze błędem, więc nie mają wracać
  * do kolejki. Opcję niedostępną na układzie (pole „soc”) kompilacja pomija, więc takie zamówienia zostają.
  *
  * @author Goral64
@@ -13,6 +13,8 @@
 
 namespace App\Command;
 
+use App\State\StateStore;
+use arduino_cli\BoardCatalog;
 use arduino_cli\Build;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -24,20 +26,23 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 
 use function array_chunk;
 use function count;
+use function is_array;
 use function is_string;
 use function sprintf;
 
 #[AsCommand(
     name: 'app:build:mark-invalid',
-    description: 'Oznacza statusem „invalid” zamówienia z rozmiarem pamięci z innego układu',
+    description: 'Oznacza statusem „invalid” zamówienia z rozmiarem pamięci z innego układu albo spoza rdzenia',
 )]
 class BuildMarkInvalidCommand extends Command
 {
     /** Statusy wersji, które nadal mogłyby zostać skompilowane */
     private const OPEN_STATUSES = ['wait', 'building', 'error'];
 
-    public function __construct(private readonly Connection $connection)
-    {
+    public function __construct(
+        private readonly Connection $connection,
+        private readonly StateStore $state,
+    ) {
         parent::__construct();
     }
 
@@ -57,10 +62,13 @@ class BuildMarkInvalidCommand extends Command
         $rows = $this->connection->fetchAllAssociative(
             'SELECT hash, board, flash_size, status FROM firmware_builds',
         );
+        // Katalog płytek z rdzeni (wspólny dla trybów) — bez deklaracji i ustawień panelu
+        $boards = $this->state->get(StateStore::ARDUINO_BOARDS);
+        $catalog = new BoardCatalog(is_array($boards) ? $boards : [], []);
         $hashes = [];
         $examples = [];
         foreach ($rows as $row) {
-            if (!Build::invalidFlashSize($row['board'], $row['flash_size'])) {
+            if (!Build::invalidFlashSize($row['board'], $row['flash_size'], $catalog)) {
                 continue;
             }
             $reason = 'pamięć ' . $row['flash_size'];

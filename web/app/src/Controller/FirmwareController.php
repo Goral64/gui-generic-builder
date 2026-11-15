@@ -534,9 +534,38 @@ class FirmwareController extends AbstractController
         if(is_string($board) && $this->board->validBoard($board)) {
             return !is_string($flashSize) || !$this->flashSizes->validForBoard($flashSize, $board);
         }
+        // Szablon i własna definicja JSON — płytka z układu szablonu (np. Sonoff Dual R2 to ESP8285 bez 4 MB)
+        $fqbn = is_string($board) ? $this->templateBoard($request, $board) : null;
+        if($fqbn !== null) {
+            return !is_string($flashSize) || !$this->flashSizes->validForBoard($flashSize, $fqbn);
+        }
 
         return !$this->flashSizes->validFlashSize($flashSize)
             && !$this->jsonBoard->validFlashSize($flashSize, $board);
+    }
+
+    /**
+     * Płytka (FQBN), na którą kompilowany jest szablon albo własna definicja JSON — tak jak w Build; null, gdy nie
+     * da się jej ustalić (GUID, błędna definicja).
+     */
+    private function templateBoard(Request $request, string $board): ?string
+    {
+        if($this->jsonBoard->validBoard($board)) {
+            $fqbn = $this->jsonBoard->getBoardForBuild($board);
+        }
+        elseif($board === 'JSON_DEFINED') {
+            $definition = json_decode((string) $request->request->get('json_definition', ''));
+            if(!is_object($definition) || !isset($definition->GPIO) || !is_array($definition->GPIO)) {
+                return null;
+            }
+            $definition = JsonBoard::translateFromOld2New($definition);
+            $fqbn = $this->jsonBoard->translateBoard($this->jsonBoard->getCpuByDefinition($definition));
+        }
+        else {
+            return null;
+        }
+
+        return is_string($fqbn) && str_contains($fqbn, ':') ? $fqbn : null;
     }
 
     private function hasInvalidGuiParameters(Request $request): bool
