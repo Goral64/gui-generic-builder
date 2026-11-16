@@ -57,7 +57,7 @@ class ClearErrorsCommand extends Command
             $io->note('Tryb testowy (dry-run) — brak zmian na dysku i w bazie');
         }
 
-        // Wzorce katalogów z error.log (głębokość 3 i 4 — lang/hash i board/lang/hash) — kompilacje sprzed P3
+        // Wzorce katalogów z error.log (głębokość 3 i 4 — lang/hash i board/lang/hash) — dawne kompilacje
         $patterns = [
             $this->dataDir . '/bv*/gv*/*/*/error.log',
             $this->dataDir . '/bv*/gv*/*/*/*/error.log',
@@ -73,7 +73,7 @@ class ClearErrorsCommand extends Command
         foreach ($errorLogs as $errorLog) {
             $dirs[dirname($errorLog)] = true;
         }
-        // Od P3 error.log nie zostaje po kompilacji (dane w bazie) — katalogi nieudanych kompilacji wg statusu w bazie
+        // Plik error.log nie zostaje po kompilacji (dane w bazie) — katalogi nieudanych kompilacji wg statusu w bazie
         foreach ($this->versionRepository->findAllWithStatus('error') as $errorVersion) {
             $dir = $this->dataDir . '/' . $errorVersion->getPath();
             if ($errorVersion->getPath() !== '' && is_dir($dir)) {
@@ -117,7 +117,7 @@ class ClearErrorsCommand extends Command
             }
 
             if (!$dryRun) {
-                // Dawne zamówienia mają symlinks/<hash> (od P5 skrypt kompilacji ich nie tworzy) — usuwany i odtwarzany
+                // Dawne zamówienia mają symlinks/<hash> (skrypt kompilacji już ich nie tworzy) — usuwany i odtwarzany
                 // na zastępczy katalog; zamówienie w bazie poprawiane także bez symlinka, gdy wskazywało ten katalog
                 $symlink = $this->dataDir . '/symlinks/' . $hash;
                 $hadSymlink = is_link($symlink);

@@ -64,7 +64,7 @@ final class SchedulerTickHandler
         $this->recordUpdateResult();
         $this->recordRestartResult();
 
-        // Pierwsze uruchomienie (świeża instalacja, wdrożenie P1) — katalogu Arduino nie ma jeszcze w bazie
+        // Pierwsze uruchomienie (świeża instalacja) — katalogu Arduino nie ma jeszcze w bazie
         $catalog = ['make_cores' => StateStore::ARDUINO_CORES, 'make_boards' => StateStore::ARDUINO_BOARDS];
         foreach ($catalog as $task => $state) {
             if ($this->settings->isDatabaseAvailable() && $this->state->fromDatabase($state) === null) {

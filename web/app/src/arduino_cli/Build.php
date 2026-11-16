@@ -408,7 +408,7 @@ class Build
 
     /**
      * Ścieżka wersji (względem DATA_DIR), na którą wskazuje symlink zamówienia — ostatnia zakończona kompilacja.
-     * Od P5 tylko odczyt zapasowy (zamówienia bez wpisów wersji w bazie); skrypt kompilacji nie tworzy już symlinków.
+     * Tylko odczyt zapasowy (zamówienia bez wpisów wersji w bazie); skrypt kompilacji nie tworzy już symlinków.
      */
     private function linkedVersionPath(string $hash): string
     {
@@ -1389,7 +1389,7 @@ echo xxxxxxxxxxxxxxxxxx
                 jobs: CompileLimit::jobsShell(Settings::getInt('compile.jobs'), DATA_DIR),
             ))->render();
         }
-        // Od P5 skrypt nie tworzy symlinks/<hash> — bieżącą wersję zamówienia wskazuje baza (currentVersionPath())
+        // Skrypt nie tworzy symlinks/<hash> — bieżącą wersję zamówienia wskazuje baza (currentVersionPath())
         file_put_contents($sh, $cmd);
         chmod($sh, 0777);
         // Zamówienia ESP32 sprzed poprawki mają w zapisanym obiekcie taktowanie z ukrytego pola FCPU160 —

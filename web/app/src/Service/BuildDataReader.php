@@ -4,7 +4,7 @@
  * GUI-Generic Builder
  * BuildDataReader.php — odczyt danych kompilacji zapisywanych jako pliki w katalogu wersji
  * (error.log, status.log, cmd.sh). To dane, nie pliki do pobrania: trafiają do bazy tuż po kompilacji,
- * a po zapisie w bazie są usuwane z dysku (P3). Dawne zamówienia mają katalog wersji także pod symlinks/<hash>.
+ * a po zapisie w bazie są usuwane z dysku. Dawne zamówienia mają katalog wersji także pod symlinks/<hash>.
  * @author Goral64
  */
 
@@ -39,7 +39,7 @@ class BuildDataReader
 
     /**
      * Plik danych kompilacji danego hasha — z katalogu wersji zamówienia (hash_url); symlink tylko dla dawnych
-     * zamówień bez hash_url. Od P5 symlinki nie nadążają za nowymi kompilacjami, więc nie mogą mieć pierwszeństwa.
+     * zamówień bez hash_url. Symlinki nie nadążają za nowymi kompilacjami, więc nie mogą mieć pierwszeństwa.
      */
     public function forBuild(string $hash, string $hashUrl, string $file = self::ERROR_LOG): ?string
     {

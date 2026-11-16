@@ -249,7 +249,7 @@ class FirmwareController extends AbstractController
                     'details' => '',
                 ]);
             }
-            // Build::build() → makeBin() → echo JSON + exit (refaktor w Etapie 4)
+            // Build::build() → makeBin() → echo JSON + exit
             ob_start();
             $this->build->build();
             return new Response((string) ob_get_clean(), Response::HTTP_OK, ['Content-Type' => 'application/json']);

@@ -248,7 +248,7 @@ main() {
     [ "$code" = 200 ] || fail "strona główna zwraca HTTP $code"
     echo "Strona główna: HTTP $code"
 
-    # ESP Web Tools (instalacja firmware z przeglądarki) — komponent chroniony
+    # ESP Web Tools (instalacja firmware z przeglądarki)
     code=$(curl -s -o /dev/null -w '%{http_code}' -A 'Mozilla/5.0 (ggb-deploy)' "http://localhost:$PORT/esp-web-tools/install-button.js" || true)
     [ "$code" = 200 ] || fail "ESP Web Tools: /esp-web-tools/install-button.js zwraca HTTP $code"
     echo "ESP Web Tools: HTTP $code"

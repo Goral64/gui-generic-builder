@@ -129,6 +129,6 @@ services:
         exclude:
             - '../src/arduino_cli/Options.php'
 
-    # Klasy Config jako serwisy (na razie używane statycznie — DI przygotowane na Etap 4)
+    # Klasy Config jako serwisy (na razie używane statycznie)
     Config\:
         resource: '../src/Config/'
