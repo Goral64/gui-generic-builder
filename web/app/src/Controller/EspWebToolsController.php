@@ -10,7 +10,7 @@ use function strtoupper;
 
 /**
  * Kontroler strony firmware ESP Web Tools.
- * Zastępuje EspWebToolsAction + EspWebToolsPage (Etap 4 migracji do Symfony).
+ * Zastępuje EspWebToolsAction + EspWebToolsPage.
  */
 class EspWebToolsController extends AbstractController
 {

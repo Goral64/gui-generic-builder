@@ -4,8 +4,8 @@
  * GUI-Generic Builder
  * ResourceCheck.php — ostrzeżenia o zasobach serwera (procesy kompilatora, wątki, pamięć)
  *
- * 2026-11: procesy kompilatora po przerwanych kompilacjach zajęły wszystkie wątki serwera — kompilacje, scheduler
- * i cron na hoście przestały działać. Sprawdzenie co minutę (scheduler) pozwala zauważyć to wcześniej.
+ * Procesy kompilatora, które zostały po przerwanych kompilacjach, mogą zająć wszystkie wątki serwera — stają wtedy
+ * kompilacje, scheduler i cron na hoście. Sprawdzenie co minutę (scheduler) pozwala zauważyć to wcześniej.
  *
  * @author Goral64
  */

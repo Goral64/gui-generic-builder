@@ -137,7 +137,7 @@ final class SourceVersionStore
     }
 
     /**
-     * Wersja z dawnego pliku (odczyt zapasowy do sprzątania w P6).
+     * Wersja z dawnego pliku (odczyt zapasowy).
      */
     public function fromFile(string $instance): ?string
     {

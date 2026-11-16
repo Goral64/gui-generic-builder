@@ -249,7 +249,7 @@ class BuildSetStatusCommand extends Command
     private function detectStatus(string $hash, string $hashUrl): string
     {
         // Katalog wersji zamówienia (hash_url); symlink tylko dla dawnych zamówień bez hash_url —
-        // od P5 skrypt kompilacji nie tworzy symlinków, więc stary symlink wskazywałby poprzednią kompilację
+        // skrypt kompilacji nie tworzy symlinków, więc stary symlink wskazywałby poprzednią kompilację
         $symlinksDir = $hashUrl === '' ? $this->dataDir . '/symlinks/' . $hash : null;
 
         // Błąd kompilacji — error.log w katalogu docelowym lub przez symlink
@@ -259,7 +259,7 @@ class BuildSetStatusCommand extends Command
         if ($hashUrl !== '' && file_exists($this->dataDir . '/' . $hashUrl . '/error.log')) {
             return 'error';
         }
-        // Od P3 plik error.log nie zostaje po kompilacji — wynik jest w bazie
+        // Plik error.log nie zostaje po kompilacji — wynik jest w bazie
         if ($hashUrl !== '' && $this->versions->findByPath($hashUrl)?->getStatus() === 'error') {
             return 'error';
         }

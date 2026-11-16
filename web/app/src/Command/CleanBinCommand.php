@@ -2,7 +2,7 @@
 /**
  * GUI-Generic Builder
  * CleanBinCommand.php — usuwa katalogi firmware zamówień, które nie są aktywne
- * Aktywne zamówienie: ma w bazie wersję „ready”, „error” albo „wait” (od P5 skrypt kompilacji nie tworzy symlinków),
+ * Aktywne zamówienie: ma w bazie wersję „ready”, „error” albo „wait” (skrypt kompilacji nie tworzy symlinków),
  * zapasowo żywy symlinks/<hash>. Wersje „error” zostają — status jest potrzebny app:build:notify-errors,
  * a ich katalogi sprząta app:maintenance:clear-errors.
  * Odpowiednik skryptu cleanBin.sh z integracją bazy danych.
@@ -140,7 +140,7 @@ class CleanBinCommand extends Command
     }
 
     /**
-     * Zapasowo: żywy symlinks/<hash> (zamówienia sprzed P5 bez wpisów wersji w bazie).
+     * Zapasowo: żywy symlinks/<hash> (dawne zamówienia bez wpisów wersji w bazie).
      */
     private function hasActiveSymlink(string $hash): bool
     {

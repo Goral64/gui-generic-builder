@@ -4,7 +4,7 @@
  * GUI-Generic Builder
  * StateStore.php — stan aplikacji w tabeli app_state (dane JSON pod nazwą)
  *
- * Odczyt: najpierw baza, gdy brak — dawny plik w katalogu danych (fallback do sprzątania w P6).
+ * Odczyt: najpierw baza, gdy brak — dawny plik w katalogu danych (odczyt zapasowy).
  * Zapis: tylko baza. Działa na DBAL, więc stary kod może z niego korzystać już w App\Kernel::boot(),
  * zanim powstanie kontener (egzemplarz wspólny: setShared()/shared()).
  *
