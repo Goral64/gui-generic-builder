@@ -12,6 +12,8 @@
 
 namespace arduino_cli;
 
+use App\Firmware\Soc;
+
 use function array_filter;
 use function array_values;
 use function error_log;

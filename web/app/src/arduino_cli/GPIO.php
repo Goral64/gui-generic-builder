@@ -2,6 +2,8 @@
 
 namespace arduino_cli;
 
+use App\Firmware\CPU;
+
 use function array_search;
 /**
  * @author Goral64

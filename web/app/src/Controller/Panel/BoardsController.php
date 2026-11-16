@@ -21,7 +21,7 @@ use App\Sources\SourceMode;
 use App\Sources\SourcesSync;
 use App\State\StateStore;
 use arduino_cli\BoardCatalog;
-use arduino_cli\Soc;
+use App\Firmware\Soc;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;

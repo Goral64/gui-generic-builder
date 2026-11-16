@@ -113,6 +113,9 @@ services:
     App\Repository\:
         resource: '../src/Repository/'
 
+    # Rozmiary pamięci (wstrzykiwane do kontrolera); pozostałe klasy App\Firmware są statyczne
+    App\Firmware\FlashSizes: ~
+
     # Klasy arduino_cli jako serwisy (autowiring)
     # Options wyłączone — singleton z protected __construct (używany przez Options::get())
     arduino_cli\:

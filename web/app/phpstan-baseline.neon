@@ -655,84 +655,6 @@ parameters:
 			path: src/arduino_cli/EnumCpp.php
 
 		-
-			message: '#^Method arduino_cli\\FlashSizes\:\:getFlashSizes\(\) has parameter \$boardId with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/arduino_cli/FlashSizes.php
-
-		-
-			message: '#^Method arduino_cli\\FlashSizes\:\:getFlashSizes\(\) has parameter \$json with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/arduino_cli/FlashSizes.php
-
-		-
-			message: '#^Method arduino_cli\\FlashSizes\:\:getSizeName\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/arduino_cli/FlashSizes.php
-
-		-
-			message: '#^Method arduino_cli\\FlashSizes\:\:getSizeName\(\) has parameter \$id with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/arduino_cli/FlashSizes.php
-
-		-
-			message: '#^Method arduino_cli\\FlashSizes\:\:getSizes\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/arduino_cli/FlashSizes.php
-
-		-
-			message: '#^Method arduino_cli\\FlashSizes\:\:getValidFlashSizes\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/arduino_cli/FlashSizes.php
-
-		-
-			message: '#^Method arduino_cli\\FlashSizes\:\:validFlashSize\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/arduino_cli/FlashSizes.php
-
-		-
-			message: '#^Method arduino_cli\\FlashSizes\:\:validFlashSize\(\) has parameter \$flashSizeId with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/arduino_cli/FlashSizes.php
-
-		-
-			message: '#^Parameter \#2 \$haystack of function in_array expects array, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/arduino_cli/FlashSizes.php
-
-		-
-			message: '#^Possibly invalid array key type mixed\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 1
-			path: src/arduino_cli/FlashSizes.php
-
-		-
-			message: '#^Property arduino_cli\\FlashSizes\:\:\$flash_size has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/arduino_cli/FlashSizes.php
-
-		-
-			message: '#^Property arduino_cli\\FlashSizes\:\:\$flash_size is never read, only written\.$#'
-			identifier: property.onlyWritten
-			count: 1
-			path: src/arduino_cli/FlashSizes.php
-
-		-
-			message: '#^Property arduino_cli\\FlashSizes\:\:\$validFlashSizes has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: src/arduino_cli/FlashSizes.php
-
-		-
 			message: '#^Method arduino_cli\\GPIO\:\:flagOld2New\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -827,12 +749,6 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/arduino_cli/GPIO.php
-
-		-
-			message: '#^Parameter \#1 \$string of function strtolower expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/arduino_cli/Guid.php
 
 		-
 			message: '#^Call to an undefined method arduino_cli\\GuidBoard\:\:getBoardOptions\(\)\.$#'

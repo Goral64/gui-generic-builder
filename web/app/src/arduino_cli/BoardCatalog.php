@@ -16,6 +16,8 @@
 
 namespace arduino_cli;
 
+use App\Firmware\Soc;
+
 use App\Sources\SourceMode;
 use App\State\StateStore;
 

@@ -1,7 +1,8 @@
 <?php
 
-namespace arduino_cli;
+namespace App\Firmware;
 
+use arduino_cli\Build;
 use App\Entity\FirmwareBuild;
 use App\Entity\FirmwareBuildVersion;
 use App\Repository\FirmwareBuildRepository;
@@ -32,9 +33,7 @@ class Hash
     // Statyczne repozytorium — ustawiane przez Build::__construct() z DI
     private static ?FirmwareBuildRepository $repository = null;
 
-    private function __construct()
-    {
-    }
+    private function __construct() {}
 
     public static function setRepository(FirmwareBuildRepository $repository): void
     {
@@ -45,18 +44,18 @@ class Hash
     {
         // $test to prefiks trybu zamówienia (test, fork, fork-test; pusty dla trybu głównego)
         $path = OrderPath::parse($filePatch);
-        if($path !== null) {
+        if ($path !== null) {
             [$this->test, $this->bv, $this->gv, $this->lang, $this->symlink] = [$path->prefix, $path->bv, $path->gv, $path->lang, $path->hash];
         }
     }
 
     public static function getFromSymlink(string $symlinkPath): ?Hash
     {
-        if(!is_link($symlinkPath)) {
+        if (!is_link($symlinkPath)) {
             return null;
         }
         $filePatch = readlink($symlinkPath);
-        if($filePatch === false) {
+        if ($filePatch === false) {
             return null;
         }
         $filePatch = str_replace(DATA_DIR . "/", "", $filePatch);
@@ -82,9 +81,9 @@ class Hash
 
         // Fallback: plik metas/
         $metaFile = sprintf("%s%s", DATA_DIR, "/metas/$hash->symlink");
-        if(file_exists($metaFile)) {
-            $build = unserialize((string)file_get_contents($metaFile));
-            if($build instanceof Build) {
+        if (file_exists($metaFile)) {
+            $build = unserialize((string) file_get_contents($metaFile));
+            if ($build instanceof Build) {
                 $hash->build = $build;
             }
         }
@@ -112,12 +111,12 @@ class Hash
 
         // Fallback: plik metas/
         $metaFile = sprintf("%s%s", DATA_DIR, "/metas/$symlink");
-        if(!file_exists($metaFile)) {
+        if (!file_exists($metaFile)) {
             return null;
         }
         $hash = new Hash();
-        $build = unserialize((string)file_get_contents($metaFile));
-        if(!$build instanceof Build) {
+        $build = unserialize((string) file_get_contents($metaFile));
+        if (!$build instanceof Build) {
             return null;
         }
         $hash->build = $build;
@@ -140,7 +139,7 @@ class Hash
     public static function getSymlinkFromPath(string $path): string
     {
         $hash = self::getFromSymlink($path);
-        if($hash === null) {
+        if ($hash === null) {
             return "";
         }
         return $hash->symlink;

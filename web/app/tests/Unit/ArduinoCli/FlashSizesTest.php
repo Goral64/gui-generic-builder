@@ -38,7 +38,7 @@ final class FlashSizesTest extends TestCase
         self::assertFalse($flashSizes->validFlashSize('eesz=16M14M'));
     }
 
-    private function flashSizes(): \arduino_cli\FlashSizes
+    private function flashSizes(): \App\Firmware\FlashSizes
     {
         $dir = sys_get_temp_dir() . '/ggb-flash-' . uniqid();
         mkdir($dir, 0o750, true);
@@ -63,6 +63,6 @@ final class FlashSizesTest extends TestCase
         \define('BOARD_FLASH_SIZE', 'eesz=1M64');
         StateStore::setShared(new StateStore(null, $dir));
 
-        return new \arduino_cli\FlashSizes();
+        return new \App\Firmware\FlashSizes();
     }
 }
