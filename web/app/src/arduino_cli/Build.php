@@ -4,6 +4,7 @@ namespace arduino_cli;
 
 use App\Firmware\JsonBoard;
 use App\Firmware\OrderStore;
+use App\Firmware\OrderVersions;
 use App\Firmware\Options;
 use App\Firmware\CPU;
 use App\Firmware\Guid;
@@ -11,7 +12,6 @@ use App\Firmware\Hash;
 use App\Firmware\PartitionTable;
 use App\Firmware\Soc;
 
-use App\DataSync\VersionDirectory;
 use App\Monitoring\BuildSource;
 use App\Platformio\PioBuildScript;
 use App\Platformio\PioEnvironments;
@@ -44,7 +44,6 @@ use function json_decode;
 use function json_encode;
 use function nl2br;
 use function preg_match;
-use function readlink;
 use function sprintf;
 use function str_replace;
 use function str_contains;
@@ -226,6 +225,14 @@ class Build
     public function isTestMode(): bool
     {
         return $this->testMode;
+    }
+
+    /**
+     * Wersje zamówienia — z repozytorium, które zamówienie ma w tej chwili.
+     */
+    private function versions(): OrderVersions
+    {
+        return new OrderVersions($this->versionRepository);
     }
 
     /**
@@ -437,121 +444,6 @@ class Build
     }
 
     /**
-     * Ścieżka wersji (względem DATA_DIR), na którą wskazuje symlink zamówienia — ostatnia zakończona kompilacja.
-     * Tylko odczyt zapasowy (zamówienia bez wpisów wersji w bazie); skrypt kompilacji nie tworzy już symlinków.
-     */
-    private function linkedVersionPath(string $hash): string
-    {
-        $target = @readlink(DATA_DIR . '/symlinks/' . $hash);
-
-        return $target === false ? '' : str_replace(DATA_DIR . '/', '', $target);
-    }
-
-    /**
-     * Bieżąca wersja zamówienia — ta do pobrania: najnowsza „ready” w bazie z plikiem firmware na dysku,
-     * a zapasowo cel symlinks/<hash>. Ścieżka względem DATA_DIR albo '' (nie ma czego pobrać).
-     */
-    private function currentVersionPath(string $hash): string
-    {
-        foreach($this->versionRepository?->findPathsForHash($hash) ?? [] as $row) {
-            if($row['status'] === 'ready' && is_file(DATA_DIR . '/' . $row['path'] . '/GUI-Generic.ino.bin')) {
-                return $row['path'];
-            }
-        }
-        $linked = $this->linkedVersionPath($hash);
-
-        return $linked !== '' && is_file(DATA_DIR . '/' . $linked . '/GUI-Generic.ino.bin') ? $linked : '';
-    }
-
-    /**
-     * Ostatnia zakończona kompilacja zamówienia (gotowa albo z błędem) — do podglądu błędu. Zapasowo symlink.
-     */
-    private function finishedVersionPath(string $hash): string
-    {
-        foreach($this->versionRepository?->findPathsForHash($hash) ?? [] as $row) {
-            if(in_array($row['status'], ['ready', 'error'], true)) {
-                return $row['path'];
-            }
-        }
-
-        return $this->linkedVersionPath($hash);
-    }
-
-    /**
-     * Wersja GUI z ścieżki wersji ([test/]bv…/gv<wersja>/<język>/<hash>), '' gdy ścieżka pusta lub nieznana.
-     */
-    private static function guiVersionOf(string $versionPath): string
-    {
-        return $versionPath === '' ? '' : (VersionDirectory::fromPath($versionPath)->guiVer ?? '');
-    }
-
-    /**
-     * Czy ścieżka wersji odpowiada bieżącym wersjom buildera z builder.json (bv) i firmware (gv) — inaczej
-     * firmware trzeba skompilować od nowa.
-     */
-    private static function isCurrentVersionPath(string $versionPath): bool
-    {
-        $dir = $versionPath === '' ? null : VersionDirectory::fromPath($versionPath);
-
-        return $dir !== null && $dir->builderVer === BUILDER_PATH_VERSION && $dir->guiVer === GUI_VERSION;
-    }
-
-    /**
-     * Ścieżka nowej wersji zamówienia dla bieżącego GUI. Pusty język (dawne zamówienia bv…/gv…//<hash> z 2025 r.,
-     * wszystkie polskie — bez flagi UI_LANGUAGE) zastępuje „pl”, zamiast przenosić „//” do kolejnych wersji.
-     */
-    private static function newVersionPath(Hash $hashFile, string $hash): string
-    {
-        return ($hashFile->test ? $hashFile->test . '/' : '') . implode(
-            '/',
-            ['bv' . BUILDER_PATH_VERSION, 'gv' . GUI_VERSION, $hashFile->lang !== '' ? $hashFile->lang : 'pl', $hash]
-        );
-    }
-
-    /**
-     * Status i dane kompilacji wersji z bazy (null: brak repozytorium albo wpisu).
-     *
-     * @return array{status: string, errorLog: ?string, statusLog: ?string, buildScript: ?string}|null
-     */
-    private function versionData(string $versionPath): ?array
-    {
-        return $versionPath === '' ? null : $this->versionRepository?->findBuildData($versionPath);
-    }
-
-    /**
-     * Dane kompilacji (cmd.sh, status.log, error.log): najpierw baza, potem plik w katalogu wersji.
-     * Po zapisie w bazie app:build:set-status usuwa pliki — na dysku zostają tylko pliki firmware.
-     */
-    private function buildData(string $versionPath, string $file): ?string
-    {
-        $data = $this->versionData($versionPath);
-        $value = match ($file) {
-            BuildDataReader::BUILD_SCRIPT => $data['buildScript'] ?? null,
-            BuildDataReader::STATUS_LOG => $data['statusLog'] ?? null,
-            default => $data['errorLog'] ?? null,
-        };
-        if($value !== null || $versionPath === '') {
-            return $value;
-        }
-        $path = DATA_DIR . '/' . $versionPath . '/' . $file;
-
-        return file_exists($path) ? (string) file_get_contents($path) : null;
-    }
-
-    /**
-     * Czy kompilacja wersji zakończyła się błędem: status w bazie albo (starsze kompilacje) error.log na dysku.
-     */
-    private function hasBuildError(string $versionPath): bool
-    {
-        if($versionPath === '') {
-            return false;
-        }
-
-        return ($this->versionData($versionPath)['status'] ?? null) === 'error'
-            || file_exists(DATA_DIR . '/' . $versionPath . '/' . BuildDataReader::ERROR_LOG);
-    }
-
-    /**
      * Zapisane zamówienie (do rekompilacji na nowej wersji GUI): baza, a zapasowo dawny plik metas/.
      */
     private function storedBuild(string $hash): ?Build
@@ -565,7 +457,7 @@ class Build
             return '';
         }
         $hash = str_replace('..', '', $hash);
-        $log = $this->buildData($this->finishedVersionPath($hash), BuildDataReader::ERROR_LOG);
+        $log = $this->versions()->buildData($this->versions()->finishedPath($hash), BuildDataReader::ERROR_LOG);
         if($log !== null) {
             // Log zawiera m.in. dane z zamówienia (definicję płytki) — wyświetlany jako tekst, nie HTML
             return Fragments::log($log);
@@ -585,21 +477,21 @@ class Build
         $hash = str_replace('..', '', $hash);
         $entity = $this->firmwareBuildRepository?->findByHash($hash);
         // Bieżąca (gotowa) wersja z bazy, zapasowo symlink — zamiast symlinks/<hash>
-        $current = $this->currentVersionPath($hash);
+        $current = $this->versions()->currentPath($hash);
         if($current !== '' || file_exists(DATA_DIR . '/metas/' . $hash) || $entity !== null) {
             // Urządzenie zna tylko wersję firmware (G) — zmiana samego builder.json lub buildera nie jest dla niego
             // aktualizacją
             if(GUI_VERSION == $ver) {
                 return 'NONE';
             }
-            elseif(!self::isCurrentVersionPath($current)) {
+            elseif(!OrderVersions::isCurrent($current)) {
                 $hashFile = Hash::getFromMetaFile($hash);
                 if($hashFile !== null && $hashFile->build !== null) {
                     if($hashFile->build->isInvalid()) {
                         return 'ERROR';
                     }
-                    $optionsHash = self::newVersionPath($hashFile, $hash);
-                    if($this->hasBuildError($optionsHash)) {
+                    $optionsHash = OrderVersions::newPath($hashFile, $hash);
+                    if($this->versions()->hasBuildError($optionsHash)) {
                         return 'ERROR';
                     }
                     if(file_exists(DATA_DIR . '/' . $optionsHash . '/GUI-Generic.ino.bin')) {
@@ -625,7 +517,7 @@ class Build
                     return 'UNKNOWN';
                 }
             }
-            elseif($this->hasBuildError($current)) {
+            elseif($this->versions()->hasBuildError($current)) {
                 return 'ERROR';
             }
             else {
@@ -642,14 +534,14 @@ class Build
         if(empty($hash)) {
             return null;
         }
-        $current = $this->currentVersionPath($hash);
+        $current = $this->versions()->currentPath($hash);
         if($current === '') {
             return null;
         }
         $dir = DATA_DIR . '/' . $current;
         $manifest = [
             'name' => 'GUI-Generic',
-            'version' => 'GG v.' . self::guiVersionOf($current),
+            'version' => 'GG v.' . OrderVersions::guiVersionOf($current),
             'new_install_prompt_erase' => true,
             'funding_url' => 'https://buycoffee.to/gui-generic-and-builder',
             'new_install_improv_wait_time' => 15,
@@ -662,7 +554,7 @@ class Build
             ],
         ];
         if(file_exists($dir . '/GUI-Generic.merged.bin') || file_exists($dir . '/partitions.bin')) {
-            $cmd = nl2br($this->buildData($current, BuildDataReader::BUILD_SCRIPT) ?? '');
+            $cmd = nl2br($this->versions()->buildData($current, BuildDataReader::BUILD_SCRIPT) ?? '');
             // Rodzina układu dla ESP Web Tools (ESP32, ESP32-C3…) i adres bootloadera — z płytki zamówienia
             $matchBoard = [];
             $fqbn = preg_match('/-b ([a-z0-9_]+:[a-z0-9_]+:[a-z0-9_]+)/i', $cmd, $matchBoard) === 1 ? $matchBoard[1] : '';
@@ -706,7 +598,7 @@ class Build
     public function getBinariesFilePath(string $hash): ?string
     {
         $request = FirmwareRequest::parseBinary($hash);
-        $current = $request !== null ? $this->currentVersionPath($request['hash']) : '';
+        $current = $request !== null ? $this->versions()->currentPath($request['hash']) : '';
         if($request === null || $current === '') {
             return null;
         }
@@ -753,7 +645,7 @@ class Build
             $fileName = DATA_DIR . '/' . $this->optionsHash . '/GUI-Generic.ino.bin';
             if(file_exists($fileName)) {
                 //$link = F("Jeśli okienko pobierania nie pojawiło się automatycznie kliknij ") . " <a href='" . BASEURL . "?firmware={$this->optionsHash}'>" . F("link") . "</a>\n\n";
-                $detail = $this->buildData($this->optionsHash, BuildDataReader::STATUS_LOG);
+                $detail = $this->versions()->buildData($this->optionsHash, BuildDataReader::STATUS_LOG);
                 $hashFile = Hash::getFromFilePatch($this->optionsHash);
                 echo json_encode(['firmware' => $hashFile->symlink, // @formatter:off
                                     'status' => Fragments::message(Fragments::OK, T('build.done')),
@@ -796,7 +688,7 @@ class Build
             $fileNameOut = basename($fileName);
             if(file_exists($fileName)) {
                 $cmd = '';
-                $script = $this->buildData($this->linkedVersionPath($hash), BuildDataReader::BUILD_SCRIPT);
+                $script = $this->versions()->buildData($this->versions()->linkedPath($hash), BuildDataReader::BUILD_SCRIPT);
                 if($script !== null) {
                     $flashSize = '';
                     $version = '';
@@ -1004,18 +896,18 @@ Generated by GUI-Generic NX Builder: https://gui-generic-builder-new.supla.io/
         }
         $hash = str_replace('..', '', $hash);
         // Bieżąca (gotowa) wersja z bazy, zapasowo symlink — zamiast symlinks/<hash>
-        $current = $this->currentVersionPath($hash);
+        $current = $this->versions()->currentPath($hash);
         if($current === '') {
             return null;
         }
         $dir = DATA_DIR . '/' . $current;
-        if(!self::isCurrentVersionPath($current)) {
+        if(!OrderVersions::isCurrent($current)) {
             // Pobranie starszej wersji zleca rekompilację na bieżącą wersję GUI; teraz wydawana jest dotychczasowa
             $hashFile = Hash::getFromMetaFile($hash);
             $prevBuild = $hashFile?->build;
             if($hashFile !== null && $prevBuild !== null) {
                 $prevBuild->injectRepositories($this->firmwareBuildRepository, $this->counterRepository, $this->versionRepository);
-                $prevBuild->setOptionsHash(self::newVersionPath($hashFile, $hash));
+                $prevBuild->setOptionsHash(OrderVersions::newPath($hashFile, $hash));
                 $prevBuild->setBuildSource(BuildSource::DOWNLOAD);
                 $prevBuild->buildBin();
             } else {
@@ -1028,7 +920,7 @@ Generated by GUI-Generic NX Builder: https://gui-generic-builder-new.supla.io/
             return null;
         }
         $cmd = '';
-        $script = $this->buildData($current, BuildDataReader::BUILD_SCRIPT);
+        $script = $this->versions()->buildData($current, BuildDataReader::BUILD_SCRIPT);
         if($script !== null) {
             $cmd = nl2br($script);
             if(preg_match('/eesz=([^\s]+)/', $cmd, $m)) {
@@ -1119,7 +1011,7 @@ Generated by GUI-Generic NX Builder: https://gui-generic-builder-new.supla.io/
             // Czekaj aż zakończy się budowanie binarki (plik .bin, error.log albo wynik w bazie) lub timeout.
             // Wynik w bazie: app:build:set-status zapisuje dane kompilacji i usuwa ich pliki z katalogu wersji.
             while(!file_exists(DATA_DIR . '/' . $this->optionsHash . '/GUI-Generic.ino.bin')
-                && !$this->hasBuildError($this->optionsHash)
+                && !$this->versions()->hasBuildError($this->optionsHash)
                 && $startTime > time() - $timeout) {
                 usleep(250000);
             }
@@ -1127,9 +1019,9 @@ Generated by GUI-Generic NX Builder: https://gui-generic-builder-new.supla.io/
                 sleep(5);
                 $this->getBin();
             }
-            elseif($this->hasBuildError($this->optionsHash)) {
+            elseif($this->versions()->hasBuildError($this->optionsHash)) {
                 // coś poszło nie tak :(
-                $error = $this->buildData($this->optionsHash, BuildDataReader::ERROR_LOG) ?? '';
+                $error = $this->versions()->buildData($this->optionsHash, BuildDataReader::ERROR_LOG) ?? '';
                 // Dziennik zawiera dane z zamówienia (definicję płytki) — wyświetlany jako tekst, nie HTML
                 $details = Fragments::details([['type' => 'log', 'log' => $error]]);
                 $tooLarge = PartitionTable::imageTooLarge($error);
@@ -1220,7 +1112,7 @@ Generated by GUI-Generic NX Builder: https://gui-generic-builder-new.supla.io/
         $sourceDir = DATA_DIR . '/github/' . $mode->directory();
         // Commit źródeł z chwili zamówienia — kolejka rozpakowuje go do $snapshot przed kompilacją, więc aktualizacja
         // źródeł trybu w czasie oczekiwania nie podmienia kodu pod wersją zamówienia
-        $commit = SourceCommit::forOrder($mode, DATA_DIR, self::guiVersionOf($this->optionsHash));
+        $commit = SourceCommit::forOrder($mode, DATA_DIR, OrderVersions::guiVersionOf($this->optionsHash));
         if($commit === null) {
             return false;
         }
