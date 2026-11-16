@@ -2,6 +2,8 @@
 
 namespace arduino_cli;
 
+use App\Firmware\JsonBoard;
+use App\Firmware\Options;
 use App\Firmware\CPU;
 use App\Firmware\Guid;
 use App\Firmware\Hash;

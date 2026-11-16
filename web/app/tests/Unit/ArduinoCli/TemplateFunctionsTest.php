@@ -6,8 +6,8 @@ namespace Tests\Unit\ArduinoCli;
 
 use App\Firmware\CPU;
 use arduino_cli\EnumCpp;
-use arduino_cli\GPIO;
-use arduino_cli\JsonBoard;
+use App\Firmware\GPIO;
+use App\Firmware\JsonBoard;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

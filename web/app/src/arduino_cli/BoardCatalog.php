@@ -16,6 +16,7 @@
 
 namespace arduino_cli;
 
+use App\Firmware\Options;
 use App\Firmware\PartitionTable;
 use App\Firmware\Soc;
 

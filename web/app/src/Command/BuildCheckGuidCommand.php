@@ -18,11 +18,12 @@ use App\Repository\FirmwareBuildVersionRepository;
 use App\Sources\SourceMode;
 use Config\Languages;
 use arduino_cli\Build;
-use arduino_cli\GuidBoard;
+use App\Firmware\GuidBoard;
 use App\Firmware\Hash;
-use arduino_cli\Options;
+use App\Firmware\Options;
 use arduino_cli\StoredOptions;
 use Doctrine\DBAL\Connection;
+use Symfony\Component\DependencyInjection\Attribute\AutowireServiceClosure;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -52,6 +53,9 @@ class BuildCheckGuidCommand extends Command
         private readonly FirmwareBuildRepository $builds,
         private readonly FirmwareBuildVersionRepository $versions,
         private readonly CounterRepository $counters,
+        /** @var \Closure(): Options */
+        #[AutowireServiceClosure(Options::class)]
+        private readonly \Closure $options,
     ) {
         parent::__construct();
     }
@@ -71,14 +75,14 @@ class BuildCheckGuidCommand extends Command
         Hash::setRepository($this->builds);
         // Checkboxy obecne na stronie: opcje z builder.json (taktowanie ESP8266 zawsze 160 MHz, bez checkboxa)
         $onPage = [];
-        $available = Options::get()->getAvailable();
+        $available = ($this->options)()->getAvailable();
         foreach (is_array($available) ? $available : [] as $options) {
             foreach (is_array($options) ? $options : [] as $name => $label) {
                 $onPage[(string) $name] = true;
             }
         }
-        $formOptions = Options::get()->getFormOptions();
-        $replacements = Options::get()->getReplacements();
+        $formOptions = ($this->options)()->getFormOptions();
+        $replacements = ($this->options)()->getReplacements();
         // Wszystkie języki — ponowienie liczone w języku zamówienia (Languages::firmwareLanguage() bierze ?lang)
         /** @var list<array{hash: string, hash_url: string, board: string, fcpu: string, json_board: string, json_definition: string}> $rows */
         $rows = $this->connection->fetchAllAssociative(

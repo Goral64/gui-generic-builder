@@ -1,14 +1,18 @@
 <?php
 
-namespace arduino_cli;
+namespace App\Firmware;
 
-use App\Firmware\FlashSizes;
-use App\Firmware\Guid;
-use App\Firmware\Hash;
-
+use arduino_cli\Board;
+use arduino_cli\BoardCatalog;
+use arduino_cli\BoardTrait;
+use arduino_cli\Build;
+use arduino_cli\StoredOptions;
 use App\Sources\OrderPath;
 use App\Sources\SourceMode;
 use App\View\Fragments;
+
+use function arduino_cli\F;
+use function arduino_cli\T;
 
 class GuidBoard
 {
@@ -30,19 +34,14 @@ class GuidBoard
 
     private static array $instances = [];
 
-    public function __construct()
-    {
-    }
+    public function __construct() {}
 
-    protected function __clone()
-    {
-    }
+    protected function __clone() {}
 
     public static function get(): GuidBoard
     {
         $cls = static::class;
-        if(!isset(self::$instances[$cls]))
-        {
+        if (!isset(self::$instances[$cls])) {
             self::$instances[$cls] = new self();
         }
 
@@ -59,22 +58,16 @@ class GuidBoard
     protected function verifyGuid(string $guid): array
     {
         $result = [];
-        if(Guid::verify($guid))
-        {
+        if (Guid::verify($guid)) {
             $guid = Guid::clean($guid);
-            if($this->checkBoard($guid))
-            {
+            if ($this->checkBoard($guid)) {
                 $this->success = T('guid.board');
-                $this->headerLines = [Guid::format($guid,true)];
-            }
-            else
-            {
+                $this->headerLines = [Guid::format($guid, true)];
+            } else {
                 $this->errors = T('guid.not_found');
                 $this->headerLines = [$guid];
             }
-        }
-        else
-        {
+        } else {
             $this->errors = T('guid.invalid');
             $this->headerLines = [$guid];
             $this->details[] = T('guid.format') . "\n" . T('guid.example_hyphens') . "\n";
@@ -82,8 +75,7 @@ class GuidBoard
             $this->details[] = T('guid.example_plain') . "\n";
             $this->details[] = ['type' => 'strong', 'text' => '599b16302f0c7db511ce75fe16523045'];
         }
-        if(!empty($this->success))
-        {
+        if (!empty($this->success)) {
             $mode = $this->orderMode ?? SourceMode::current();
             $result = ["success" => Fragments::message(Fragments::OK, $this->success, $this->headerLines), "options" => $this->options,
                 "details" => $this->renderDetails(),
@@ -99,9 +91,7 @@ class GuidBoard
                 // Układ płytki z GUID — formularz blokuje opcje na nim niedostępne
                 "soc" => BoardCatalog::current()->soc(is_string($this->cpu) ? $this->cpu : ""),
             ];
-        }
-        else if(!empty($this->errors))
-        {
+        } elseif (!empty($this->errors)) {
             $result = ["error" => Fragments::message(Fragments::ERROR, $this->errors, $this->headerLines),
                 "details" => $this->renderDetails()];
         }
@@ -111,8 +101,7 @@ class GuidBoard
     private function renderDetails(): string
     {
         $items = [];
-        foreach($this->details as $detail)
-        {
+        foreach ($this->details as $detail) {
             $items[] = is_array($detail) ? $detail : ['type' => 'text', 'text' => $detail];
         }
 
@@ -124,29 +113,25 @@ class GuidBoard
         $result = true;
         // Zamówienie z bazy (firmware_builds.serialized_build), zapasowo z dawnego pliku metas/
         $stored = Hash::getFromMetaFile($guid);
-        if($stored !== null && $stored->build !== null)
-        {
+        if ($stored !== null && $stored->build !== null) {
             $build = $stored->build;
             $path = OrderPath::parse($build->getOptionsHash());
             $this->orderMode = $path->mode ?? SourceMode::fromOrderPath($build->getOptionsHash());
 
-            if(glob(DATA_DIR . '/*_' . $guid . '.sh'))
-            {
+            if (glob(DATA_DIR . '/*_' . $guid . '.sh')) {
                 $this->details[] = T('guid.waiting_again');
-            }
-            else if(glob(DATA_DIR . '/*_' . $guid . '.sh.run'))
-            {
+            } elseif (glob(DATA_DIR . '/*_' . $guid . '.sh.run')) {
                 $this->details[] = T('guid.building_again');
-            }
-            else
-            {
-                $this->details[] = T('guid.built', ['date' => date("Y-m-d H:i",$stored->generatedAt ?? time())]) . "\n";
-                $this->details[] = sprintf("GUI-Generic: %s, Builder: %s, Board %s: %s, " . T('guid.language') . ": %s",
+            } else {
+                $this->details[] = T('guid.built', ['date' => date("Y-m-d H:i", $stored->generatedAt ?? time())]) . "\n";
+                $this->details[] = sprintf(
+                    "GUI-Generic: %s, Builder: %s, Board %s: %s, " . T('guid.language') . ": %s",
                     substr($path->gv ?? '', 1),
                     substr($path->bv ?? '', 1),
-                    $build->getMode(), $build->getBoardVersion(),
+                    $build->getMode(),
+                    $build->getBoardVersion(),
                     $path->lang ?? '',
-                    ) . "\n";
+                ) . "\n";
             }
             $this->flashSize = $build->getFlashSize();
             $this->compiler = $build->usesPlatformio() ? 'platformio' : 'arduino';
@@ -160,31 +145,21 @@ class GuidBoard
                 $options->getReplacements(),
                 [...GUI_DEF_FLAGS, 'TEMPLATE_BOARD_JSON', Build::PLATFORMIO_OPTION],
             );
-            foreach($carried->checked as $option)
-            {
+            foreach ($carried->checked as $option) {
                 $this->options[] = ["name" => $option, "checked" => true];
             }
-            foreach($carried->replaced as $old => $new)
-            {
+            foreach ($carried->replaced as $old => $new) {
                 $this->details[] = T('guid.option_replaced', ['old' => $old, 'new' => $new]) . "\n";
             }
-            if($carried->missing !== [])
-            {
+            if ($carried->missing !== []) {
                 $this->details[] = T('guid.options_removed', ['options' => implode(", ", $carried->missing)]) . "\n";
             }
-        }
-        else
-        {
-            if(glob(DATA_DIR . '/*_' . $guid . '.sh'))
-            {
+        } else {
+            if (glob(DATA_DIR . '/*_' . $guid . '.sh')) {
                 $this->details[] = T('guid.waiting_first');
-            }
-            else if(glob(DATA_DIR . '/*_' . $guid . '.sh.run'))
-            {
+            } elseif (glob(DATA_DIR . '/*_' . $guid . '.sh.run')) {
                 $this->details[] = T('guid.building_first');
-            }
-            else
-            {
+            } else {
                 $result = false;
             }
         }
