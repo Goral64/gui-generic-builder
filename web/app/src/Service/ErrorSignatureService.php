@@ -9,7 +9,7 @@
 
 namespace App\Service;
 
-use arduino_cli\PartitionTable;
+use App\Firmware\PartitionTable;
 
 use function array_filter;
 use function array_unique;

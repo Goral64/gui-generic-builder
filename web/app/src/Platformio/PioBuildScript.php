@@ -16,7 +16,7 @@
 
 namespace App\Platformio;
 
-use arduino_cli\PartitionTable;
+use App\Firmware\PartitionTable;
 
 use function dirname;
 use function escapeshellarg;

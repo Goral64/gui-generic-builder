@@ -2,6 +2,8 @@
 
 namespace arduino_cli;
 
+use App\Firmware\PartitionRules;
+
 use App\Sources\BuilderFile;
 use App\Translation\OptionTexts;
 use Config\Languages;

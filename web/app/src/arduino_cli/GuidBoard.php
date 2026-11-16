@@ -2,6 +2,10 @@
 
 namespace arduino_cli;
 
+use App\Firmware\FlashSizes;
+use App\Firmware\Guid;
+use App\Firmware\Hash;
+
 use App\Sources\OrderPath;
 use App\Sources\SourceMode;
 use App\View\Fragments;

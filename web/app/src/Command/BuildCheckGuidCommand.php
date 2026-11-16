@@ -19,7 +19,7 @@ use App\Sources\SourceMode;
 use Config\Languages;
 use arduino_cli\Build;
 use arduino_cli\GuidBoard;
-use arduino_cli\Hash;
+use App\Firmware\Hash;
 use arduino_cli\Options;
 use arduino_cli\StoredOptions;
 use Doctrine\DBAL\Connection;

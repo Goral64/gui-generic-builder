@@ -2,6 +2,9 @@
 
 namespace arduino_cli;
 
+use App\Firmware\CPU;
+use App\Firmware\FlashSizes;
+
 use App\View\Fragments;
 
 use function array_keys;

@@ -9,7 +9,7 @@
 
 namespace App\Arduino;
 
-use arduino_cli\PartitionTable;
+use App\Firmware\PartitionTable;
 
 use function explode;
 use function in_array;

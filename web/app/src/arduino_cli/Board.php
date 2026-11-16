@@ -2,6 +2,9 @@
 
 namespace arduino_cli;
 
+use App\Firmware\FlashSizes;
+use App\Firmware\Soc;
+
 use App\State\StateStore;
 
 use function array_map;

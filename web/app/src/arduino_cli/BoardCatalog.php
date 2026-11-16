@@ -16,6 +16,9 @@
 
 namespace arduino_cli;
 
+use App\Firmware\PartitionTable;
+use App\Firmware\Soc;
+
 use App\Sources\SourceMode;
 use App\State\StateStore;
 use Config\Languages;

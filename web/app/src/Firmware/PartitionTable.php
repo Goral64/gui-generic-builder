@@ -14,7 +14,7 @@
  * @author Goral64
  */
 
-namespace arduino_cli;
+namespace App\Firmware;
 
 use function ctype_digit;
 use function explode;

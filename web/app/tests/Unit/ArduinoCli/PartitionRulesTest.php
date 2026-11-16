@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\ArduinoCli;
 
-use arduino_cli\PartitionRules;
+use App\Firmware\PartitionRules;
 use PHPUnit\Framework\TestCase;
 
 final class PartitionRulesTest extends TestCase

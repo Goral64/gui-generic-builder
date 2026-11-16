@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\ArduinoCli;
 
-use arduino_cli\CPU;
+use App\Firmware\CPU;
 use arduino_cli\EnumCpp;
 use arduino_cli\GPIO;
 use arduino_cli\JsonBoard;

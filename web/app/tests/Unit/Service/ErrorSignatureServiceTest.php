@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Service;
 
 use App\Service\ErrorSignatureService;
-use arduino_cli\PartitionTable;
+use App\Firmware\PartitionTable;
 use PHPUnit\Framework\TestCase;
 
 final class ErrorSignatureServiceTest extends TestCase

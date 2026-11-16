@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Arduino;
 
 use App\Arduino\CatalogBuilder;
-use arduino_cli\PartitionTable;
+use App\Firmware\PartitionTable;
 use PHPUnit\Framework\TestCase;
 
 final class CatalogBuilderTest extends TestCase

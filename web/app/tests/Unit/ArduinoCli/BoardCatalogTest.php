@@ -8,7 +8,7 @@ use App\Sources\SourceMode;
 use arduino_cli\BoardCatalog;
 use arduino_cli\BoardDeclarations;
 use arduino_cli\PartitionDeclarations;
-use arduino_cli\PartitionTable;
+use App\Firmware\PartitionTable;
 use PHPUnit\Framework\TestCase;
 
 /**

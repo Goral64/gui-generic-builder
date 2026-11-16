@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\ArduinoCli;
 
-use arduino_cli\PartitionTable;
+use App\Firmware\PartitionTable;
 use PHPUnit\Framework\TestCase;
 
 final class PartitionTableTest extends TestCase

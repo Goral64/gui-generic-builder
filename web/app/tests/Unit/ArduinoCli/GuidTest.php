@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\ArduinoCli;
 
-use arduino_cli\Guid;
+use App\Firmware\Guid;
 use PHPUnit\Framework\TestCase;
 
 final class GuidTest extends TestCase

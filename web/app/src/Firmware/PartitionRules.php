@@ -11,7 +11,9 @@
  * @author Goral64
  */
 
-namespace arduino_cli;
+namespace App\Firmware;
+
+use arduino_cli\PartitionDeclarations;
 
 use function array_filter;
 use function array_values;

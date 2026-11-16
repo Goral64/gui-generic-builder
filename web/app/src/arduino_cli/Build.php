@@ -2,6 +2,12 @@
 
 namespace arduino_cli;
 
+use App\Firmware\CPU;
+use App\Firmware\Guid;
+use App\Firmware\Hash;
+use App\Firmware\PartitionTable;
+use App\Firmware\Soc;
+
 use App\Entity\FirmwareBuild as FirmwareBuildEntity;
 use App\Entity\FirmwareBuildVersion as FirmwareBuildVersionEntity;
 use App\DataSync\VersionDirectory;

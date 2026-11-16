@@ -2,6 +2,8 @@
 
 namespace arduino_cli;
 
+use App\Firmware\Soc;
+
 use function is_string;
 use function json_encode;
 use function str_contains;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\ArduinoCli;
 
-use arduino_cli\Soc;
+use App\Firmware\Soc;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
