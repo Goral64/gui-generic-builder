@@ -9,7 +9,6 @@ use App\Firmware\OrderGuid;
 use App\Firmware\OrderStore;
 use App\Firmware\OrderValidation;
 use App\Firmware\OrderVersions;
-use App\Firmware\Options;
 use App\Firmware\CPU;
 use App\Firmware\Guid;
 use App\Firmware\Hash;
@@ -19,44 +18,32 @@ use App\Monitoring\BuildSource;
 use App\Repository\CounterRepository;
 use App\Repository\FirmwareBuildRepository;
 use App\Repository\FirmwareBuildVersionRepository;
-use App\Security\FirmwareRequest;
 use App\Service\BuildDataReader;
 use App\Scheduler\CompileLimit;
 use App\Settings\Settings;
 use App\Sources\SourceMode;
 use App\View\Fragments;
 use Config\Languages;
-use ZipArchive;
 
 use function array_merge;
 use function basename;
-use function count;
-use function dirname;
 use function explode;
 use function file_exists;
-use function file_get_contents;
 use function file_put_contents;
 use function implode;
 use function in_array;
 use function is_string;
 use function json_decode;
 use function json_encode;
-use function nl2br;
-use function preg_match;
 use function sprintf;
 use function str_replace;
 use function str_starts_with;
-use function strlen;
-use function strtolower;
 use function strtoupper;
-use function substr;
-use function trim;
 use function unserialize;
 use function usleep;
 
 use const CODE_DIR;
 use const DATA_DIR;
-use const GUI_GENERIC;
 
 /**
  * @author Goral64
@@ -439,235 +426,21 @@ class Build
     }
 
     /**
-     * Zapisane zamówienie (do rekompilacji na nowej wersji GUI): baza, a zapasowo dawny plik metas/.
+     * Odpowiedź formularza po udanej kompilacji: GUID, dziennik kompilacji i dane dla okna wyniku.
      */
-    private function storedBuild(string $hash): ?Build
+    private function getBin(): void
     {
-        return Hash::getFromMetaFile($hash)?->build;
-    }
-
-    public function getBinaries($hash = ''): void
-    {
-        $fileName = DATA_DIR . '/symlinks/' . $hash;
-        if(empty($hash) || !file_exists($fileName)) {
-            echo '';
-            return;
-        }
-        $contentType = 'application/octet-stream';
-        header('Content-Type: ' . $contentType);
-        header('Expires: 0');
-        header('Cache-Control: must-revalidate');
-        header('Pragma: public');
-        header('Content-Length: ' . filesize($fileName));
-        readfile($fileName);
-        if(str_contains($fileName, '/GUI-Generic')) {
-            $this->store()->incrementCounter('downloaded');
-            $this->store()->incrementCounter('installed');
-            // Per-hash i per-version — instalacja OTA inkrementuje downloads i installs
-            if ($this->firmwareBuildRepository !== null) {
-                $this->firmwareBuildRepository->incrementDownloads($hash);
-                $this->firmwareBuildRepository->incrementInstalls($hash);
-            }
-            if ($this->versionRepository !== null) {
-                $entity = $this->firmwareBuildRepository?->findByHash($hash);
-                if ($entity !== null && $entity->getHashUrl() !== '') {
-                    $this->versionRepository->incrementDownloads($entity->getHashUrl());
-                    $this->versionRepository->incrementInstalls($entity->getHashUrl());
-                }
-            }
-        }
-        exit();
-    }
-
-    public function getBin($hash = '', $type = ''): void
-    {
-        if(empty($hash)) {
-            $fileName = DATA_DIR . '/' . $this->optionsHash . '/GUI-Generic.ino.bin';
-            if(file_exists($fileName)) {
-                //$link = F("Jeśli okienko pobierania nie pojawiło się automatycznie kliknij ") . " <a href='" . BASEURL . "?firmware={$this->optionsHash}'>" . F("link") . "</a>\n\n";
-                $detail = $this->versions()->buildData($this->optionsHash, BuildDataReader::STATUS_LOG);
-                $hashFile = Hash::getFromFilePatch($this->optionsHash);
-                echo json_encode(['firmware' => $hashFile->symlink, // @formatter:off
-                                    'status' => Fragments::message(Fragments::OK, T('Generowanie zakończone')),
-                                    'details' => Fragments::text($detail ?? ''),
-                                    'host' => $_SERVER['HTTP_HOST'], 'otaext' => str_starts_with($this->mode, 'ESP32') ? 'gz' : 'bin',
-                                    'esp32' =>  str_starts_with($this->mode, 'ESP32'),
-                                  ]);// @formatter:on
-            }
-        }
-        else {
-            $hash = str_replace('..', '', $hash);
-            if(file_exists(DATA_DIR . '/symlinks/' . $hash)) {
-                if($hashFile = Hash::getFromSymlink(DATA_DIR . '/symlinks/' . $hash)) {
-                    if(substr($hashFile->bv, 2) !== BUILDER_PATH_VERSION || substr($hashFile->gv, 2) !== GUI_VERSION) {
-                        $prevBuild = $this->storedBuild($hash);
-                        if($prevBuild !== null) {
-                            $prevBuild->injectRepositories($this->firmwareBuildRepository, $this->counterRepository, $this->versionRepository);
-                            $prevBuild->setOptionsHash(
-                                ($hashFile->test ? $hashFile->test . '/' : '') . implode(
-                                    '/',
-                                    ['bv' . BUILDER_PATH_VERSION, 'gv' . GUI_VERSION, $hashFile->lang, $hashFile->symlink]
-                                )
-                            );
-                            $prevBuild->setBuildSource(BuildSource::DOWNLOAD);
-                            $prevBuild->buildBin();
-                        }
-                        else {
-                            return;
-                        }
-                    }
-                }
-                else {
-                    return;
-                }
-            }
-            else {
-                return;
-            }
-            $fileName = DATA_DIR . '/symlinks/' . $hash . '/GUI-Generic.ino.bin';
-            $fileNameOut = basename($fileName);
-            if(file_exists($fileName)) {
-                $script = $this->versions()->buildData($this->versions()->linkedPath($hash), BuildDataReader::BUILD_SCRIPT);
-                if($script !== null) {
-                    $flashSize = '';
-                    $version = '';
-                    $test = '';
-                    $board = '';
-                    $mode = '';
-                    $m = [];
-                    $cmd = nl2br($script);
-                    if(preg_match('/eesz=([^\s]+)/', $cmd, $m)) {
-                        $flashSize = '.m' . $m[1];
-                    }
-                    if(preg_match('/\/gv([^\/]+)/', $cmd, $m)) {
-                        $version = '.v' . $m[1];
-                    }
-                    if(preg_match('#/(fork-test|fork|test)/bv#', $cmd, $m)) {
-                        $test = '.' . $m[1];
-                    }
-                    if(preg_match('/BOARD_NAME\s*([^<]+)</', $cmd, $m)) {
-                        if(!empty(trim($m[1]))) {
-                            $board .= '.' . str_replace(' ', '_', $m[1]);
-                        }
-                    }
-                    if(preg_match('/JSON_DEFINITION\s*([^<]*?)</', $cmd, $m)) {
-                        if(!empty(trim($m[1]))) {
-                            $board .= '.json';
-                        }
-                    }
-                    if(preg_match('/TEMPLATE_JSON\s*([^<]*?)</', $cmd, $m)) {
-                        if(!empty(trim($m[1]))) {
-                            $board .= '.tmpl';
-                        }
-                    }
-                    if(preg_match("/DUI_LANGUAGE=\"([^\"]+)\"/", $cmd, $m)) {
-                        $language = '.' . $m[1];
-                    }
-                    else {
-                        $language = '';
-                    }
-                    if(str_contains($cmd, '-DESP32 ')) {
-                        $mode = '.ESP32';
-                        $subver = [];
-                        if(preg_match('/:esp32([^:]+):/', $cmd, $subver)) {
-                            $mode .= strtoupper($subver[1]);
-                        }
-                    }
-                    $fileNameOut = str_replace(
-                        '.ino.',
-                        "{$mode}{$version}{$test}{$board}{$flashSize}{$language}.",
-                        $fileNameOut
-                    );
-                    $fileNameOut = str_replace(',xtal=160', '.fCPU160', $fileNameOut);
-                    $fileNameOut = str_replace(',BoardModel=', '.bm', $fileNameOut);
-                }
-                $contentType = 'application/octet-stream';
-                if($type == 'gz') {
-                    $contentType = 'application/x-gzip';
-                    $filenameBin = $fileName;
-                    $fileNameOut .= '.gz';
-                    $fileName = DATA_DIR . '/symlinks/' . $hash . '/' . $fileNameOut;
-                    if(!file_exists($fileName)) {
-                        $fp = gzopen($fileName, 'w9');
-                        gzwrite($fp, file_get_contents($filenameBin));
-                        gzclose($fp);
-                    }
-                }
-                // @noinspection PhpStatementHasEmptyBodyInspection
-                elseif($type == 'bin') {
-                    // typ 'bin' — zwykły plik binarny bez dodatkowego przetwarzania
-                }
-                elseif(str_contains($cmd, '-DESP32 ')) {
-                    if(file_exists(DATA_DIR . '/symlinks/' . $hash . '/partitions.bin')) {
-                        $contentType = 'application/zip';
-                        $filenameBin = $fileNameOut;
-                        $fileNameOut .= '.zip';
-                        $fileName = DATA_DIR . '/symlinks/' . $hash . '/' . $fileNameOut;
-                        if(!file_exists($fileName)) {
-                            $zip = new ZipArchive();
-                            $zip->open($fileName, ZipArchive::CREATE);
-                            $zip->addFile(DATA_DIR . '/symlinks/' . $hash . '/GUI-Generic.ino.bin', $filenameBin);
-                            $zip->addFile(DATA_DIR . '/symlinks/' . $hash . '/partitions.bin', 'partitions.bin');
-                            $zip->addFile(
-                                DATA_DIR . '/symlinks/' . $hash . '/' . ESP32_BOOTLOADER . '.bin',
-                                ESP32_BOOTLOADER . '.bin'
-                            );
-                            $zip->addFile(
-                                DATA_DIR . '/symlinks/' . $hash . '/' . ESP32_BOOTAPP0 . '.bin',
-                                ESP32_BOOTAPP0 . '.bin'
-                            );
-                            $readme = "Initial parameters for \"ESP Flash Download Tool\":
-SPI SPEED: 40MHz | 80MHz
-SPI MODE: DIO
-BAUDRATE: 115200 | 921600
-FLASH SIZE: 32Mbit(4MByte)
-
-File download to address:
-" . (in_array($mode, ['.ESP32', '.ESP32S2']) ? '0x01000' : '0x00000') . ': ' . ESP32_BOOTLOADER . '.bin
-0x08000: partitions.bin
-0x0e000: ' . ESP32_BOOTAPP0 . '.bin
-0x10000: ' . $filenameBin . '
-
---
-Generated by GUI-Generic Builder: https://gui-generic-builder.supla.io/
-';
-                            $zip->addFromString('README.txt', $readme);
-                            $zip->close();
-                        }
-                        if($type == 'gz') {
-                            $contentType = 'application/x-gzip';
-                            $filenameBin = $fileNameOut;
-                            $fileNameOut .= '.gz';
-                            $fileName = DATA_DIR . '/symlinks/' . $hash . '/' . $fileNameOut;
-                            if(!file_exists($fileName)) {
-                                $fp = gzopen($fileName, 'w9');
-                                gzwrite($fp, file_get_contents($filenameBin));
-                                gzclose($fp);
-                            }
-                        }
-                    }
-                }
-                header('Content-Description: File Transfer');
-                header('Content-Type: ' . $contentType);
-                header('Content-Disposition: attachment; filename="' . $fileNameOut . '"');
-                header('Expires: 0');
-                header('Cache-Control: must-revalidate');
-                header('Pragma: public');
-                header('Content-Length: ' . filesize($fileName));
-                readfile($fileName);
-                $this->store()->incrementCounter('downloaded');
-                // Per-hash i per-version — pobieranie ręczne inkrementuje tylko downloads
-                if ($this->firmwareBuildRepository !== null) {
-                    $this->firmwareBuildRepository->incrementDownloads($hash);
-                }
-                if ($this->versionRepository !== null) {
-                    $entity = $this->firmwareBuildRepository?->findByHash($hash);
-                    if ($entity !== null && $entity->getHashUrl() !== '') {
-                        $this->versionRepository->incrementDownloads($entity->getHashUrl());
-                    }
-                }
-                exit();
-            }
+        $fileName = DATA_DIR . '/' . $this->optionsHash . '/GUI-Generic.ino.bin';
+        if(file_exists($fileName)) {
+            //$link = F("Jeśli okienko pobierania nie pojawiło się automatycznie kliknij ") . " <a href='" . BASEURL . "?firmware={$this->optionsHash}'>" . F("link") . "</a>\n\n";
+            $detail = $this->versions()->buildData($this->optionsHash, BuildDataReader::STATUS_LOG);
+            $hashFile = Hash::getFromFilePatch($this->optionsHash);
+            echo json_encode(['firmware' => $hashFile->symlink, // @formatter:off
+                                'status' => Fragments::message(Fragments::OK, T('Generowanie zakończone')),
+                                'details' => Fragments::text($detail ?? ''),
+                                'host' => $_SERVER['HTTP_HOST'], 'otaext' => str_starts_with($this->mode, 'ESP32') ? 'gz' : 'bin',
+                                'esp32' =>  str_starts_with($this->mode, 'ESP32'),
+                              ]);// @formatter:on
         }
     }
 
