@@ -25,7 +25,7 @@ class FirmwareBuildVersionRepository extends ServiceEntityRepository
 
     /**
      * Status i dane kompilacji prosto z bazy — z pominięciem mapy tożsamości Doctrine, bo zapisuje je inny proces
-     * (app:build:set-status), a encja mogła zostać wczytana wcześniej w tym samym żądaniu (saveMetaToDb()).
+     * (app:build:set-status), a encja mogła zostać wczytana wcześniej w tym samym żądaniu (OrderStore::save()).
      *
      * @return array{status: string, errorLog: ?string, statusLog: ?string, buildScript: ?string}|null
      */
