@@ -66,8 +66,9 @@ final class EspWebToolsIntegrityTest extends TestCase
         self::assertStringContainsString("request.query.has('manifest')", (string) file_get_contents(self::APP . '/config/routes.yaml'));
         self::assertStringContainsString('function manifest(', (string) file_get_contents(self::APP . '/src/Controller/FirmwareController.php'));
 
-        $generator = (string) file_get_contents(self::APP . '/src/arduino_cli/Build.php');
-        self::assertStringContainsString('function getManifest(', $generator);
+        self::assertStringContainsString('function getManifest(', (string) file_get_contents(self::APP . '/src/arduino_cli/Build.php'));
+        $generator = (string) file_get_contents(self::APP . '/src/Firmware/FirmwareDelivery.php');
+        self::assertStringContainsString('function manifest(', $generator);
         foreach (["'chipFamily'", "'parts'", "'improv'", "'new_install_prompt_erase'"] as $key) {
             self::assertStringContainsString($key, $generator, "Manifest ESP Web Tools bez klucza {$key}");
         }
