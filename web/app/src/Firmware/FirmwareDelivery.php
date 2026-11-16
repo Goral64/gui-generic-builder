@@ -210,7 +210,7 @@ final class FirmwareDelivery
      * Płytka ESP32 (FQBN esp32:…) ze skryptu kompilacji albo null dla ESP8266. Dawniej po fladze -DESP32
      * w build.extra_flags — od przeniesienia flag buildera do compiler.*.extra_flags skrypt jej nie zawiera.
      */
-    public static function esp32Fqbn(string $cmd): ?string
+    private static function esp32Fqbn(string $cmd): ?string
     {
         $match = [];
 
@@ -220,7 +220,7 @@ final class FirmwareDelivery
     /**
      * Oznaczenie układu w nazwie pliku (.ESP32, .ESP32C6…) z płytki zamówienia; pusty dla ESP8266.
      */
-    public static function esp32FileTag(string $cmd): string
+    private static function esp32FileTag(string $cmd): string
     {
         $fqbn = self::esp32Fqbn($cmd);
         if ($fqbn === null) {
@@ -235,7 +235,7 @@ final class FirmwareDelivery
      * Paczka zip firmware ESP32: aplikacja, partycje, bootloader, boot_app0 i README.txt z adresami wgrania.
      * Paczka bez README.txt albo z inną treścią (utworzona przed poprawką) jest tworzona od nowa.
      */
-    public function makeEsp32Zip(string $dir, string $zipFile, string $binName, string $cmd): void
+    private function makeEsp32Zip(string $dir, string $zipFile, string $binName, string $cmd): void
     {
         $readme = self::esp32Readme($cmd, $binName);
         if (file_exists($zipFile)) {
@@ -264,7 +264,7 @@ final class FirmwareDelivery
      * Treść README.txt paczki ESP32. Adres bootloadera i rozmiar pamięci z polecenia merge_bin skryptu
      * kompilacji (te same, z którymi sklejany jest merged.bin), zapasowo z katalogu płytek i 4 MB.
      */
-    public static function esp32Readme(string $cmd, string $binName): string
+    private static function esp32Readme(string $cmd, string $binName): string
     {
         $flashMb = 4;
         $fqbn = self::esp32Fqbn($cmd) ?? '';
