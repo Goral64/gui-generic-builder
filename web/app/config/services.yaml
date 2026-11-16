@@ -116,6 +116,7 @@ services:
     # Klasy App\Firmware używane jako serwisy; pozostałe są statyczne
     App\Firmware\FlashSizes: ~
     App\Firmware\JsonBoard: ~
+    App\Firmware\OrderStore: ~
     # Opcje buildera z opisu w źródłach trybu — ten sam obiekt co Options::get() w kodzie statycznym
     App\Firmware\Options:
         factory: ['App\Firmware\Options', 'get']

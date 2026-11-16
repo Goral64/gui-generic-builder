@@ -14,6 +14,7 @@ use App\Firmware\FlashSizes;
 use App\Firmware\GuidBoard;
 use App\Firmware\JsonBoard;
 use App\Firmware\Options;
+use App\Firmware\OrderStore;
 use App\Firmware\Soc;
 use arduino_cli\SocRules;
 use App\Sources\SourceMode;
@@ -54,6 +55,7 @@ class FirmwareController extends AbstractController
         private readonly Board $board,
         private readonly FlashSizes $flashSizes,
         private readonly JsonBoard $jsonBoard,
+        private readonly OrderStore $orders,
         /** @var \Closure(): Options — opcje czytane ze źródeł dopiero przy pierwszym użyciu */
         #[AutowireServiceClosure(Options::class)]
         private readonly \Closure $options,
@@ -295,7 +297,7 @@ class FirmwareController extends AbstractController
 
         // Instalacja (OTA, ESP Web Tools) — liczona na pliku firmware, nie na bootloaderze i partycjach
         if(str_contains($path, '/GUI-Generic')) {
-            $this->build->countDownload(explode('/', (string) $hash)[0], $path, true);
+            $this->orders->countDownload(explode('/', (string) $hash)[0], $path, true);
         }
 
         $response = new BinaryFileResponse($path);
@@ -324,7 +326,7 @@ class FirmwareController extends AbstractController
             return new Response('');
         }
 
-        $this->build->countDownload($hash, $data['path'], false);
+        $this->orders->countDownload($hash, $data['path'], false);
 
         $response = new BinaryFileResponse($data['path']);
         $response->headers->set('Content-Type', $data['content_type']);
@@ -353,7 +355,7 @@ class FirmwareController extends AbstractController
             return new Response('');
         }
 
-        $this->build->countDownload($hash, $data['path'], false);
+        $this->orders->countDownload($hash, $data['path'], false);
 
         $response = new BinaryFileResponse($data['path']);
         $response->headers->set('Content-Type', $data['content_type']);
