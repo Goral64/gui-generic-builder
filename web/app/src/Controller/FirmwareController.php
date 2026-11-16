@@ -11,9 +11,9 @@ use arduino_cli\Board;
 use arduino_cli\BoardCatalog;
 use arduino_cli\Build;
 use App\Firmware\FlashSizes;
-use arduino_cli\GuidBoard;
-use arduino_cli\JsonBoard;
-use arduino_cli\Options;
+use App\Firmware\GuidBoard;
+use App\Firmware\JsonBoard;
+use App\Firmware\Options;
 use App\Firmware\Soc;
 use arduino_cli\SocRules;
 use App\Sources\SourceMode;
@@ -22,6 +22,7 @@ use App\View\Fragments;
 use Config\Languages;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\DependencyInjection\Attribute\AutowireServiceClosure;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -53,6 +54,9 @@ class FirmwareController extends AbstractController
         private readonly Board $board,
         private readonly FlashSizes $flashSizes,
         private readonly JsonBoard $jsonBoard,
+        /** @var \Closure(): Options — opcje czytane ze źródeł dopiero przy pierwszym użyciu */
+        #[AutowireServiceClosure(Options::class)]
+        private readonly \Closure $options,
         private readonly CounterRepository $counterRepository,
         private readonly FirmwareBuildVersionRepository $versionRepository,
         private readonly EspWebToolsVersion $espWebTools,
@@ -83,7 +87,7 @@ class FirmwareController extends AbstractController
         if(($unavailable = $this->sourceUnavailable()) !== null) {
             return $unavailable;
         }
-        $options    = Options::get();
+        $options    = ($this->options)();
         $jsonBoards = JsonBoard::get();
         $defaultBoard      = BoardCatalog::current()->defaultBoard();
         $defaultFlash      = BoardCatalog::current()->defaultFlashSize();
@@ -522,7 +526,7 @@ class FirmwareController extends AbstractController
 
     private function validateCheckboxOptions(Request $request): ?string
     {
-        $options   = Options::get();
+        $options   = ($this->options)();
         $available = $options->getAvailableOptions();
         $invalid   = [];
 

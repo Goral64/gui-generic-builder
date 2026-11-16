@@ -17,8 +17,9 @@ namespace App\Command;
 
 use arduino_cli\BoardCatalog;
 use arduino_cli\Build;
-use arduino_cli\Options;
+use App\Firmware\Options;
 use Doctrine\DBAL\Connection;
+use Symfony\Component\DependencyInjection\Attribute\AutowireServiceClosure;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -43,8 +44,12 @@ class BuildMarkInvalidCommand extends Command
     /** Statusy wersji, które nadal mogłyby zostać skompilowane */
     private const OPEN_STATUSES = ['wait', 'building', 'error'];
 
-    public function __construct(private readonly Connection $connection)
-    {
+    public function __construct(
+        private readonly Connection $connection,
+        /** @var \Closure(): Options */
+        #[AutowireServiceClosure(Options::class)]
+        private readonly \Closure $options,
+    ) {
         parent::__construct();
     }
 
@@ -60,7 +65,7 @@ class BuildMarkInvalidCommand extends Command
         $dryRun = (bool) $input->getOption('dry-run');
         $show = (int) (is_string($input->getOption('show')) ? $input->getOption('show') : '10');
 
-        $socRules = Options::get()->getSocRules();
+        $socRules = ($this->options)()->getSocRules();
         /** @var list<array{hash: string, board: string, flash_size: string, options: string, status: string}> $rows */
         $rows = $this->connection->fetchAllAssociative(
             'SELECT hash, board, flash_size, options, status FROM firmware_builds',

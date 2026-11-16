@@ -1,10 +1,14 @@
 <?php
 
-namespace arduino_cli;
+namespace App\Firmware;
 
+use arduino_cli\BoardDeclarations;
+use arduino_cli\SocRules;
+use arduino_cli\Translate;
 use App\Sources\BuilderFile;
 use Config\Languages;
 
+use function arduino_cli\F;
 use function array_keys;
 use function array_merge;
 use function array_unique;
@@ -58,14 +62,12 @@ class Options
         $this->setAvailable();
     }
 
-    protected function __clone()
-    {
-    }
+    protected function __clone() {}
 
     public static function get(): Options
     {
         $cls = static::class;
-        if(!isset(self::$instances[$cls])) {
+        if (!isset(self::$instances[$cls])) {
             self::$instances[$cls] = new self();
         }
 
@@ -139,9 +141,9 @@ class Options
     public function getFormOptions(): array
     {
         $options = ['FCPU160'];
-        foreach(is_array($this->available) ? $this->available : [] as $category) {
-            foreach(is_array($category) ? array_keys($category) : [] as $name) {
-                $options[] = (string)$name;
+        foreach (is_array($this->available) ? $this->available : [] as $category) {
+            foreach (is_array($category) ? array_keys($category) : [] as $name) {
+                $options[] = (string) $name;
             }
         }
 
@@ -163,7 +165,7 @@ class Options
 
     public function getTip($optionValue)
     {
-        if(isset($this->tip[$optionValue])) {
+        if (isset($this->tip[$optionValue])) {
             return $this->tip[$optionValue];
         }
         return "";
@@ -187,10 +189,10 @@ class Options
     public function setAvailable(): void
     {
         $this->available = [];
-        foreach($this->registered as $category => $options) {
-            if(count($options)) {
-                foreach($options as $name => $value) {
-                    if(in_array($name, $this->availableOptions)) {
+        foreach ($this->registered as $category => $options) {
+            if (count($options)) {
+                foreach ($options as $name => $value) {
+                    if (in_array($name, $this->availableOptions)) {
                         $this->available[$category][$name] = $value;
                         $this->diffOptions[] = $name;
                     }
@@ -198,12 +200,11 @@ class Options
             }
         }
         $this->diffOptions = array_diff($this->availableOptions, $this->diffOptions);
-        if(count($this->diffOptions)) {
-            foreach($this->diffOptions as $option) {
-                if(!is_array($option)) {
+        if (count($this->diffOptions)) {
+            foreach ($this->diffOptions as $option) {
+                if (!is_array($option)) {
                     $this->available[F("TEST")][$option] = F($option);
-                }
-                else {
+                } else {
                     $this->available[F("TEST")] = $option;
                 }
             }
@@ -218,11 +219,11 @@ class Options
     {
         $translate = Translate::get();
         $this->config = $config ?? [];
-        if(isset($this->config["Opis struktury"])) {
+        if (isset($this->config["Opis struktury"])) {
             unset($this->config["Opis struktury"]);
         }
-        if(isset($this->config["SECTIONS"])) {
-            foreach($this->config["SECTIONS"] as $section => $sectionName) {
+        if (isset($this->config["SECTIONS"])) {
+            foreach ($this->config["SECTIONS"] as $section => $sectionName) {
                 $translate->addTranslation($section, $sectionName[Languages::getCurrentLanguage()] ?? '');
             }
             unset($this->config["SECTIONS"]);
@@ -231,104 +232,103 @@ class Options
         $this->boardDeclarations = BoardDeclarations::fromConfig($this->config);
         unset($this->config[BoardDeclarations::SECTION]);
         $this->socRules = SocRules::fromConfig($this->config);
-        if(!empty($this->config["opts"] ?? [])) {
+        if (!empty($this->config["opts"] ?? [])) {
             $this->opts["default"] = $this->config["opts"];
         }
         $boxOpts = [];
-        foreach($this->config as $boxName => $boxContent) {
-            if($boxName == "SECTIONS" || $boxName == "version") {
+        foreach ($this->config as $boxName => $boxContent) {
+            if ($boxName == "SECTIONS" || $boxName == "version") {
                 continue;
             }
-            if($boxName == "opts") {
+            if ($boxName == "opts") {
                 $boxOpts = $boxContent;
                 continue;
             }
             $this->registered[F($boxName)] = [];
-            foreach($boxContent as $optionValue => $optionData) {
-                if($optionValue == "opts") {
+            foreach ($boxContent as $optionValue => $optionData) {
+                if ($optionValue == "opts") {
                     continue;
                 }
                 // Ensure $optionData["opts"] is an array, not a string
                 $optsToMerge = $optionData["opts"] ?? [];
-                if(is_string($optsToMerge)) {
+                if (is_string($optsToMerge)) {
                     $optsToMerge = [$optsToMerge];
                 }
                 $this->opts[$optionValue] = array_unique(
-                    array_merge($this->opts["default"], $boxOpts, $optsToMerge)
+                    array_merge($this->opts["default"], $boxOpts, $optsToMerge),
                 );
-                if(isset($optionData["opts"])) {
+                if (isset($optionData["opts"])) {
                     unset($optionData["opts"]);
                 }
-                if(isset($optionData["defOn"]) && $optionData["defOn"]) {
+                if (isset($optionData["defOn"]) && $optionData["defOn"]) {
                     $this->prefered[] = $optionValue;
                 }
-                if(isset($optionData["new"]) && $optionData["new"]) {
+                if (isset($optionData["new"]) && $optionData["new"]) {
                     $this->new[] = $optionValue;
                 }
-                if(isset($optionData["test"]) && $optionData["test"]) {
+                if (isset($optionData["test"]) && $optionData["test"]) {
                     $this->test[] = $optionValue;
                 }
-                if(isset($optionData["depOn"]) && $optionData["depOn"]) {
+                if (isset($optionData["depOn"]) && $optionData["depOn"]) {
                     $this->depOn[$optionValue] = $optionData["depOn"];
                 }
-                if(isset($optionData["depOff"]) && $optionData["depOff"]) {
+                if (isset($optionData["depOff"]) && $optionData["depOff"]) {
                     $this->depOff[$optionValue] = $optionData["depOff"];
                 }
-                if(isset($optionData["depRel"]) && $optionData["depRel"]) {
+                if (isset($optionData["depRel"]) && $optionData["depRel"]) {
                     $this->depRel[$optionValue] = $optionData["depRel"];
                 }
-                if(isset($optionData["depOpt"]) && $optionData["depOpt"]) {
+                if (isset($optionData["depOpt"]) && $optionData["depOpt"]) {
                     $this->depOpt[$optionValue] = $optionData["depOpt"];
                 }
                 $replaces = is_array($optionData) ? ($optionData["replaces"] ?? null) : null;
-                if(is_array($replaces)) {
-                    foreach($replaces as $replaced) {
-                        if(is_string($replaced) && $replaced !== '' && is_string($optionValue)) {
+                if (is_array($replaces)) {
+                    foreach ($replaces as $replaced) {
+                        if (is_string($replaced) && $replaced !== '' && is_string($optionValue)) {
                             $this->replacements[$replaced] = $optionValue;
                         }
                     }
                 }
-                if(isset($optionData["build"]) && $optionData["build"]) {
+                if (isset($optionData["build"]) && $optionData["build"]) {
                     $this->build[] = $optionValue;
                 }
-                if(Languages::getCurrentLanguage() == "pl") {
+                if (Languages::getCurrentLanguage() == "pl") {
                     $this->registered[F($boxName)][$optionValue] = $optionData["name"] ?? '';
                     // $translate->addTranslation($optionValue, $optionData["name"] ?? '');
-                    if(isset($optionData["desc"])) {
+                    if (isset($optionData["desc"])) {
                         $this->tip[$optionValue] = $optionData["desc"] ?? '';
                         // $translate->addTranslation($optionValue . "_DET", $optionData["desc"]);
                     }
-                    if(isset($optionData["alertOn"])) {
+                    if (isset($optionData["alertOn"])) {
                         $this->alertOn[$optionValue] = $optionData["alertOn"] ?? '';
                         // $translate->addTranslation($optionValue . "_ALERT_DET", $optionData["alert"]);
                     }
-                    if(isset($optionData["alertOff"])) {
+                    if (isset($optionData["alertOff"])) {
                         $this->alertOff[$optionValue] = $optionData["alertOff"] ?? '';
                         // $translate->addTranslation($optionValue . "_ALERT_DET", $optionData["alertOff"]);
                     }
-                }
-                else {
-                    if(isset($optionData[Languages::getCurrentLanguage()]["name"])) {
+                } else {
+                    if (isset($optionData[Languages::getCurrentLanguage()]["name"])) {
                         $this->registered[F($boxName)][$optionValue] = $this->sanityDesc(
-                            $optionData[Languages::getCurrentLanguage()]["name"]
+                            $optionData[Languages::getCurrentLanguage()]["name"],
                         );
                         // $translate->addTranslation($optionValue, $this->sanityDesc($optionData[LANG]["name"]));
                     }
-                    if(isset($optionData[Languages::getCurrentLanguage()]["desc"])) {
+                    if (isset($optionData[Languages::getCurrentLanguage()]["desc"])) {
                         $this->tip[$optionValue] = $this->sanityDesc(
-                            $optionData[Languages::getCurrentLanguage()]["desc"]
+                            $optionData[Languages::getCurrentLanguage()]["desc"],
                         );
                         // $translate->addTranslation($optionValue . "_DET", $this->sanityDesc($optionData[LANG]["desc"]));
                     }
-                    if(isset($optionData[Languages::getCurrentLanguage()]["alertOn"])) {
+                    if (isset($optionData[Languages::getCurrentLanguage()]["alertOn"])) {
                         $this->alertOn[$optionValue] = $this->sanityDesc(
-                            $optionData[Languages::getCurrentLanguage()]["alertOn"]
+                            $optionData[Languages::getCurrentLanguage()]["alertOn"],
                         );
                         // $translate->addTranslation($optionValue . "_ALERT_DET", $this->sanityDesc($optionData[LANG]["alertOn"]));
                     }
-                    if(isset($optionData[Languages::getCurrentLanguage()]["alertOff"])) {
+                    if (isset($optionData[Languages::getCurrentLanguage()]["alertOff"])) {
                         $this->alertOff[$optionValue] = $this->sanityDesc(
-                            $optionData[Languages::getCurrentLanguage()]["alertOff"]
+                            $optionData[Languages::getCurrentLanguage()]["alertOff"],
                         );
                         // $translate->addTranslation($optionValue . "_ALERT_DET", $this->sanityDesc($optionData[LANG]["alertOff"]));
                     }
@@ -339,7 +339,7 @@ class Options
 
     private function sanityDesc($desc): string
     {
-        return str_replace("'", "´", (string)$desc);
+        return str_replace("'", "´", (string) $desc);
     }
 
     public function setRegistered(): void
@@ -350,7 +350,7 @@ class Options
         $this->setRegisteredFromConfig($config);
         $platformio = @file_get_contents(GUI_SOURCE_DIR . "/platformio.ini");
         $this->availableOptions = [];
-        if(preg_match_all("/-D (SUPLA_\S+)/", $platformio, $this->availableOptions)) {
+        if (preg_match_all("/-D (SUPLA_\S+)/", $platformio, $this->availableOptions)) {
             $this->availableOptions = array_unique($this->availableOptions[1]);
         }
     }

@@ -113,15 +113,16 @@ services:
     App\Repository\:
         resource: '../src/Repository/'
 
-    # Rozmiary pamięci (wstrzykiwane do kontrolera); pozostałe klasy App\Firmware są statyczne
+    # Klasy App\Firmware używane jako serwisy; pozostałe są statyczne
     App\Firmware\FlashSizes: ~
+    App\Firmware\JsonBoard: ~
+    # Opcje buildera z opisu w źródłach trybu — ten sam obiekt co Options::get() w kodzie statycznym
+    App\Firmware\Options:
+        factory: ['App\Firmware\Options', 'get']
 
     # Klasy arduino_cli jako serwisy (autowiring)
-    # Options wyłączone — singleton z protected __construct (używany przez Options::get())
     arduino_cli\:
         resource: '../src/arduino_cli/'
-        exclude:
-            - '../src/arduino_cli/Options.php'
 
     # Klasy Config jako serwisy (na razie używane statycznie)
     Config\:

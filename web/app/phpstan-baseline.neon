@@ -73,7 +73,7 @@ parameters:
 			path: src/Controller/FirmwareController.php
 
 		-
-			message: '#^Parameter \#1 \$definition of static method arduino_cli\\GuidBoard\:\:verify\(\) expects string, bool\|float\|int\|string\|null given\.$#'
+			message: '#^Parameter \#1 \$definition of static method App\\Firmware\\GuidBoard\:\:verify\(\) expects string, bool\|float\|int\|string\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Controller/FirmwareController.php
@@ -427,7 +427,7 @@ parameters:
 			path: src/arduino_cli/Build.php
 
 		-
-			message: '#^Parameter \#1 \$jsonDefinition of static method arduino_cli\\JsonBoard\:\:translateFromOld2New\(\) expects object, mixed given\.$#'
+			message: '#^Parameter \#1 \$jsonDefinition of static method App\\Firmware\\JsonBoard\:\:translateFromOld2New\(\) expects object, mixed given\.$#'
 			identifier: argument.type
 			count: 2
 			path: src/arduino_cli/Build.php
@@ -655,820 +655,820 @@ parameters:
 			path: src/arduino_cli/EnumCpp.php
 
 		-
-			message: '#^Method arduino_cli\\GPIO\:\:flagOld2New\(\) has no return type specified\.$#'
+			message: '#^Method App\\Firmware\\GPIO\:\:flagOld2New\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
-			path: src/arduino_cli/GPIO.php
+			path: src/Firmware/GPIO.php
 
 		-
-			message: '#^Method arduino_cli\\GPIO\:\:flagOld2New\(\) has parameter \$flag with no type specified\.$#'
+			message: '#^Method App\\Firmware\\GPIO\:\:flagOld2New\(\) has parameter \$flag with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
-			path: src/arduino_cli/GPIO.php
+			path: src/Firmware/GPIO.php
 
 		-
-			message: '#^Method arduino_cli\\GPIO\:\:get\(\) should return arduino_cli\\GPIO but returns mixed\.$#'
+			message: '#^Method App\\Firmware\\GPIO\:\:get\(\) should return App\\Firmware\\GPIO but returns mixed\.$#'
 			identifier: return.type
 			count: 1
-			path: src/arduino_cli/GPIO.php
+			path: src/Firmware/GPIO.php
 
 		-
-			message: '#^Method arduino_cli\\GPIO\:\:getAvailable\(\) return type has no value type specified in iterable type array\.$#'
+			message: '#^Method App\\Firmware\\GPIO\:\:getAvailable\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
-			path: src/arduino_cli/GPIO.php
+			path: src/Firmware/GPIO.php
 
 		-
-			message: '#^Method arduino_cli\\GPIO\:\:getNew\(\) return type has no value type specified in iterable type array\.$#'
+			message: '#^Method App\\Firmware\\GPIO\:\:getNew\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
-			path: src/arduino_cli/GPIO.php
+			path: src/Firmware/GPIO.php
 
 		-
-			message: '#^Method arduino_cli\\GPIO\:\:getRegistered\(\) return type has no value type specified in iterable type array\.$#'
+			message: '#^Method App\\Firmware\\GPIO\:\:getRegistered\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
-			path: src/arduino_cli/GPIO.php
+			path: src/Firmware/GPIO.php
 
 		-
-			message: '#^Method arduino_cli\\GPIO\:\:gpioOld2New\(\) has no return type specified\.$#'
+			message: '#^Method App\\Firmware\\GPIO\:\:gpioOld2New\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
-			path: src/arduino_cli/GPIO.php
+			path: src/Firmware/GPIO.php
 
 		-
-			message: '#^Method arduino_cli\\GPIO\:\:gpioOld2New\(\) has parameter \$gpio with no type specified\.$#'
+			message: '#^Method App\\Firmware\\GPIO\:\:gpioOld2New\(\) has parameter \$gpio with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
-			path: src/arduino_cli/GPIO.php
+			path: src/Firmware/GPIO.php
 
 		-
-			message: '#^Method arduino_cli\\GPIO\:\:translateFromOld2New\(\) has parameter \$flag with no type specified\.$#'
+			message: '#^Method App\\Firmware\\GPIO\:\:translateFromOld2New\(\) has parameter \$flag with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
-			path: src/arduino_cli/GPIO.php
+			path: src/Firmware/GPIO.php
 
 		-
-			message: '#^Method arduino_cli\\GPIO\:\:translateFromOld2New\(\) has parameter \$gpios with no value type specified in iterable type array\.$#'
+			message: '#^Method App\\Firmware\\GPIO\:\:translateFromOld2New\(\) has parameter \$gpios with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
-			path: src/arduino_cli/GPIO.php
+			path: src/Firmware/GPIO.php
 
 		-
-			message: '#^Method arduino_cli\\GPIO\:\:translateFromOld2New\(\) return type has no value type specified in iterable type array\.$#'
+			message: '#^Method App\\Firmware\\GPIO\:\:translateFromOld2New\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
-			path: src/arduino_cli/GPIO.php
+			path: src/Firmware/GPIO.php
 
 		-
 			message: '#^Possibly invalid array key type mixed\.$#'
 			identifier: offsetAccess.invalidOffset
 			count: 2
-			path: src/arduino_cli/GPIO.php
+			path: src/Firmware/GPIO.php
 
 		-
-			message: '#^Property arduino_cli\\GPIO\:\:\$available type has no value type specified in iterable type array\.$#'
+			message: '#^Property App\\Firmware\\GPIO\:\:\$available type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
-			path: src/arduino_cli/GPIO.php
+			path: src/Firmware/GPIO.php
 
 		-
-			message: '#^Property arduino_cli\\GPIO\:\:\$instances type has no value type specified in iterable type array\.$#'
+			message: '#^Property App\\Firmware\\GPIO\:\:\$instances type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
-			path: src/arduino_cli/GPIO.php
+			path: src/Firmware/GPIO.php
 
 		-
-			message: '#^Property arduino_cli\\GPIO\:\:\$new type has no value type specified in iterable type array\.$#'
+			message: '#^Property App\\Firmware\\GPIO\:\:\$new type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
-			path: src/arduino_cli/GPIO.php
+			path: src/Firmware/GPIO.php
 
 		-
-			message: '#^Property arduino_cli\\GPIO\:\:\$registered type has no value type specified in iterable type array\.$#'
+			message: '#^Property App\\Firmware\\GPIO\:\:\$registered type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
-			path: src/arduino_cli/GPIO.php
+			path: src/Firmware/GPIO.php
 
 		-
-			message: '#^Call to an undefined method arduino_cli\\GuidBoard\:\:getBoardOptions\(\)\.$#'
+			message: '#^Call to an undefined method App\\Firmware\\GuidBoard\:\:getBoardOptions\(\)\.$#'
 			identifier: method.notFound
 			count: 1
-			path: src/arduino_cli/GuidBoard.php
+			path: src/Firmware/GuidBoard.php
 
 		-
-			message: '#^Call to an undefined method arduino_cli\\GuidBoard\:\:getValidBoardCpu\(\)\.$#'
+			message: '#^Call to an undefined method App\\Firmware\\GuidBoard\:\:getValidBoardCpu\(\)\.$#'
 			identifier: method.notFound
 			count: 1
-			path: src/arduino_cli/GuidBoard.php
+			path: src/Firmware/GuidBoard.php
 
 		-
-			message: '#^Call to an undefined method arduino_cli\\GuidBoard\:\:getValidCpuFrequency\(\)\.$#'
+			message: '#^Call to an undefined method App\\Firmware\\GuidBoard\:\:getValidCpuFrequency\(\)\.$#'
 			identifier: method.notFound
 			count: 1
-			path: src/arduino_cli/GuidBoard.php
+			path: src/Firmware/GuidBoard.php
 
 		-
-			message: '#^Call to an undefined method arduino_cli\\GuidBoard\:\:getValidFlashSizes\(\)\.$#'
+			message: '#^Call to an undefined method App\\Firmware\\GuidBoard\:\:getValidFlashSizes\(\)\.$#'
 			identifier: method.notFound
 			count: 1
-			path: src/arduino_cli/GuidBoard.php
+			path: src/Firmware/GuidBoard.php
 
 		-
-			message: '#^Method arduino_cli\\GuidBoard\:\:changeBoard\(\) has no return type specified\.$#'
+			message: '#^Method App\\Firmware\\GuidBoard\:\:changeBoard\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
-			path: src/arduino_cli/GuidBoard.php
+			path: src/Firmware/GuidBoard.php
 
 		-
-			message: '#^Method arduino_cli\\GuidBoard\:\:changeBoard\(\) has parameter \$boardId with no type specified\.$#'
+			message: '#^Method App\\Firmware\\GuidBoard\:\:changeBoard\(\) has parameter \$boardId with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
-			path: src/arduino_cli/GuidBoard.php
+			path: src/Firmware/GuidBoard.php
 
 		-
-			message: '#^Method arduino_cli\\GuidBoard\:\:changeBoard\(\) has parameter \$json with no type specified\.$#'
+			message: '#^Method App\\Firmware\\GuidBoard\:\:changeBoard\(\) has parameter \$json with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
-			path: src/arduino_cli/GuidBoard.php
+			path: src/Firmware/GuidBoard.php
 
 		-
-			message: '#^Method arduino_cli\\GuidBoard\:\:get\(\) should return arduino_cli\\GuidBoard but returns mixed\.$#'
+			message: '#^Method App\\Firmware\\GuidBoard\:\:get\(\) should return App\\Firmware\\GuidBoard but returns mixed\.$#'
 			identifier: return.type
 			count: 1
-			path: src/arduino_cli/GuidBoard.php
+			path: src/Firmware/GuidBoard.php
 
 		-
-			message: '#^Method arduino_cli\\GuidBoard\:\:getBoardCpu\(\) has no return type specified\.$#'
+			message: '#^Method App\\Firmware\\GuidBoard\:\:getBoardCpu\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
-			path: src/arduino_cli/GuidBoard.php
+			path: src/Firmware/GuidBoard.php
 
 		-
-			message: '#^Method arduino_cli\\GuidBoard\:\:getBoardCpu\(\) has parameter \$boardId with no type specified\.$#'
+			message: '#^Method App\\Firmware\\GuidBoard\:\:getBoardCpu\(\) has parameter \$boardId with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
-			path: src/arduino_cli/GuidBoard.php
+			path: src/Firmware/GuidBoard.php
 
 		-
-			message: '#^Method arduino_cli\\GuidBoard\:\:getBoardCpu\(\) has parameter \$json with no type specified\.$#'
+			message: '#^Method App\\Firmware\\GuidBoard\:\:getBoardCpu\(\) has parameter \$json with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
-			path: src/arduino_cli/GuidBoard.php
+			path: src/Firmware/GuidBoard.php
 
 		-
-			message: '#^Method arduino_cli\\GuidBoard\:\:getCpuFrequency\(\) has no return type specified\.$#'
+			message: '#^Method App\\Firmware\\GuidBoard\:\:getCpuFrequency\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
-			path: src/arduino_cli/GuidBoard.php
+			path: src/Firmware/GuidBoard.php
 
 		-
-			message: '#^Method arduino_cli\\GuidBoard\:\:getCpuFrequency\(\) has parameter \$boardId with no type specified\.$#'
+			message: '#^Method App\\Firmware\\GuidBoard\:\:getCpuFrequency\(\) has parameter \$boardId with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
-			path: src/arduino_cli/GuidBoard.php
+			path: src/Firmware/GuidBoard.php
 
 		-
-			message: '#^Method arduino_cli\\GuidBoard\:\:getCpuFrequency\(\) has parameter \$json with no type specified\.$#'
+			message: '#^Method App\\Firmware\\GuidBoard\:\:getCpuFrequency\(\) has parameter \$json with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
-			path: src/arduino_cli/GuidBoard.php
+			path: src/Firmware/GuidBoard.php
 
 		-
-			message: '#^Method arduino_cli\\GuidBoard\:\:getFlashSizes\(\) has no return type specified\.$#'
+			message: '#^Method App\\Firmware\\GuidBoard\:\:getFlashSizes\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
-			path: src/arduino_cli/GuidBoard.php
+			path: src/Firmware/GuidBoard.php
 
 		-
-			message: '#^Method arduino_cli\\GuidBoard\:\:getFlashSizes\(\) has parameter \$boardId with no type specified\.$#'
+			message: '#^Method App\\Firmware\\GuidBoard\:\:getFlashSizes\(\) has parameter \$boardId with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
-			path: src/arduino_cli/GuidBoard.php
+			path: src/Firmware/GuidBoard.php
 
 		-
-			message: '#^Method arduino_cli\\GuidBoard\:\:getFlashSizes\(\) has parameter \$json with no type specified\.$#'
+			message: '#^Method App\\Firmware\\GuidBoard\:\:getFlashSizes\(\) has parameter \$json with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
-			path: src/arduino_cli/GuidBoard.php
+			path: src/Firmware/GuidBoard.php
 
 		-
-			message: '#^Method arduino_cli\\GuidBoard\:\:translateBoard\(\) has no return type specified\.$#'
+			message: '#^Method App\\Firmware\\GuidBoard\:\:translateBoard\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
-			path: src/arduino_cli/GuidBoard.php
+			path: src/Firmware/GuidBoard.php
 
 		-
-			message: '#^Method arduino_cli\\GuidBoard\:\:translateBoard\(\) has parameter \$boardId with no type specified\.$#'
+			message: '#^Method App\\Firmware\\GuidBoard\:\:translateBoard\(\) has parameter \$boardId with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
-			path: src/arduino_cli/GuidBoard.php
+			path: src/Firmware/GuidBoard.php
 
 		-
-			message: '#^Method arduino_cli\\GuidBoard\:\:verify\(\) has no return type specified\.$#'
+			message: '#^Method App\\Firmware\\GuidBoard\:\:verify\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
-			path: src/arduino_cli/GuidBoard.php
+			path: src/Firmware/GuidBoard.php
 
 		-
-			message: '#^Method arduino_cli\\GuidBoard\:\:verify\(\) has parameter \$json with no type specified\.$#'
+			message: '#^Method App\\Firmware\\GuidBoard\:\:verify\(\) has parameter \$json with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
-			path: src/arduino_cli/GuidBoard.php
+			path: src/Firmware/GuidBoard.php
 
 		-
-			message: '#^Method arduino_cli\\GuidBoard\:\:verifyGuid\(\) return type has no value type specified in iterable type array\.$#'
+			message: '#^Method App\\Firmware\\GuidBoard\:\:verifyGuid\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
-			path: src/arduino_cli/GuidBoard.php
+			path: src/Firmware/GuidBoard.php
 
 		-
 			message: '#^Parameter \#1 \$json of function json_decode expects string, mixed given\.$#'
 			identifier: argument.type
 			count: 2
-			path: src/arduino_cli/GuidBoard.php
+			path: src/Firmware/GuidBoard.php
 
 		-
-			message: '#^Property arduino_cli\\GuidBoard\:\:\$cpu has no type specified\.$#'
+			message: '#^Property App\\Firmware\\GuidBoard\:\:\$cpu has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
-			path: src/arduino_cli/GuidBoard.php
+			path: src/Firmware/GuidBoard.php
 
 		-
-			message: '#^Property arduino_cli\\GuidBoard\:\:\$flashSize has no type specified\.$#'
+			message: '#^Property App\\Firmware\\GuidBoard\:\:\$flashSize has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
-			path: src/arduino_cli/GuidBoard.php
+			path: src/Firmware/GuidBoard.php
 
 		-
-			message: '#^Property arduino_cli\\GuidBoard\:\:\$instances type has no value type specified in iterable type array\.$#'
+			message: '#^Property App\\Firmware\\GuidBoard\:\:\$instances type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
-			path: src/arduino_cli/GuidBoard.php
+			path: src/Firmware/GuidBoard.php
 
 		-
-			message: '#^Property arduino_cli\\GuidBoard\:\:\$options type has no value type specified in iterable type array\.$#'
+			message: '#^Property App\\Firmware\\GuidBoard\:\:\$options type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
-			path: src/arduino_cli/GuidBoard.php
+			path: src/Firmware/GuidBoard.php
 
 		-
 			message: '#^Access to an undefined property object\:\:\$FLAG\.$#'
 			identifier: property.notFound
 			count: 2
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
 			message: '#^Access to an undefined property object\:\:\$GPIO\.$#'
 			identifier: property.notFound
 			count: 3
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
 			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
 			identifier: foreach.nonIterable
 			count: 9
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
 			message: '#^Binary operation "\+" between mixed and 1 results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
 			message: '#^Binary operation "\." between '' OFF\: '' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
 			message: '#^Binary operation "\." between '' ON\: '' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
 			message: '#^Binary operation "\." between ''PartitionScheme\='' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 4
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
 			message: '#^Binary operation "\." between ''eesz\='' and mixed results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 4
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
 			message: '#^Cannot access offset 0 on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 5
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
 			message: '#^Cannot access offset 1 on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 3
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
 			message: '#^Cannot access offset 2 on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
 			message: '#^Cannot access offset 3 on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
 			message: '#^Cannot access offset 4 on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
 			message: '#^Cannot access offset 5 on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
 			message: '#^Cannot access offset 6 on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 3
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
 			message: '#^Cannot access offset 7 on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 2
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Cannot access offset class\-string\<static\(arduino_cli\\JsonBoard\)\> on mixed\.$#'
+			message: '#^Cannot access offset class\-string\<static\(App\\Firmware\\JsonBoard\)\> on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 2
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
 			message: '#^Cannot access offset int\<0, max\> on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
 			message: '#^Cannot access offset mixed on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 3
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
 			message: '#^Cannot access property \$BUILD on mixed\.$#'
 			identifier: property.nonObject
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
 			message: '#^Cannot access property \$COND on mixed\.$#'
 			identifier: property.nonObject
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
 			message: '#^Cannot access property \$FLAG on mixed\.$#'
 			identifier: property.nonObject
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
 			message: '#^Cannot access property \$FLASH on mixed\.$#'
 			identifier: property.nonObject
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
 			message: '#^Cannot access property \$GPIO on mixed\.$#'
 			identifier: property.nonObject
 			count: 6
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
 			message: '#^Cannot access property \$MCP23017 on mixed\.$#'
 			identifier: property.nonObject
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
 			message: '#^Cannot access property \$PCF8574 on mixed\.$#'
 			identifier: property.nonObject
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
 			message: '#^Cannot access property \$PCF8575 on mixed\.$#'
 			identifier: property.nonObject
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:changeBoard\(\) has no return type specified\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:changeBoard\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:changeBoard\(\) has parameter \$boardId with no type specified\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:changeBoard\(\) has parameter \$boardId with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:changeBoard\(\) has parameter \$json with no type specified\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:changeBoard\(\) has parameter \$json with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:get\(\) should return arduino_cli\\JsonBoard but returns mixed\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:get\(\) should return App\\Firmware\\JsonBoard but returns mixed\.$#'
 			identifier: return.type
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:getAvailable\(\) return type has no value type specified in iterable type array\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:getAvailable\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:getAvailable\(\) should return array but returns mixed\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:getAvailable\(\) should return array but returns mixed\.$#'
 			identifier: return.type
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:getBoard\(\) has parameter \$boardId with no type specified\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:getBoard\(\) has parameter \$boardId with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:getBoardCpu\(\) has no return type specified\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:getBoardCpu\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:getBoardCpu\(\) has parameter \$boardId with no type specified\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:getBoardCpu\(\) has parameter \$boardId with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:getBoardCpu\(\) has parameter \$json with no type specified\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:getBoardCpu\(\) has parameter \$json with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:getBoardForBuild\(\) has no return type specified\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:getBoardForBuild\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:getBoardForBuild\(\) has parameter \$boardId with no type specified\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:getBoardForBuild\(\) has parameter \$boardId with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:getBoardOptions\(\) has parameter \$boardId with no type specified\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:getBoardOptions\(\) has parameter \$boardId with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:getBoardOptions\(\) return type has no value type specified in iterable type array\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:getBoardOptions\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:getCpuByGpio\(\) has parameter \$gpio with no type specified\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:getCpuByGpio\(\) has parameter \$gpio with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:getCpuFrequency\(\) has no return type specified\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:getCpuFrequency\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:getCpuFrequency\(\) has parameter \$boardId with no type specified\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:getCpuFrequency\(\) has parameter \$boardId with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:getCpuFrequency\(\) has parameter \$json with no type specified\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:getCpuFrequency\(\) has parameter \$json with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:getExpanderDetails\(\) has parameter \$expanderJSON with no type specified\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:getExpanderDetails\(\) has parameter \$expanderJSON with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:getFlashSizes\(\) has no return type specified\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:getFlashSizes\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:getFlashSizes\(\) has parameter \$boardId with no type specified\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:getFlashSizes\(\) has parameter \$boardId with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:getFlashSizes\(\) has parameter \$json with no type specified\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:getFlashSizes\(\) has parameter \$json with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:getFormatByGpio\(\) has parameter \$gpio with no type specified\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:getFormatByGpio\(\) has parameter \$gpio with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:getNew\(\) return type has no value type specified in iterable type array\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:getNew\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:getNew\(\) should return array but returns mixed\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:getNew\(\) should return array but returns mixed\.$#'
 			identifier: return.type
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:getOptionsByBoard\(\) has parameter \$board with no type specified\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:getOptionsByBoard\(\) has parameter \$board with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:getOptionsByBoard\(\) return type has no value type specified in iterable type array\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:getOptionsByBoard\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:getRegistered\(\) return type has no value type specified in iterable type array\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:getRegistered\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:getRegistered\(\) should return array but returns mixed\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:getRegistered\(\) should return array but returns mixed\.$#'
 			identifier: return.type
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:getValidBoardCpu\(\) has no return type specified\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:getValidBoardCpu\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:getValidBoardCpu\(\) has parameter \$boardId with no type specified\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:getValidBoardCpu\(\) has parameter \$boardId with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:getValidBoards\(\) return type has no value type specified in iterable type array\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:getValidBoards\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:getValidCpuFrequency\(\) has no return type specified\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:getValidCpuFrequency\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:getValidCpuFrequency\(\) has parameter \$boardId with no type specified\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:getValidCpuFrequency\(\) has parameter \$boardId with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:getValidFlashSizes\(\) has no return type specified\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:getValidFlashSizes\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:getValidFlashSizes\(\) has parameter \$boardId with no type specified\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:getValidFlashSizes\(\) has parameter \$boardId with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:translateBoard\(\) has no return type specified\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:translateBoard\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:translateBoard\(\) has parameter \$boardId with no type specified\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:translateBoard\(\) has parameter \$boardId with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:validBoard\(\) has parameter \$boardId with no type specified\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:validBoard\(\) has parameter \$boardId with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:validFlashSize\(\) has parameter \$boardId with no type specified\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:validFlashSize\(\) has parameter \$boardId with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:validFlashSize\(\) has parameter \$flashSizeId with no type specified\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:validFlashSize\(\) has parameter \$flashSizeId with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:verify\(\) has no return type specified\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:verify\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:verify\(\) has parameter \$definition with no type specified\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:verify\(\) has parameter \$definition with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:verifyJson\(\) has parameter \$json with no type specified\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:verifyJson\(\) has parameter \$json with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Method arduino_cli\\JsonBoard\:\:verifyJson\(\) return type has no value type specified in iterable type array\.$#'
+			message: '#^Method App\\Firmware\\JsonBoard\:\:verifyJson\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Parameter \#1 \$gpios of static method arduino_cli\\GPIO\:\:translateFromOld2New\(\) expects array, mixed given\.$#'
+			message: '#^Parameter \#1 \$gpios of static method App\\Firmware\\GPIO\:\:translateFromOld2New\(\) expects array, mixed given\.$#'
 			identifier: argument.type
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
 			message: '#^Parameter \#1 \$json of function json_decode expects string, mixed given\.$#'
 			identifier: argument.type
 			count: 6
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
 			message: '#^Parameter \#1 \$key of function array_key_exists expects int\|string, mixed given\.$#'
 			identifier: argument.type
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
 			message: '#^Parameter \#1 \$value of function count expects array\|Countable, mixed given\.$#'
 			identifier: argument.type
 			count: 12
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
 			message: '#^Parameter \#1 \.\.\.\$arg1 of function max expects non\-empty\-array, mixed given\.$#'
 			identifier: argument.type
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
 			message: '#^Parameter \#2 \$array of function array_key_exists expects array, mixed given\.$#'
 			identifier: argument.type
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
 			message: '#^Parameter \#2 \$conditionType of static method arduino_cli\\Condition\:\:addOptions\(\) expects array, mixed given\.$#'
 			identifier: argument.type
 			count: 2
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
 			message: '#^Parameter \#2 \$haystack of function in_array expects array, mixed given\.$#'
 			identifier: argument.type
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
 			message: '#^Parameter \#4 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
 			identifier: argument.type
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
 			message: '#^Possibly invalid array key type mixed\.$#'
 			identifier: offsetAccess.invalidOffset
 			count: 15
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Property arduino_cli\\JsonBoard\:\:\$available has no type specified\.$#'
+			message: '#^Property App\\Firmware\\JsonBoard\:\:\$available has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Property arduino_cli\\JsonBoard\:\:\$cpu has no type specified\.$#'
+			message: '#^Property App\\Firmware\\JsonBoard\:\:\$cpu has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Property arduino_cli\\JsonBoard\:\:\$expanderFunction type has no value type specified in iterable type array\.$#'
+			message: '#^Property App\\Firmware\\JsonBoard\:\:\$expanderFunction type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Property arduino_cli\\JsonBoard\:\:\$flashSize has no type specified\.$#'
+			message: '#^Property App\\Firmware\\JsonBoard\:\:\$flashSize has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Property arduino_cli\\JsonBoard\:\:\$format has no type specified\.$#'
+			message: '#^Property App\\Firmware\\JsonBoard\:\:\$format has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Property arduino_cli\\JsonBoard\:\:\$instances has no type specified\.$#'
+			message: '#^Property App\\Firmware\\JsonBoard\:\:\$instances has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Property arduino_cli\\JsonBoard\:\:\$new has no type specified\.$#'
+			message: '#^Property App\\Firmware\\JsonBoard\:\:\$new has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Property arduino_cli\\JsonBoard\:\:\$options type has no value type specified in iterable type array\.$#'
+			message: '#^Property App\\Firmware\\JsonBoard\:\:\$options type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Property arduino_cli\\JsonBoard\:\:\$registered has no type specified\.$#'
+			message: '#^Property App\\Firmware\\JsonBoard\:\:\$registered has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Property arduino_cli\\JsonBoard\:\:\$validBoards type has no value type specified in iterable type array\.$#'
+			message: '#^Property App\\Firmware\\JsonBoard\:\:\$validBoards type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
-			message: '#^Property arduino_cli\\JsonBoard\:\:\$validFlashSizes type has no value type specified in iterable type array\.$#'
+			message: '#^Property App\\Firmware\\JsonBoard\:\:\$validFlashSizes type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
-			path: src/arduino_cli/JsonBoard.php
+			path: src/Firmware/JsonBoard.php
 
 		-
 			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
@@ -1504,391 +1504,391 @@ parameters:
 			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
 			identifier: foreach.nonIterable
 			count: 4
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
 			message: '#^Cannot access an offset on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 5
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
 			message: '#^Cannot access offset ''alertOff'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 2
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
 			message: '#^Cannot access offset ''alertOn'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 2
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
 			message: '#^Cannot access offset ''build'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
 			message: '#^Cannot access offset ''defOn'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
 			message: '#^Cannot access offset ''depOff'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
 			message: '#^Cannot access offset ''depOn'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
 			message: '#^Cannot access offset ''depOpt'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
 			message: '#^Cannot access offset ''depRel'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
 			message: '#^Cannot access offset ''desc'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 2
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
 			message: '#^Cannot access offset ''name'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 2
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
 			message: '#^Cannot access offset ''new'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
 			message: '#^Cannot access offset ''opts'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 2
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
 			message: '#^Cannot access offset ''test'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
-			message: '#^Cannot access offset class\-string\<static\(arduino_cli\\Options\)\> on mixed\.$#'
+			message: '#^Cannot access offset class\-string\<static\(App\\Firmware\\Options\)\> on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 2
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
 			message: '#^Cannot access offset mixed on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 13
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
 			message: '#^Cannot access offset string on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 6
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
-			message: '#^Method arduino_cli\\Options\:\:get\(\) should return arduino_cli\\Options but returns mixed\.$#'
+			message: '#^Method App\\Firmware\\Options\:\:get\(\) should return App\\Firmware\\Options but returns mixed\.$#'
 			identifier: return.type
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
-			message: '#^Method arduino_cli\\Options\:\:getAlertOff\(\) has no return type specified\.$#'
+			message: '#^Method App\\Firmware\\Options\:\:getAlertOff\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
-			message: '#^Method arduino_cli\\Options\:\:getAlertOn\(\) has no return type specified\.$#'
+			message: '#^Method App\\Firmware\\Options\:\:getAlertOn\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
-			message: '#^Method arduino_cli\\Options\:\:getAvailable\(\) has no return type specified\.$#'
+			message: '#^Method App\\Firmware\\Options\:\:getAvailable\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
-			message: '#^Method arduino_cli\\Options\:\:getAvailableOptions\(\) has no return type specified\.$#'
+			message: '#^Method App\\Firmware\\Options\:\:getAvailableOptions\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
-			message: '#^Method arduino_cli\\Options\:\:getBuild\(\) return type has no value type specified in iterable type array\.$#'
+			message: '#^Method App\\Firmware\\Options\:\:getBuild\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
-			message: '#^Method arduino_cli\\Options\:\:getBuild\(\) should return array but returns mixed\.$#'
+			message: '#^Method App\\Firmware\\Options\:\:getBuild\(\) should return array but returns mixed\.$#'
 			identifier: return.type
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
-			message: '#^Method arduino_cli\\Options\:\:getDepOff\(\) has no return type specified\.$#'
+			message: '#^Method App\\Firmware\\Options\:\:getDepOff\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
-			message: '#^Method arduino_cli\\Options\:\:getDepOn\(\) has no return type specified\.$#'
+			message: '#^Method App\\Firmware\\Options\:\:getDepOn\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
-			message: '#^Method arduino_cli\\Options\:\:getDepOpt\(\) has no return type specified\.$#'
+			message: '#^Method App\\Firmware\\Options\:\:getDepOpt\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
-			message: '#^Method arduino_cli\\Options\:\:getDepRel\(\) has no return type specified\.$#'
+			message: '#^Method App\\Firmware\\Options\:\:getDepRel\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
-			message: '#^Method arduino_cli\\Options\:\:getNew\(\) has no return type specified\.$#'
+			message: '#^Method App\\Firmware\\Options\:\:getNew\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
-			message: '#^Method arduino_cli\\Options\:\:getPrefered\(\) has no return type specified\.$#'
+			message: '#^Method App\\Firmware\\Options\:\:getPrefered\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
-			message: '#^Method arduino_cli\\Options\:\:getTest\(\) has no return type specified\.$#'
+			message: '#^Method App\\Firmware\\Options\:\:getTest\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
-			message: '#^Method arduino_cli\\Options\:\:getTip\(\) has no return type specified\.$#'
+			message: '#^Method App\\Firmware\\Options\:\:getTip\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
-			message: '#^Method arduino_cli\\Options\:\:getTip\(\) has parameter \$optionValue with no type specified\.$#'
+			message: '#^Method App\\Firmware\\Options\:\:getTip\(\) has parameter \$optionValue with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
-			message: '#^Method arduino_cli\\Options\:\:sanityDesc\(\) has parameter \$desc with no type specified\.$#'
+			message: '#^Method App\\Firmware\\Options\:\:sanityDesc\(\) has parameter \$desc with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
 			message: '#^Parameter \#1 \$array of function array_diff expects array, mixed given\.$#'
 			identifier: argument.type
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
 			message: '#^Parameter \#1 \$key of method arduino_cli\\Translate\:\:addTranslation\(\) expects string, mixed given\.$#'
 			identifier: argument.type
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
 			message: '#^Parameter \#1 \$value of function count expects array\|Countable, mixed given\.$#'
 			identifier: argument.type
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
 			message: '#^Parameter \#2 \$haystack of function in_array expects array, mixed given\.$#'
 			identifier: argument.type
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
 			message: '#^Parameter \#2 \$subject of function preg_match_all expects string, string\|false given\.$#'
 			identifier: argument.type
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
 			message: '#^Parameter \#2 \$value of method arduino_cli\\Translate\:\:addTranslation\(\) expects string, mixed given\.$#'
 			identifier: argument.type
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
 			message: '#^Parameter \#2 \.\.\.\$arrays of function array_diff expects array, mixed given\.$#'
 			identifier: argument.type
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
 			message: '#^Parameter \#2 \.\.\.\$arrays of function array_merge expects array, mixed given\.$#'
 			identifier: argument.type
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
 			message: '#^Parameter \#3 \.\.\.\$arrays of function array_merge expects array, mixed given\.$#'
 			identifier: argument.type
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
 			message: '#^Possibly invalid array key type mixed\.$#'
 			identifier: offsetAccess.invalidOffset
 			count: 4
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
-			message: '#^Property arduino_cli\\Options\:\:\$alertOff has no type specified\.$#'
+			message: '#^Property App\\Firmware\\Options\:\:\$alertOff has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
-			message: '#^Property arduino_cli\\Options\:\:\$alertOn has no type specified\.$#'
+			message: '#^Property App\\Firmware\\Options\:\:\$alertOn has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
-			message: '#^Property arduino_cli\\Options\:\:\$available has no type specified\.$#'
+			message: '#^Property App\\Firmware\\Options\:\:\$available has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
-			message: '#^Property arduino_cli\\Options\:\:\$availableOptions has no type specified\.$#'
+			message: '#^Property App\\Firmware\\Options\:\:\$availableOptions has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
-			message: '#^Property arduino_cli\\Options\:\:\$build has no type specified\.$#'
+			message: '#^Property App\\Firmware\\Options\:\:\$build has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
-			message: '#^Property arduino_cli\\Options\:\:\$config has no type specified\.$#'
+			message: '#^Property App\\Firmware\\Options\:\:\$config has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
-			message: '#^Property arduino_cli\\Options\:\:\$depOff has no type specified\.$#'
+			message: '#^Property App\\Firmware\\Options\:\:\$depOff has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
-			message: '#^Property arduino_cli\\Options\:\:\$depOn has no type specified\.$#'
+			message: '#^Property App\\Firmware\\Options\:\:\$depOn has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
-			message: '#^Property arduino_cli\\Options\:\:\$depOpt has no type specified\.$#'
+			message: '#^Property App\\Firmware\\Options\:\:\$depOpt has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
-			message: '#^Property arduino_cli\\Options\:\:\$depRel has no type specified\.$#'
+			message: '#^Property App\\Firmware\\Options\:\:\$depRel has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
-			message: '#^Property arduino_cli\\Options\:\:\$diffOptions has no type specified\.$#'
+			message: '#^Property App\\Firmware\\Options\:\:\$diffOptions has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
-			message: '#^Property arduino_cli\\Options\:\:\$instances has no type specified\.$#'
+			message: '#^Property App\\Firmware\\Options\:\:\$instances has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
-			message: '#^Property arduino_cli\\Options\:\:\$new has no type specified\.$#'
+			message: '#^Property App\\Firmware\\Options\:\:\$new has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
-			message: '#^Property arduino_cli\\Options\:\:\$opts \(array\<string, array\<string\>\>\) does not accept array\<array\>\.$#'
+			message: '#^Property App\\Firmware\\Options\:\:\$opts \(array\<string, array\<string\>\>\) does not accept array\<array\>\.$#'
 			identifier: assign.propertyType
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
-			message: '#^Property arduino_cli\\Options\:\:\$opts \(array\<string, array\<string\>\>\) does not accept array\<string, mixed\>\.$#'
+			message: '#^Property App\\Firmware\\Options\:\:\$opts \(array\<string, array\<string\>\>\) does not accept array\<string, mixed\>\.$#'
 			identifier: assign.propertyType
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
-			message: '#^Property arduino_cli\\Options\:\:\$prefered \(array\<string, array\<string\>\>\) does not accept array\<int\|string, mixed\>\.$#'
+			message: '#^Property App\\Firmware\\Options\:\:\$prefered \(array\<string, array\<string\>\>\) does not accept array\<int\|string, mixed\>\.$#'
 			identifier: assign.propertyType
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
-			message: '#^Property arduino_cli\\Options\:\:\$registered has no type specified\.$#'
+			message: '#^Property App\\Firmware\\Options\:\:\$registered has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
-			message: '#^Property arduino_cli\\Options\:\:\$test has no type specified\.$#'
+			message: '#^Property App\\Firmware\\Options\:\:\$test has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
-			message: '#^Property arduino_cli\\Options\:\:\$tip has no type specified\.$#'
+			message: '#^Property App\\Firmware\\Options\:\:\$tip has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
-			path: src/arduino_cli/Options.php
+			path: src/Firmware/Options.php
 
 		-
 			message: '#^Function arduino_cli\\F\(\) has parameter \$tekst with no type specified\.$#'
