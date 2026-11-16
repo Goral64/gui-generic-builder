@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Build;
 
+use App\Firmware\OrderValidation;
 use arduino_cli\BoardCatalog;
 use arduino_cli\Build;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -33,7 +34,7 @@ final class InvalidFlashSizeTest extends TestCase
     #[DataProvider('pary')]
     public function testRozpoznajeNiepasujacyRozmiarPamieci(string $board, string $flashSize, bool $oczekiwane): void
     {
-        self::assertSame($oczekiwane, Build::invalidFlashSize($board, $flashSize));
+        self::assertSame($oczekiwane, OrderValidation::invalidFlashSize($board, $flashSize));
     }
 
     /**
@@ -63,6 +64,6 @@ final class InvalidFlashSizeTest extends TestCase
             'ESP32C6 Dev Module' => ['id' => 'esp32:esp32:esp32c6', 'details' => ['config_options' => []]],
         ], []);
 
-        self::assertSame($oczekiwane, Build::invalidFlashSize($board, $flashSize, $catalog));
+        self::assertSame($oczekiwane, OrderValidation::invalidFlashSize($board, $flashSize, $catalog));
     }
 }

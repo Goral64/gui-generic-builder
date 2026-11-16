@@ -15,6 +15,7 @@
 
 namespace App\Command;
 
+use App\Firmware\OrderValidation;
 use arduino_cli\BoardCatalog;
 use arduino_cli\Build;
 use App\Firmware\Options;
@@ -76,7 +77,7 @@ class BuildMarkInvalidCommand extends Command
             $options = json_decode($row['options'], true);
             $unsupported = $socRules->unsupported(is_array($options) ? $options : [], BoardCatalog::current()->soc($row['board']));
             $reason = match (true) {
-                Build::invalidFlashSize($row['board'], $row['flash_size'], BoardCatalog::current()) => 'pamięć ' . $row['flash_size'],
+                OrderValidation::invalidFlashSize($row['board'], $row['flash_size'], BoardCatalog::current()) => 'pamięć ' . $row['flash_size'],
                 $unsupported !== [] => 'opcje ' . implode(', ', $unsupported),
                 default => null,
             };
