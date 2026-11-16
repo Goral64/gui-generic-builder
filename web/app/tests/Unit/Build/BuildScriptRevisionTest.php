@@ -25,8 +25,13 @@ final class BuildScriptRevisionTest extends TestCase
     /** Metody Build składające skrypt kompilacji */
     private const METHODS = ['prepareOptions', 'prepareBuild', 'buildBin'];
 
-    /** Pliki, z których skrypt bierze płytkę, układ i adres bootloadera */
-    private const FILES = ['arduino_cli/BoardCatalog.php', 'arduino_cli/BoardDeclarations.php'];
+    /** Pliki, z których skrypt bierze płytkę, układ i adres bootloadera, oraz tekst skryptów obu kompilatorów */
+    private const FILES = [
+        'arduino_cli/BoardCatalog.php',
+        'arduino_cli/BoardDeclarations.php',
+        'Firmware/ArduinoBuildScript.php',
+        'Platformio/PioBuildScript.php',
+    ];
 
     public function testZmianaSkryptuKompilacjiWymagaDecyzjiOWersjiKompilacji(): void
     {
