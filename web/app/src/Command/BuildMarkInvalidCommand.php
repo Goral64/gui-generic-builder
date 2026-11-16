@@ -13,6 +13,7 @@
 
 namespace App\Command;
 
+use App\Firmware\OrderValidation;
 use App\State\StateStore;
 use arduino_cli\BoardCatalog;
 use arduino_cli\Build;
@@ -68,7 +69,7 @@ class BuildMarkInvalidCommand extends Command
         $hashes = [];
         $examples = [];
         foreach ($rows as $row) {
-            if (!Build::invalidFlashSize($row['board'], $row['flash_size'], $catalog)) {
+            if (!OrderValidation::invalidFlashSize($row['board'], $row['flash_size'], $catalog)) {
                 continue;
             }
             $reason = 'pamięć ' . $row['flash_size'];
