@@ -93,14 +93,14 @@ function updateBoardGpio() {
 	row.style.display = visible ? 'block' : 'none';
 }
 
-// Okno z mapowaniem GPIO (bez sekcji wsparcia i instalacji)
-function openBoardGpio(message, details) {
+// Okno z mapowaniem GPIO — jak po wpisaniu definicji JSON (stopka wsparcia tylko przy poprawnej definicji)
+function openBoardGpio(message, details, donate = true) {
 	const msgBoxContent = document.querySelector('.msgBoxContent');
 	const msgBoxDonate = document.querySelector('.msgBoxDonate');
 	const msgBoxInstall = document.querySelector('.msgBoxInstall');
 	const msgBox = document.getElementById('msgBox');
 	if (msgBoxContent) msgBoxContent.innerHTML = message + details;
-	if (msgBoxDonate) msgBoxDonate.style.display = 'none';
+	if (msgBoxDonate) msgBoxDonate.style.display = donate ? 'block' : 'none';
 	if (msgBoxInstall) msgBoxInstall.style.display = 'none';
 	if (msgBox) msgBox.style.display = 'block';
 }
@@ -109,7 +109,7 @@ function showBoardGpio() {
 	const board = document.getElementById('board');
 	if (!board) return;
 	if (board.value === 'JSON_DEFINED') {
-		if (jsonGpio) openBoardGpio(jsonGpio.success || jsonGpio.error || '', jsonGpio.details || '');
+		if (jsonGpio) openBoardGpio(jsonGpio.success || jsonGpio.error || '', jsonGpio.details || '', Boolean(jsonGpio.success));
 		return;
 	}
 	fetch(submitUrl, {
