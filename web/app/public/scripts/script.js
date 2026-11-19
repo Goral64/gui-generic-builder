@@ -80,19 +80,38 @@ function showDataError(data) {
 	if (msgBoxDonate) msgBoxDonate.style.display = 'none';
 	if (msgBox) msgBox.style.display = 'block';
 }
-// Przycisk podglądu GPIO — tylko dla gotowych szablonów JSON z listy płytek
+// Ostatnie sprawdzenie definicji wpisanej w polu JSON — do ponownego pokazania okna z mapowaniem GPIO
+let jsonGpio = null;
+
+// Przycisk podglądu GPIO — gotowe szablony JSON z listy płytek i definicja wpisana w polu JSON
 function updateBoardGpio() {
 	const board = document.getElementById('board');
 	const row = document.getElementById('row_GPIO');
 	if (!board || !row) return;
 	const option = board.options[board.selectedIndex];
-	row.style.display = option && option.dataset.gpio ? 'block' : 'none';
+	const visible = (option && option.dataset.gpio) || (board.value === 'JSON_DEFINED' && jsonGpio);
+	row.style.display = visible ? 'block' : 'none';
 }
 
-// Okno z mapowaniem GPIO wybranego szablonu (bez sekcji wsparcia i instalacji)
+// Okno z mapowaniem GPIO (bez sekcji wsparcia i instalacji)
+function openBoardGpio(message, details) {
+	const msgBoxContent = document.querySelector('.msgBoxContent');
+	const msgBoxDonate = document.querySelector('.msgBoxDonate');
+	const msgBoxInstall = document.querySelector('.msgBoxInstall');
+	const msgBox = document.getElementById('msgBox');
+	if (msgBoxContent) msgBoxContent.innerHTML = message + details;
+	if (msgBoxDonate) msgBoxDonate.style.display = 'none';
+	if (msgBoxInstall) msgBoxInstall.style.display = 'none';
+	if (msgBox) msgBox.style.display = 'block';
+}
+
 function showBoardGpio() {
 	const board = document.getElementById('board');
 	if (!board) return;
+	if (board.value === 'JSON_DEFINED') {
+		if (jsonGpio) openBoardGpio(jsonGpio.success || jsonGpio.error || '', jsonGpio.details || '');
+		return;
+	}
 	fetch(submitUrl, {
 		method: 'POST',
 		body: new URLSearchParams({ action: 'boardGpio', board: board.value }),
@@ -102,16 +121,7 @@ function showBoardGpio() {
 		}
 	})
 	.then(res => res.json())
-	.then(data => {
-		const msgBoxContent = document.querySelector('.msgBoxContent');
-		const msgBoxDonate = document.querySelector('.msgBoxDonate');
-		const msgBoxInstall = document.querySelector('.msgBoxInstall');
-		const msgBox = document.getElementById('msgBox');
-		if (msgBoxContent) msgBoxContent.innerHTML = data.message + data.details;
-		if (msgBoxDonate) msgBoxDonate.style.display = 'none';
-		if (msgBoxInstall) msgBoxInstall.style.display = 'none';
-		if (msgBox) msgBox.style.display = 'block';
-	});
+	.then(data => openBoardGpio(data.message, data.details));
 }
 
 function setBoardIfAjaxSuccess(data, status, request) {
@@ -648,6 +658,7 @@ document.addEventListener('DOMContentLoaded', function() {
 		// Obsługa zmiany płytki
 		if (e.target.id === 'board') {
 			const id = e.target.value;
+			jsonGpio = null;
 			updateBoardGpio();
 			const rowFlash = document.getElementById('row_FLASH');
 			const flashSize = document.getElementById('flash-size');
@@ -711,7 +722,11 @@ document.addEventListener('DOMContentLoaded', function() {
 			}
 			})
 			.then(res => res.json())
-			.then(data => setBoardIfAjaxSuccess(data, null, null));
+			.then(data => {
+				jsonGpio = data && data.details ? data : null;
+				updateBoardGpio();
+				setBoardIfAjaxSuccess(data, null, null);
+			});
 		}
 
 		// Obsługa zmiany GUID definition
