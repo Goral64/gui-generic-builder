@@ -27,7 +27,27 @@ final class GpioRulesTest extends TestCase
                 'SUPLA_BUTTON' => ['gpio' => ['NewButton1']],
                 'SUPLA_ACTION_TRIGGER' => ['gpio' => ['NewButton1']],
             ],
+            'GPIO' => [
+                'noOption' => ['NewLedLink', 'NewLedLink', 'SuplaSpiMosi', 7],
+                'ranges' => ['SuplaMax6675Cs' => 64, 'NewBL0942Rx' => 8, 'Za mało' => 1, 'Tekst' => '5'],
+            ],
         ]);
+    }
+
+    public function testSekcjaGpio(): void
+    {
+        $rules = $this->rules();
+        self::assertTrue($rules->describes());
+        self::assertSame([], $rules->options('NewLedLink'));
+        self::assertSame([], $rules->options('SuplaSpiMosi'));
+        self::assertSame(['SuplaMax6675Cs' => 64, 'NewBL0942Rx' => 8], $rules->ranges());
+    }
+
+    public function testBezPolGpioBuilderYamlNiczegoNieOpisuje(): void
+    {
+        $rules = GpioRules::fromConfig(['CZUJNIKI' => ['SUPLA_X' => ['name' => 'X']], 'GPIO' => ['ranges' => ['NewBL0942Rx' => 8]]]);
+        self::assertFalse($rules->describes());
+        self::assertFalse((new GpioRules())->describes());
     }
 
     public function testFunkcjaWlaczaOpcje(): void
@@ -54,7 +74,7 @@ final class GpioRulesTest extends TestCase
 
     public function testNazwySpozaEnuma(): void
     {
-        $enum = [32 => 'NewButton1', 60012 => 'SuplaWts01Rx', 60013 => 'SuplaWts01Power'];
-        self::assertSame(['NewTm1621Cs'], $this->rules()->unknownFunctions($enum));
+        $enum = [32 => 'NewButton1', 60012 => 'SuplaWts01Rx', 60013 => 'SuplaWts01Power', 8160 => 'NewBL0942Rx', 304 => 'NewLedLink'];
+        self::assertSame(['NewTm1621Cs', 'SuplaSpiMosi', 'SuplaMax6675Cs'], $this->rules()->unknownFunctions($enum));
     }
 }

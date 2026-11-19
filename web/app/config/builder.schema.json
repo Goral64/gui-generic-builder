@@ -60,6 +60,34 @@
             },
             "additionalProperties": false
         },
+        "GPIO": {
+            "type": "object",
+            "description": "Funkcje szablonów spoza pól gpio opcji.",
+            "additionalProperties": false,
+            "properties": {
+                "noOption": {
+                    "type": "array",
+                    "description": "Funkcje z enum FunctionNew obsługiwane bez osobnej opcji: builder pokazuje pin, nie włącza opcji.",
+                    "items": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true
+                },
+                "ranges": {
+                    "type": "object",
+                    "description": "Nazwa z enum FunctionNew → liczba kolejnych kodów od niej (z nią włącznie), które oznaczają tę samą funkcję.",
+                    "propertyNames": {
+                        "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                    },
+                    "additionalProperties": {
+                        "type": "integer",
+                        "minimum": 2
+                    }
+                }
+            }
+        },
         "SECTIONS": {
             "type": "object",
             "description": "Nazwy sekcji formularza po polsku i angielsku (pozostałe języki tłumaczy builder). Klucz: nazwa sekcji (jak klucz sekcji opcji).",

@@ -6,6 +6,7 @@ use arduino_cli\EnumCpp;
 use arduino_cli\GpioRules;
 
 use function array_search;
+use function in_array;
 
 /**
  * @author Goral64
@@ -37,6 +38,8 @@ class GPIO
     ];
     // Funkcja szablonu „ADC Pin” (SUPLA_ADC) — kod własny SuplaDeviceGUI, na ESP8266 tylko A0, na ESP32 piny ADC1
     public const ADC_PIN = 12000;
+    // Pola szablonu bez funkcji (None, User) — nie wymagają opisu w builder.yaml
+    public const EMPTY_FUNCTIONS = ["NewNone", "NewUsers"];
     // BL0942 Rx: kod zależny od układu (w SuplaDeviceGUI #ifdef ARDUINO_ARCH_ESP8266), obsługiwane 8 kolejnych kodów
     public const BL0942_RX = [CPU::ESP8266 => 7520, CPU::ESP8285 => 7520];
     public const BL0942_RX_ESP32 = 8160;
@@ -872,9 +875,10 @@ class GPIO
 
     /**
      * Nazwa funkcji z enum FunctionNew firmware (np. „SuplaWts01Rx”); null, gdy firmware nie zna kodu.
-     * Kod w starym formacie przechodzi przez nazwę Tasmoty na kod nowego formatu.
+     * Kod w starym formacie przechodzi przez nazwę Tasmoty na kod nowego formatu. Kod z zakresu (GPIO.ranges
+     * w builder.yaml, np. kolejne czujniki MAX6675) dostaje nazwę pierwszego kodu zakresu.
      */
-    public static function enumName(?string $format, mixed $gpio, ?string $cpu): ?string
+    public static function enumName(?string $format, mixed $gpio, ?string $cpu, ?GpioRules $rules = null): ?string
     {
         if (!is_int($gpio) && !is_string($gpio)) {
             return null;
@@ -884,34 +888,48 @@ class GPIO
                 return null;
             }
             $gpio = self::gpioOld2New($gpio);
-            if ($gpio === false) {
+            if (!is_int($gpio) && !is_string($gpio)) {
                 return null;
             }
             $format = JsonBoard::FORMAT_NEW;
-        } elseif (!self::isRegistered($format, $gpio, $cpu)) {
-            return null;
         }
         $registered = self::getRegistered()[JsonBoard::FORMAT_NEW] ?? [];
-        $code = self::isBl0942Rx($format, $gpio, $cpu) ? self::bl0942Rx($cpu) : $gpio;
-        if (!is_int($code) && !is_string($code)) {
+        if (!is_array($registered)) {
             return null;
         }
-        $name = is_array($registered) ? ($registered[$code] ?? null) : null;
+        if (self::isRegistered($format, $gpio, $cpu)) {
+            $name = $registered[self::isBl0942Rx($format, $gpio, $cpu) ? self::bl0942Rx($cpu) : $gpio] ?? null;
 
-        return is_string($name) ? $name : null;
+            return is_string($name) ? $name : null;
+        }
+        // Zakresy kodów; BL0942 Rx ma kod zależny od układu, obsługuje go isRegistered()
+        foreach ($rules?->ranges() ?? [] as $function => $count) {
+            if ($function === "NewBL0942Rx") {
+                continue;
+            }
+            foreach ($registered as $first => $name) {
+                if ($name === $function && (int) $gpio > (int) $first && (int) $gpio < (int) $first + $count) {
+                    return $function;
+                }
+            }
+        }
+
+        return null;
     }
 
     /**
-     * Opcje włączane przez funkcję szablonu: najpierw pole gpio w builder.yaml (wyznacza je firmware), potem
-     * tablica GPIO::OPTION; null, gdy żadne z nich funkcji nie opisuje.
+     * Opcje włączane przez funkcję szablonu; null, gdy funkcja nie ma obsługi w szablonie.
+     * Gdy builder.yaml opisuje powiązania (pole gpio, sekcja GPIO), wyznacza je wyłącznie firmware;
+     * w przeciwnym razie obowiązuje tablica GPIO::OPTION (firmware sprzed pola gpio).
      *
      * @return list<string>|null
      */
     public static function options(?string $format, mixed $gpio, ?string $cpu, GpioRules $rules): ?array
     {
-        $options = $rules->options(self::enumName($format, $gpio, $cpu));
-        if ($options !== null) {
-            return $options;
+        if ($rules->describes()) {
+            $name = self::enumName($format, $gpio, $cpu, $rules);
+
+            return in_array($name, self::EMPTY_FUNCTIONS, true) ? [] : $rules->options($name);
         }
         $function = self::getFunction($format, $gpio, $cpu);
 
@@ -921,14 +939,14 @@ class GPIO
     /**
      * Nazwa funkcji w tabeli pinów: nazwa Tasmoty, a dla kodów, których builder nie zna, nazwa z enuma firmware.
      */
-    public static function label(?string $format, mixed $gpio, ?string $cpu): mixed
+    public static function label(?string $format, mixed $gpio, ?string $cpu, ?GpioRules $rules = null): mixed
     {
         $function = self::getFunction($format, $gpio, $cpu);
         if (is_string($function)) {
             return $function;
         }
 
-        return self::enumName($format, $gpio, $cpu) ?? $function;
+        return self::enumName($format, $gpio, $cpu, $rules) ?? $function;
     }
 
     /**

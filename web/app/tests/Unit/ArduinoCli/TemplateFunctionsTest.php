@@ -20,6 +20,7 @@ final class TemplateFunctionsTest extends TestCase
     // Fragment enuma FunctionNew w układzie jak w SuplaDeviceGUI (wartości niejawne, komentarz, #ifdef)
     private const ENUM = <<<'CPP'
           NewNone = 0,
+          NewUsers = 1,
           NewButton1 = 32,
           NewButton2,
           NewButton3, // komentarz
@@ -39,12 +40,15 @@ final class TemplateFunctionsTest extends TestCase
           SuplaTftCs = 60002,
           SuplaWts01Rx = 60012,
           SuplaWts01Power,
+          SuplaMax6675Cs = 60100,
+          SuplaMax31855Cs = 60164,
         CPP;
 
     public function testEnumBezPrzecinkowIPreprocesora(): void
     {
         self::assertSame([
             0 => 'NewNone',
+            1 => 'NewUsers',
             32 => 'NewButton1',
             33 => 'NewButton2',
             34 => 'NewButton3',
@@ -115,22 +119,43 @@ final class TemplateFunctionsTest extends TestCase
         });
     }
 
-    public function testOpcjeZBuilderYamlPrzedTablicaBuildera(): void
+    public function testOpcjeWyznaczaBuilderYaml(): void
     {
         $rules = GpioRules::fromConfig([
             'CZUJNIKI' => [
                 'SUPLA_WTS01' => ['gpio' => ['SuplaWts01Rx', 'SuplaWts01Power']],
                 'SUPLA_INNY_BL0942' => ['gpio' => ['NewBL0942Rx']],
+                'SUPLA_THERMOCOUPLE' => ['gpio' => ['SuplaMax6675Cs']],
             ],
+            'GPIO' => ['noOption' => ['SuplaTftCs'], 'ranges' => ['SuplaMax6675Cs' => 64]],
         ]);
         $this->withEnum(function () use ($rules): void {
             self::assertSame(['SUPLA_WTS01'], GPIO::options(JsonBoard::FORMAT_NEW, 60013, CPU::ESP32, $rules));
             self::assertSame(['SUPLA_INNY_BL0942'], GPIO::options(JsonBoard::FORMAT_NEW, 8161, CPU::ESP32, $rules));
-            // Funkcja bez pola gpio: tablica buildera
-            self::assertSame(['SUPLA_BUTTON'], GPIO::options(JsonBoard::FORMAT_NEW, 33, CPU::ESP32, $rules));
-            self::assertSame(['SUPLA_BUTTON'], GPIO::options(JsonBoard::FORMAT_NEW, 33, CPU::ESP32, new GpioRules()));
-            // Kod znany firmware, ale nieopisany ani w builder.yaml, ani w builderze
+            // Zakres: kolejne czujniki pod kolejnymi kodami
+            self::assertSame(['SUPLA_THERMOCOUPLE'], GPIO::options(JsonBoard::FORMAT_NEW, 60100, CPU::ESP32, $rules));
+            self::assertSame(['SUPLA_THERMOCOUPLE'], GPIO::options(JsonBoard::FORMAT_NEW, 60163, CPU::ESP32, $rules));
+            self::assertSame('SuplaMax6675Cs', GPIO::enumName(JsonBoard::FORMAT_NEW, 60163, CPU::ESP32, $rules));
+            self::assertSame('SuplaMax31855Cs', GPIO::enumName(JsonBoard::FORMAT_NEW, 60164, CPU::ESP32, $rules));
+            self::assertNull(GPIO::enumName(JsonBoard::FORMAT_NEW, 60165, CPU::ESP32, $rules));
+            self::assertNull(GPIO::enumName(JsonBoard::FORMAT_NEW, 60101, CPU::ESP32));
+            // Funkcja bez opcji i pola bez funkcji (None, User w starym i nowym formacie)
+            self::assertSame([], GPIO::options(JsonBoard::FORMAT_NEW, 60002, CPU::ESP32, $rules));
+            self::assertSame([], GPIO::options(JsonBoard::FORMAT_NEW, 0, CPU::ESP32, $rules));
+            self::assertSame([], GPIO::options(JsonBoard::FORMAT_NEW, 1, CPU::ESP32, $rules));
+            self::assertSame([], GPIO::options(JsonBoard::FORMAT_OLD, 255, CPU::ESP8266, $rules));
+            // Funkcja spoza builder.yaml nie ma obsługi, także gdy zna ją tablica buildera
+            self::assertNull(GPIO::options(JsonBoard::FORMAT_NEW, 33, CPU::ESP32, $rules));
             self::assertNull(GPIO::options(JsonBoard::FORMAT_NEW, 9184, CPU::ESP32, $rules));
+        });
+    }
+
+    public function testBezPolaGpioTablicaBuildera(): void
+    {
+        $this->withEnum(function (): void {
+            self::assertSame(['SUPLA_BUTTON'], GPIO::options(JsonBoard::FORMAT_NEW, 33, CPU::ESP32, new GpioRules()));
+            self::assertSame(['SUPLA_TFT_ILI9341'], GPIO::options(JsonBoard::FORMAT_NEW, 60002, CPU::ESP32, new GpioRules()));
+            self::assertNull(GPIO::options(JsonBoard::FORMAT_NEW, 9184, CPU::ESP32, new GpioRules()));
         });
     }
 

@@ -272,8 +272,10 @@ class Options
         // Tabele partycji firmware (sekcja PARTITIONS) — pozycje listy pamięci FLASH, nie opcje formularza
         $this->partitionDeclarations = PartitionDeclarations::fromConfig($this->config);
         unset($this->config[PartitionDeclarations::SECTION]);
-        $this->socRules = SocRules::fromConfig($this->config);
+        // Funkcje szablonów (pola gpio opcji i sekcja GPIO) — sekcja GPIO nie jest grupą opcji formularza
         $this->gpioRules = GpioRules::fromConfig($this->config);
+        unset($this->config[GpioRules::SECTION]);
+        $this->socRules = SocRules::fromConfig($this->config);
         $this->partitionRules = PartitionRules::fromConfig($this->config);
         if (!empty($this->config["opts"] ?? [])) {
             $this->opts["default"] = $this->config["opts"];

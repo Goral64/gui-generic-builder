@@ -14,6 +14,7 @@
 namespace App\Translation;
 
 use arduino_cli\BoardDeclarations;
+use arduino_cli\GpioRules;
 use arduino_cli\PartitionDeclarations;
 
 use function in_array;
@@ -26,7 +27,7 @@ final class OptionTexts
     public const FIELDS = ['name', 'desc', 'alertOn', 'alertOff'];
 
     /** Sekcje builder.yaml, które nie są grupami opcji formularza */
-    private const NOT_OPTIONS = ['version', 'opts', 'Opis struktury', 'SECTIONS', BoardDeclarations::SECTION, PartitionDeclarations::SECTION];
+    private const NOT_OPTIONS = ['version', 'opts', 'Opis struktury', 'SECTIONS', BoardDeclarations::SECTION, PartitionDeclarations::SECTION, GpioRules::SECTION];
 
     /**
      * Tekst źródłowy (angielski, a bez niego polski) pola opcji — klucz tłumaczenia.

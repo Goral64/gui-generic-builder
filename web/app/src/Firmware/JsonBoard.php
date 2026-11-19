@@ -205,9 +205,14 @@ class JsonBoard
             } elseif ($this->cpu == CPU::ESP8266 && ($i == 6 || $i == 7)) {
                 continue;
             } else {
-                $function = GPIO::label($this->format, $gpio, $this->cpu);
-                if (GPIO::isRegistered($this->format, $gpio, $this->cpu)) {
-                    $options = GPIO::options($this->format, $gpio, $this->cpu, Options::get()->getGpioRules());
+                $rules = Options::get()->getGpioRules();
+                $function = GPIO::label($this->format, $gpio, $this->cpu, $rules);
+                // Firmware zna kod: enum (stary format — FunctionOld) albo zakres kodów z builder.yaml
+                $known = $this->format === self::FORMAT_OLD
+                    ? GPIO::isRegistered($this->format, $gpio, $this->cpu)
+                    : GPIO::enumName($this->format, $gpio, $this->cpu, $rules) !== null;
+                if ($known) {
+                    $options = GPIO::options($this->format, $gpio, $this->cpu, $rules);
                     if ($options !== null) {
                         $this->options = array_merge($this->options, $options);
                     } else {
