@@ -6,6 +6,7 @@ namespace Tests\Unit\ArduinoCli;
 
 use App\Firmware\CPU;
 use arduino_cli\EnumCpp;
+use arduino_cli\GpioRules;
 use App\Firmware\GPIO;
 use App\Firmware\JsonBoard;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -30,6 +31,14 @@ final class TemplateFunctionsTest extends TestCase
         #endif
           NewADE7953_IRQ = 3456,
           NewButtonResistorLadder
+        CPP;
+
+    // Kody własne SuplaDeviceGUI i TM1621 (stan z upstream 26b65c4)
+    private const ENUM_NX = <<<'CPP'
+          NewTm1621Cs = 9184,
+          SuplaTftCs = 60002,
+          SuplaWts01Rx = 60012,
+          SuplaWts01Power,
         CPP;
 
     public function testEnumBezPrzecinkowIPreprocesora(): void
@@ -83,20 +92,70 @@ final class TemplateFunctionsTest extends TestCase
 
     public function testRejestracjaBl0942ZaleznaOdUkladu(): void
     {
-        // Singleton bez konstruktora — bez czytania tasmota_functions.h ze źródeł firmware
-        $instances = new \ReflectionProperty(GPIO::class, 'instances');
-        $registered = new \ReflectionProperty(GPIO::class, 'registered');
-        $previousInstances = $instances->getValue();
-        $previous = $registered->getValue();
-        $instances->setValue(null, [GPIO::class => (new \ReflectionClass(GPIO::class))->newInstanceWithoutConstructor()]);
-        $registered->setValue(null, [JsonBoard::FORMAT_NEW => EnumCpp::makeArrayFromEnum(self::ENUM)]);
-        try {
+        $this->withEnum(function (): void {
             self::assertTrue(GPIO::isRegistered(JsonBoard::FORMAT_NEW, 7527, CPU::ESP8266));
             self::assertFalse(GPIO::isRegistered(JsonBoard::FORMAT_NEW, 8160, CPU::ESP8266));
             self::assertTrue(GPIO::isRegistered(JsonBoard::FORMAT_NEW, 8160, CPU::ESP32S3));
             self::assertFalse(GPIO::isRegistered(JsonBoard::FORMAT_NEW, 7520, CPU::ESP32));
             self::assertTrue(GPIO::isRegistered(JsonBoard::FORMAT_NEW, 33, CPU::ESP32));
             self::assertFalse(GPIO::isRegistered(JsonBoard::FORMAT_NEW, 35, CPU::ESP32));
+        });
+    }
+
+    public function testNazwaZEnuma(): void
+    {
+        $this->withEnum(function (): void {
+            self::assertSame('SuplaWts01Rx', GPIO::enumName(JsonBoard::FORMAT_NEW, 60012, CPU::ESP32));
+            self::assertSame('NewBL0942Rx', GPIO::enumName(JsonBoard::FORMAT_NEW, 7523, CPU::ESP8266));
+            self::assertSame('NewBL0942Rx', GPIO::enumName(JsonBoard::FORMAT_NEW, 8160, CPU::ESP32));
+            self::assertNull(GPIO::enumName(JsonBoard::FORMAT_NEW, 8160, CPU::ESP8266));
+            self::assertNull(GPIO::enumName(JsonBoard::FORMAT_NEW, 60099, CPU::ESP32));
+            // Stary format: kod 18 (Button 2 w Tasmocie) → kod nowego formatu → nazwa z enuma
+            self::assertSame('NewButton2', GPIO::enumName(JsonBoard::FORMAT_OLD, 18, CPU::ESP8266));
+        });
+    }
+
+    public function testOpcjeZBuilderYamlPrzedTablicaBuildera(): void
+    {
+        $rules = GpioRules::fromConfig([
+            'CZUJNIKI' => [
+                'SUPLA_WTS01' => ['gpio' => ['SuplaWts01Rx', 'SuplaWts01Power']],
+                'SUPLA_INNY_BL0942' => ['gpio' => ['NewBL0942Rx']],
+            ],
+        ]);
+        $this->withEnum(function () use ($rules): void {
+            self::assertSame(['SUPLA_WTS01'], GPIO::options(JsonBoard::FORMAT_NEW, 60013, CPU::ESP32, $rules));
+            self::assertSame(['SUPLA_INNY_BL0942'], GPIO::options(JsonBoard::FORMAT_NEW, 8161, CPU::ESP32, $rules));
+            // Funkcja bez pola gpio: tablica buildera
+            self::assertSame(['SUPLA_BUTTON'], GPIO::options(JsonBoard::FORMAT_NEW, 33, CPU::ESP32, $rules));
+            self::assertSame(['SUPLA_BUTTON'], GPIO::options(JsonBoard::FORMAT_NEW, 33, CPU::ESP32, new GpioRules()));
+            // Kod znany firmware, ale nieopisany ani w builder.yaml, ani w builderze
+            self::assertNull(GPIO::options(JsonBoard::FORMAT_NEW, 9184, CPU::ESP32, $rules));
+        });
+    }
+
+    public function testNazwaWTabeliPinow(): void
+    {
+        $this->withEnum(function (): void {
+            self::assertSame('TFT CS', GPIO::label(JsonBoard::FORMAT_NEW, 60002, CPU::ESP32));
+            self::assertSame('SuplaWts01Rx', GPIO::label(JsonBoard::FORMAT_NEW, 60012, CPU::ESP32));
+            self::assertSame(60099, GPIO::label(JsonBoard::FORMAT_NEW, 60099, CPU::ESP32));
+        });
+    }
+
+    /**
+     * Singleton bez konstruktora — enum z fragmentu w teście, bez czytania tasmota_functions.h ze źródeł firmware.
+     */
+    private function withEnum(callable $test): void
+    {
+        $instances = new \ReflectionProperty(GPIO::class, 'instances');
+        $registered = new \ReflectionProperty(GPIO::class, 'registered');
+        $previousInstances = $instances->getValue();
+        $previous = $registered->getValue();
+        $instances->setValue(null, [GPIO::class => (new \ReflectionClass(GPIO::class))->newInstanceWithoutConstructor()]);
+        $registered->setValue(null, [JsonBoard::FORMAT_NEW => EnumCpp::makeArrayFromEnum(self::ENUM . "\n" . self::ENUM_NX)]);
+        try {
+            $test();
         } finally {
             $instances->setValue(null, $previousInstances);
             $registered->setValue(null, $previous);

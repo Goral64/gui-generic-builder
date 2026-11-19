@@ -13,6 +13,8 @@
 namespace App\Sources;
 
 use App\Arduino\ArduinoCli;
+use arduino_cli\EnumCpp;
+use arduino_cli\GpioRules;
 use App\Builder\BuilderVersion;
 use App\Settings\SettingsProvider;
 use App\State\SourceVersionStore;
@@ -26,7 +28,9 @@ use Symfony\Component\Process\Process;
 use function array_keys;
 use function count;
 use function file_get_contents;
+use function error_log;
 use function glob;
+use function implode;
 use function is_writable;
 use function file_put_contents;
 use function is_dir;
@@ -348,7 +352,15 @@ final class SourcesSync
         if ($gui !== null) {
             $this->versions->set($target->mode->guiVersionKey(), $gui);
         }
-        $this->versions->set($target->mode->jsonVersionKey(), (string) Version::jsonVersionFrom(BuilderFile::fromDir($dir)));
+        $config = BuilderFile::fromDir($dir);
+        $this->versions->set($target->mode->jsonVersionKey(), (string) Version::jsonVersionFrom($config));
+        // Pole gpio w builder.yaml wskazuje funkcje z enuma firmware — nieznana nazwa nie włączy żadnej opcji
+        $unknown = GpioRules::fromConfig($config ?? [])->unknownFunctions(
+            EnumCpp::getArrayFromSource($dir, 'src/template/tasmota_functions', 'FunctionNew'),
+        );
+        if ($unknown !== []) {
+            error_log("{$target->name}: builder.yaml — w polu gpio funkcje spoza enum FunctionNew: " . implode(', ', $unknown));
+        }
         $builder = BuilderVersion::current();
         $this->versions->set(SourceVersionStore::BUILDER, $builder->version);
         $this->versions->set(SourceVersionStore::BUILDER_BUILD, $builder->buildVersion);

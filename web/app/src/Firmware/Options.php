@@ -4,6 +4,7 @@ namespace App\Firmware;
 
 use arduino_cli\AlertHtml;
 use arduino_cli\BoardDeclarations;
+use arduino_cli\GpioRules;
 use arduino_cli\PartitionDeclarations;
 use arduino_cli\SocRules;
 use arduino_cli\Translate;
@@ -53,6 +54,7 @@ class Options
     private $build = [];
     // Opcje dostępne tylko na wybranych układach (pole „soc” w builder.json)
     private ?SocRules $socRules = null;
+    private ?GpioRules $gpioRules = null;
     // Opcje wycofane z builder.json => następca (pole „replaces” przy następcy)
     /** @var array<string, string> */
     private array $replacements = [];
@@ -183,6 +185,14 @@ class Options
         return $this->socRules ?? new SocRules();
     }
 
+    /**
+     * Funkcje szablonów włączające opcje (pole gpio w builder.yaml).
+     */
+    public function getGpioRules(): GpioRules
+    {
+        return $this->gpioRules ?? new GpioRules();
+    }
+
     public function getTip($optionValue)
     {
         if (isset($this->tip[$optionValue])) {
@@ -263,6 +273,7 @@ class Options
         $this->partitionDeclarations = PartitionDeclarations::fromConfig($this->config);
         unset($this->config[PartitionDeclarations::SECTION]);
         $this->socRules = SocRules::fromConfig($this->config);
+        $this->gpioRules = GpioRules::fromConfig($this->config);
         $this->partitionRules = PartitionRules::fromConfig($this->config);
         if (!empty($this->config["opts"] ?? [])) {
             $this->opts["default"] = $this->config["opts"];

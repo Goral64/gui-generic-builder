@@ -3,6 +3,7 @@
 namespace App\Firmware;
 
 use arduino_cli\EnumCpp;
+use arduino_cli\GpioRules;
 
 use function array_search;
 
@@ -867,6 +868,67 @@ class GPIO
             return $gpio;
         }
         return self::IO[$format ?? ''][$gpio] ?? $gpio;
+    }
+
+    /**
+     * Nazwa funkcji z enum FunctionNew firmware (np. „SuplaWts01Rx”); null, gdy firmware nie zna kodu.
+     * Kod w starym formacie przechodzi przez nazwę Tasmoty na kod nowego formatu.
+     */
+    public static function enumName(?string $format, mixed $gpio, ?string $cpu): ?string
+    {
+        if (!is_int($gpio) && !is_string($gpio)) {
+            return null;
+        }
+        if ($format === JsonBoard::FORMAT_OLD) {
+            if (!isset(self::IO[JsonBoard::FORMAT_OLD][$gpio])) {
+                return null;
+            }
+            $gpio = self::gpioOld2New($gpio);
+            if ($gpio === false) {
+                return null;
+            }
+            $format = JsonBoard::FORMAT_NEW;
+        } elseif (!self::isRegistered($format, $gpio, $cpu)) {
+            return null;
+        }
+        $registered = self::getRegistered()[JsonBoard::FORMAT_NEW] ?? [];
+        $code = self::isBl0942Rx($format, $gpio, $cpu) ? self::bl0942Rx($cpu) : $gpio;
+        if (!is_int($code) && !is_string($code)) {
+            return null;
+        }
+        $name = is_array($registered) ? ($registered[$code] ?? null) : null;
+
+        return is_string($name) ? $name : null;
+    }
+
+    /**
+     * Opcje włączane przez funkcję szablonu: najpierw pole gpio w builder.yaml (wyznacza je firmware), potem
+     * tablica GPIO::OPTION; null, gdy żadne z nich funkcji nie opisuje.
+     *
+     * @return list<string>|null
+     */
+    public static function options(?string $format, mixed $gpio, ?string $cpu, GpioRules $rules): ?array
+    {
+        $options = $rules->options(self::enumName($format, $gpio, $cpu));
+        if ($options !== null) {
+            return $options;
+        }
+        $function = self::getFunction($format, $gpio, $cpu);
+
+        return is_string($function) && isset(self::OPTION[$function]) ? self::OPTION[$function] : null;
+    }
+
+    /**
+     * Nazwa funkcji w tabeli pinów: nazwa Tasmoty, a dla kodów, których builder nie zna, nazwa z enuma firmware.
+     */
+    public static function label(?string $format, mixed $gpio, ?string $cpu): mixed
+    {
+        $function = self::getFunction($format, $gpio, $cpu);
+        if (is_string($function)) {
+            return $function;
+        }
+
+        return self::enumName($format, $gpio, $cpu) ?? $function;
     }
 
     /**

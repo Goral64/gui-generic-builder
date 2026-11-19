@@ -205,10 +205,11 @@ class JsonBoard
             } elseif ($this->cpu == CPU::ESP8266 && ($i == 6 || $i == 7)) {
                 continue;
             } else {
-                $function = GPIO::getFunction($this->format, $gpio, $this->cpu);
+                $function = GPIO::label($this->format, $gpio, $this->cpu);
                 if (GPIO::isRegistered($this->format, $gpio, $this->cpu)) {
-                    if (isset(GPIO::OPTION[$function])) {
-                        $this->options = array_merge($this->options, GPIO::OPTION[$function]);
+                    $options = GPIO::options($this->format, $gpio, $this->cpu, Options::get()->getGpioRules());
+                    if ($options !== null) {
+                        $this->options = array_merge($this->options, $options);
                     } else {
                         $result = false;
                         $note = T('json_board.unsupported') . "!";
@@ -500,10 +501,7 @@ class JsonBoard
             } elseif ($cpu == CPU::ESP8266 && ($i == 6 || $i == 7)) {
                 continue;
             } else {
-                $function = GPIO::getFunction($format, $gpio, $cpu);
-                if (isset(GPIO::OPTION[$function])) {
-                    $options = array_merge($options, GPIO::OPTION[$function]);
-                }
+                $options = array_merge($options, GPIO::options($format, $gpio, $cpu, Options::get()->getGpioRules()) ?? []);
             }
         }
         if (count($board->GPIO) == 13) {

@@ -278,6 +278,16 @@
                         }
                     ]
                 },
+                "gpio": {
+                    "type": "array",
+                    "description": "Funkcje szablonów (nazwy z enum FunctionNew w src/template/tasmota_functions.h), których obecność w szablonie włącza tę opcję. Jedna funkcja może włączać kilka opcji.",
+                    "items": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true
+                },
                 "replaces": {
                     "$ref": "#/$defs/optionList",
                     "description": "Opcje wycofane, które zastępuje ta opcja (ponowienie zamówienia przez GUID zaznacza ją zamiast nich)."

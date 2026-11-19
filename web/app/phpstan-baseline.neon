@@ -891,7 +891,7 @@ parameters:
 		-
 			message: '#^Possibly invalid array key type mixed\.$#'
 			identifier: offsetAccess.invalidOffset
-			count: 13
+			count: 11
 			path: src/Firmware/JsonBoard.php
 
 		-
@@ -1699,38 +1699,8 @@ parameters:
 			path: src/arduino_cli/Core.php
 
 		-
-			message: '#^Binary operation "\." between ''/app_data/github/gg…'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: src/arduino_cli/EnumCpp.php
-
-		-
-			message: '#^Binary operation "\." between ''/enum\\\\s\+'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: src/arduino_cli/EnumCpp.php
-
-		-
 			message: '#^Cannot use \+\+ on mixed\.$#'
 			identifier: postInc.type
-			count: 1
-			path: src/arduino_cli/EnumCpp.php
-
-		-
-			message: '#^Method arduino_cli\\EnumCpp\:\:getArrayFromCppFile\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: src/arduino_cli/EnumCpp.php
-
-		-
-			message: '#^Method arduino_cli\\EnumCpp\:\:getArrayFromCppFile\(\) has parameter \$enumname with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: src/arduino_cli/EnumCpp.php
-
-		-
-			message: '#^Method arduino_cli\\EnumCpp\:\:getArrayFromCppFile\(\) has parameter \$filename with no type specified\.$#'
-			identifier: missingType.parameter
 			count: 1
 			path: src/arduino_cli/EnumCpp.php
 
@@ -1748,12 +1718,6 @@ parameters:
 
 		-
 			message: '#^Parameter \#2 \$string of function explode expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/arduino_cli/EnumCpp.php
-
-		-
-			message: '#^Parameter \#2 \$subject of function preg_match expects string, string\|false given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/arduino_cli/EnumCpp.php

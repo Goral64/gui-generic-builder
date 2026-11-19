@@ -36,15 +36,28 @@ class EnumCpp
 		return $enum;
 	}
 	
-	public static function getArrayFromCppFile($filename, $enumname)
+	/**
+	 * @return array<mixed>
+	 */
+	public static function getArrayFromCppFile(string $filename, string $enumname): array
+	{
+		return self::getArrayFromSource(GUI_SOURCE_DIR, $filename, $enumname);
+	}
+
+	/**
+	 * Enum z pliku nagłówkowego w źródłach firmware wskazanego katalogu (np. klonu trybu po synchronizacji).
+	 *
+	 * @return array<mixed>
+	 */
+	public static function getArrayFromSource(string $sourceDir, string $filename, string $enumname): array
 	{
 		$result = $match = [];
-		$file = file_get_contents(GUI_SOURCE_DIR . "/src/" . $filename . ".h");
+		$file = (string) @file_get_contents($sourceDir . "/src/" . $filename . ".h");
 		if(preg_match("/enum\s+" . $enumname . "[^{]+{([^}]+)}/sm", $file, $match))
 		{
 			$result = EnumCpp::makeArrayFromEnum($match[1]);
 		}
-		return $result;
+		return is_array($result) ? $result : [];
 	}
 	
 }
