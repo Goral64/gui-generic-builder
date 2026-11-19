@@ -440,6 +440,16 @@ class JsonBoard
         return $this->validBoards;
     }
 
+    /**
+     * Definicja JSON gotowego szablonu z listy płytek; null, gdy takiego szablonu nie ma.
+     */
+    public function getDefinition(string $boardId): ?string
+    {
+        $definition = is_array($this->available) ? ($this->available[$boardId] ?? null) : null;
+
+        return is_string($definition) ? $definition : null;
+    }
+
     public function validBoard($boardId): bool
     {
         return array_key_exists($boardId, $this->available);

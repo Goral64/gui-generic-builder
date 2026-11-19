@@ -107,8 +107,12 @@ body {
 }
 
 /* Mały przycisk-link w stylu przycisków SDG */
-a.btn-small {
+a.btn-small, button.btn-small {
 	display: inline-block;
+	width: auto;
+	margin-top: 0;
+	border: 0;
+	cursor: pointer;
 	color: white;
 	background: black;
 	border-radius: 6px;
@@ -118,7 +122,7 @@ a.btn-small {
 	text-decoration: none;
 	box-shadow: 0 2px 3px rgba(0, 0, 0, .3);
 }
-a.btn-small:hover {
+a.btn-small:hover, button.btn-small:hover {
 	background: #333;
 }
 
@@ -133,6 +137,12 @@ a.btn-small:hover {
 }
 .form-field.right-checkbox > label:last-child {
 	text-align: right;
+}
+
+/* Przycisk podglądu GPIO pod listą płytek */
+.form-field .board-gpio {
+	text-align: right;
+	margin-top: 6px;
 }
 
 .form-field .tasmota-link {

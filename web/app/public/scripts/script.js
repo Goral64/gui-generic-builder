@@ -80,6 +80,40 @@ function showDataError(data) {
 	if (msgBoxDonate) msgBoxDonate.style.display = 'none';
 	if (msgBox) msgBox.style.display = 'block';
 }
+// Przycisk podglądu GPIO — tylko dla gotowych szablonów JSON z listy płytek
+function updateBoardGpio() {
+	const board = document.getElementById('board');
+	const row = document.getElementById('row_GPIO');
+	if (!board || !row) return;
+	const option = board.options[board.selectedIndex];
+	row.style.display = option && option.dataset.gpio ? 'block' : 'none';
+}
+
+// Okno z mapowaniem GPIO wybranego szablonu (bez sekcji wsparcia i instalacji)
+function showBoardGpio() {
+	const board = document.getElementById('board');
+	if (!board) return;
+	fetch(submitUrl, {
+		method: 'POST',
+		body: new URLSearchParams({ action: 'boardGpio', board: board.value }),
+		headers: {
+			'Accept': 'application/json',
+			'X-Requested-With': 'XMLHttpRequest'
+		}
+	})
+	.then(res => res.json())
+	.then(data => {
+		const msgBoxContent = document.querySelector('.msgBoxContent');
+		const msgBoxDonate = document.querySelector('.msgBoxDonate');
+		const msgBoxInstall = document.querySelector('.msgBoxInstall');
+		const msgBox = document.getElementById('msgBox');
+		if (msgBoxContent) msgBoxContent.innerHTML = data.message + data.details;
+		if (msgBoxDonate) msgBoxDonate.style.display = 'none';
+		if (msgBoxInstall) msgBoxInstall.style.display = 'none';
+		if (msgBox) msgBox.style.display = 'block';
+	});
+}
+
 function setBoardIfAjaxSuccess(data, status, request) {
 	// Resetuj checkboxes
 	document.querySelectorAll('.control').forEach(el => {
@@ -614,6 +648,7 @@ document.addEventListener('DOMContentLoaded', function() {
 		// Obsługa zmiany płytki
 		if (e.target.id === 'board') {
 			const id = e.target.value;
+			updateBoardGpio();
 			const rowFlash = document.getElementById('row_FLASH');
 			const flashSize = document.getElementById('flash-size');
 			const rowCpu = document.getElementById('row_CPU');
@@ -726,6 +761,11 @@ document.addEventListener('DOMContentLoaded', function() {
 			window.location = e.target.src;
 		}
 
+		// Podgląd mapowania GPIO szablonu
+		if (e.target.id === 'board-gpio') {
+			showBoardGpio();
+		}
+
 		// Przycisk zamknięcia
 		if (e.target.classList.contains('closebtn')) {
 			const msgBox = document.getElementById('msgBox');
@@ -746,6 +786,9 @@ document.addEventListener('DOMContentLoaded', function() {
 		}
 	});
 });
+
+// Płytka wybrana przy wczytaniu strony może być szablonem JSON
+document.addEventListener('DOMContentLoaded', updateBoardGpio);
 
 // Strona otwarta z GUID w adresie (?guid=, np. po przejściu z innego trybu) — wczytanie płytki zamówienia
 document.addEventListener('DOMContentLoaded', function() {

@@ -420,6 +420,7 @@ class FirmwareController extends AbstractController
 
         return match($action) {
             'changeBoard'  => new Response($this->changeBoardResult($request)),
+            'boardGpio'    => new Response($this->boardGpioResult($request)),
             'getFromGuid'  => new Response(
                 GuidBoard::verify($request->request->get('guid_definition', ''), true)
             ),
@@ -443,6 +444,26 @@ class FirmwareController extends AbstractController
         }
 
         return '';
+    }
+
+    /**
+     * Mapowanie GPIO gotowego szablonu z listy płytek — to samo okno, co po wpisaniu definicji JSON.
+     */
+    private function boardGpioResult(Request $request): string
+    {
+        $definition = $this->jsonBoard->getDefinition($request->request->getString('board'));
+        if($definition === null) {
+            return '';
+        }
+        $result = JsonBoard::verify($definition);
+        if(!is_array($result)) {
+            return '';
+        }
+
+        return (string) json_encode([
+            'message' => $result['success'] ?? $result['error'] ?? '',
+            'details' => $result['details'] ?? '',
+        ]);
     }
 
     /**

@@ -103,6 +103,7 @@
             {# Wybór płytki #}
             <div class="form-field">
                 <label for="board" data-title="{{ 'form.board_help'|trans({board: boardLabel}) }}">{{ 'form.board'|trans }}</label>
+                <div>
                 <select name="board" id="board">
                     <option disabled class="option-disabled">-- {{ 'form.board_group_generic'|trans }} --</option>
                     {% for name, boardData in boards %}
@@ -114,10 +115,15 @@
                     {% if jsonBoardsList %}
                     <option disabled class="option-disabled">-- {{ 'form.board_group_templates'|trans }} --</option>
                     {% for jb in jsonBoardsList %}
-                    <option value="{{ jb.key }}"{% if jb.key == board %} selected{% endif %}>{{ jb.name }}</option>
+                    <option value="{{ jb.key }}" data-gpio="1"{% if jb.key == board %} selected{% endif %}>{{ jb.name }}</option>
                     {% endfor %}
                     {% endif %}
                 </select>
+                {# Podgląd mapowania GPIO gotowego szablonu #}
+                <div class="board-gpio hidden" id="row_GPIO">
+                    <button type="button" id="board-gpio" class="btn-small">{{ 'form.board_gpio'|trans }}</button>
+                </div>
+                </div>
                 <input type="hidden" name="board_guid" id="board_guid" value="">
             </div>
 
