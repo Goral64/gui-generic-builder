@@ -2,7 +2,7 @@
 # Wybór etapu: WEB_TARGET w .env (docker-compose.yml). Kod aplikacji jest zawsze podmontowany z web/app.
 
 # Dokładna wersja PHP: zmiana tagu przebudowuje obraz przy wdrożeniu (deploy.sh) i wymusza pobranie nowego obrazu
-FROM php:8.4.27-apache AS base
+FROM php:8.4.28-apache AS base
 
 # git: synchronizacja repozytoriów GUI-Generic (app:sources:sync); libicu-dev: rozszerzenie intl (tłumaczenia ICU)
 RUN apt-get update && apt-get install -y libzip-dev unzip curl libpng-dev libjpeg-dev libfreetype6-dev libicu-dev \
