@@ -30,6 +30,7 @@ final class BuildScriptRevisionTest extends TestCase
         'arduino_cli/BoardCatalog.php',
         'arduino_cli/BoardDeclarations.php',
         'Firmware/ArduinoBuildScript.php',
+        'Firmware/ShellWord.php',
     ];
 
     public function testZmianaSkryptuKompilacjiWymagaDecyzjiOWersjiKompilacji(): void

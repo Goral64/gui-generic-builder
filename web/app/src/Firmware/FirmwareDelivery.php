@@ -255,7 +255,8 @@ final class FirmwareDelivery
             $test = preg_match('#/(fork-test|fork|test)/bv#', $cmd, $m) ? '.' . $m[1] : '';
             $board = '';
             if (preg_match('/BOARD_NAME\s*([^<]+)</', $cmd, $m) && !empty(trim($m[1]))) {
-                $board .= '.' . str_replace(' ', '_', $m[1]);
+                // Nazwa ze znakami specjalnymi powłoki jest w skrypcie w cudzysłowie (ShellWord)
+                $board .= '.' . str_replace(' ', '_', str_replace("'\\''", "'", trim(trim($m[1]), "'")));
             }
             if (preg_match('/JSON_DEFINITION\s*([^<]*?)</', $cmd, $m) && !empty(trim($m[1]))) {
                 $board .= '.json';

@@ -18,6 +18,7 @@ declare(strict_types=1);
 namespace App\Firmware;
 
 use function dirname;
+use function escapeshellarg;
 use function str_starts_with;
 
 use const ARDUINO_DATA_DIR;
@@ -93,9 +94,9 @@ EXIT_CODE=$?
 echo xxxxxxxxxxxxxxxxxx
 echo OUTPUT {$this->output}
 echo BOARD {$this->board}
-echo BOARD_NAME {$this->boardName}
-echo TEMPLATE_JSON {$this->jsonBoard}
-echo JSON_DEFINITION {$this->jsonDefinition}
+echo BOARD_NAME " . ShellWord::quote($this->boardName) . "
+echo TEMPLATE_JSON " . ShellWord::quote($this->jsonBoard) . "
+echo JSON_DEFINITION " . ShellWord::quote($this->jsonDefinition) . "
 echo OPTIONS {$this->flags}
 if [ \${EXIT_CODE} -ne 0 ]
 then
@@ -111,9 +112,9 @@ then
 		cat error.log
 		echo xxxxxxxxxxxxxxxxxx >> error.log
 		echo BOARD {$this->board} >> error.log
-		echo BOARD_NAME {$this->boardName} >> error.log
-		echo TEMPLATE_JSON {$this->jsonBoard} >> error.log
-		echo JSON_DEFINITION {$this->jsonDefinition} >> error.log
+		echo BOARD_NAME " . ShellWord::quote($this->boardName) . " >> error.log
+		echo TEMPLATE_JSON " . ShellWord::quote($this->jsonBoard) . " >> error.log
+		echo JSON_DEFINITION " . ShellWord::quote($this->jsonDefinition) . " >> error.log
 		echo OPTIONS {$this->flags} | fold -s -w160 >> error.log
 		mv error.log {$this->output}/
 	fi
@@ -147,7 +148,7 @@ else
         if ($this->jsonDefinition) {
             $cmd .= "	echo '' >> status.log
 	    echo 'JSON definition:' >> status.log
-	    echo '{$this->jsonDefinition}' >> status.log
+	    echo " . escapeshellarg($this->jsonDefinition) . " >> status.log
 ";
         }
         $cmd .= "	mv status.log {$this->output}/
