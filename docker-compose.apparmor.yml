@@ -1,0 +1,7 @@
+# Profil AppArmor ggb-web dla kontenera web (deploy/apparmor/ggb-web). Włączenie w .env:
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.apparmor.yml
+# Profil musi być wczytany na hoście, inaczej kontener nie wystartuje.
+services:
+  web:
+    security_opt:
+      - apparmor=ggb-web
