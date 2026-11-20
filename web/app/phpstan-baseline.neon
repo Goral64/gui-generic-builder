@@ -1585,12 +1585,6 @@ parameters:
 			path: src/arduino_cli/Build.php
 
 		-
-			message: '#^Parameter \#3 \$subject of function str_replace expects array\<string\>\|string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/arduino_cli/Build.php
-
-		-
 			message: '#^Property arduino_cli\\Build\:\:\$board \(string\) does not accept mixed\.$#'
 			identifier: assign.propertyType
 			count: 3

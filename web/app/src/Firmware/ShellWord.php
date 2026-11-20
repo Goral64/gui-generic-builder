@@ -18,6 +18,7 @@ namespace App\Firmware;
 use function escapeshellarg;
 use function in_array;
 use function preg_match;
+use function strtr;
 
 final class ShellWord
 {
@@ -34,5 +35,15 @@ final class ShellWord
         }
 
         return escapeshellarg($text);
+    }
+
+    /**
+     * Definicja JSON w fladze -DTEMPLATE_JSON: apostrof, $ i ` jako ósemkowe kody napisu C. Flaga jest w skrypcie
+     * w podwójnym cudzysłowie (bash wykonałby $( ) i ` `), w niej w pojedynczym (arduino-cli i shlex PlatformIO
+     * dzielą po nim argumenty). Kompilator zamienia kody z powrotem — firmware dostaje ten sam JSON.
+     */
+    public static function defineText(string $text): string
+    {
+        return strtr($text, ["'" => '\\047', '$' => '\\044', '`' => '\\140']);
     }
 }
