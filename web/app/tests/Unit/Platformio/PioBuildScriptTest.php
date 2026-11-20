@@ -104,6 +104,18 @@ final class PioBuildScriptTest extends TestCase
         self::assertStringNotContainsString("\nrm -rf /app_data/bv/gv/en/hash\n", $this->script()->render());
     }
 
+    public function testNazwaPlytkiZNawiasamiNiePsujeSkladni(): void
+    {
+        $file = tempnam(sys_get_temp_dir(), 'pio');
+        file_put_contents($file, $this->script(
+            jsonDefinition: '{"NAME":"Sonoff Dual R3 (v2) $(touch /tmp/x) it\'s","GPIO":[0,1]}',
+            boardName: 'Sonoff Dual R3 (v2)',
+        )->render());
+        exec('bash -n ' . escapeshellarg($file) . ' 2>&1', $output, $code);
+        unlink($file);
+        self::assertSame(0, $code, implode("\n", $output));
+    }
+
     public function testDefinicjaJson(): void
     {
         self::assertStringContainsString("echo '{\"NAME\":\"Test\"}' >> status.log", $this->script(jsonDefinition: '{"NAME":"Test"}')->render());
@@ -118,6 +130,7 @@ final class PioBuildScriptTest extends TestCase
         string $flashSize = '',
         string $bootloaderOffset = '',
         string $jobs = '',
+        string $boardName = 'ESP32',
     ): PioBuildScript {
         return new PioBuildScript(
             script: '/app_data/bv_gv_en_hash.sh',
@@ -135,7 +148,7 @@ final class PioBuildScriptTest extends TestCase
             optionsHash: 'hash',
             builderHost: $host,
             board: 'esp32:esp32:d32:PartitionScheme=min_spiffs',
-            boardName: 'ESP32',
+            boardName: $boardName,
             jsonBoard: '',
             jsonDefinition: $jsonDefinition,
             guid: '0123abcd-0000-0000-0000-000000000000',

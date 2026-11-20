@@ -64,6 +64,24 @@ final class ArduinoBuildScriptTest extends TestCase
 
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
+    public function testNazwaPlytkiZNawiasamiNiePsujeSkladni(): void
+    {
+        $this->defineLegacyConstants();
+        $script = $this->script(
+            jsonDefinition: '{"NAME":"Sonoff TX T3 (3 channels) $(touch /tmp/x) it\'s","GPIO":[17,255]}',
+            boardName: 'Sonoff TX T3 (3 channels)',
+        )->render();
+
+        self::assertStringContainsString("echo BOARD_NAME 'Sonoff TX T3 (3 channels)'\n", $script);
+        $file = tempnam(sys_get_temp_dir(), 'ardu');
+        file_put_contents($file, $script);
+        exec('bash -n ' . escapeshellarg($file) . ' 2>&1', $output, $code);
+        unlink($file);
+        self::assertSame(0, $code, implode("\n", $output));
+    }
+
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
     public function testBezBibliotekNieMaOpcjiLibrary(): void
     {
         $this->defineLegacyConstants();
@@ -71,7 +89,12 @@ final class ArduinoBuildScriptTest extends TestCase
         self::assertStringNotContainsString('--library ', $this->script(libraries: '')->render());
     }
 
-    private function script(bool $testMode = false, string $jsonDefinition = '""', string $libraries = '${ZRODLA}/lib/SuplaDevice'): ArduinoBuildScript
+    private function script(
+        bool $testMode = false,
+        string $jsonDefinition = '""',
+        string $libraries = '${ZRODLA}/lib/SuplaDevice',
+        string $boardName = 'Gosund',
+    ): ArduinoBuildScript
     {
         $arguments = [
             'script' => '/app_data/' . self::HASH . '.sh',
@@ -87,7 +110,7 @@ final class ArduinoBuildScriptTest extends TestCase
             'properties' => ' --build-property "build.extra_flags=-DESP8266"',
             'flags' => ' -DSUPLA_RELAY',
             'board' => 'esp8266:esp8266:generic:eesz=1M64,xtal=160',
-            'boardName' => 'Gosund',
+            'boardName' => $boardName,
             'jsonBoard' => '',
             'jsonDefinition' => $jsonDefinition,
             'guid' => 'bdc3f884-fcd5-8395-67b4-65727f51eecb',

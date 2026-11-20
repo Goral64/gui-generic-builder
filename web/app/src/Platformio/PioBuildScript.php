@@ -17,6 +17,7 @@
 namespace App\Platformio;
 
 use App\Firmware\PartitionTable;
+use App\Firmware\ShellWord;
 
 use function dirname;
 use function escapeshellarg;
@@ -104,9 +105,9 @@ EXIT_CODE=$?
 echo xxxxxxxxxxxxxxxxxx
 echo OUTPUT {$output}
 echo BOARD {$this->board}
-echo BOARD_NAME {$this->boardName}
-echo TEMPLATE_JSON {$this->jsonBoard}
-echo JSON_DEFINITION {$this->jsonDefinition}
+echo BOARD_NAME " . ShellWord::quote($this->boardName) . "
+echo TEMPLATE_JSON " . ShellWord::quote($this->jsonBoard) . "
+echo JSON_DEFINITION " . ShellWord::quote($this->jsonDefinition) . "
 echo OPTIONS {$this->flags}
 if [ \${EXIT_CODE} -ne 0 ]
 then
@@ -119,9 +120,9 @@ then
 	cat error.log
 	echo xxxxxxxxxxxxxxxxxx >> error.log
 	echo BOARD {$this->board} >> error.log
-	echo BOARD_NAME {$this->boardName} >> error.log
-	echo TEMPLATE_JSON {$this->jsonBoard} >> error.log
-	echo JSON_DEFINITION {$this->jsonDefinition} >> error.log
+	echo BOARD_NAME " . ShellWord::quote($this->boardName) . " >> error.log
+	echo TEMPLATE_JSON " . ShellWord::quote($this->jsonBoard) . " >> error.log
+	echo JSON_DEFINITION " . ShellWord::quote($this->jsonDefinition) . " >> error.log
 	echo OPTIONS {$this->flags} | fold -s -w160 >> error.log
 	mv error.log {$output}/
 else
@@ -142,7 +143,7 @@ else
         if ($this->jsonDefinition !== '') {
             $cmd .= "	echo '' >> status.log
 	echo 'JSON definition:' >> status.log
-	echo '{$this->jsonDefinition}' >> status.log
+	echo " . escapeshellarg($this->jsonDefinition) . " >> status.log
 ";
         }
         $cmd .= "	mv status.log {$output}/
