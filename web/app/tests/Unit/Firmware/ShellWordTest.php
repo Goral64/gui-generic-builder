@@ -43,4 +43,21 @@ final class ShellWordTest extends TestCase
         self::assertSame(0, $code, implode("\n", $output));
         self::assertSame([$text], $output);
     }
+
+    public function testDefinicjaWFladzeKodyOsemkowe(): void
+    {
+        self::assertSame('{"NAME":"Sonoff TX T3 (3 channels)"}', ShellWord::defineText('{"NAME":"Sonoff TX T3 (3 channels)"}'));
+        self::assertSame('{"NAME":"it\\047s \\044(id) \\140id\\140"}', ShellWord::defineText('{"NAME":"it\'s $(id) `id`"}'));
+    }
+
+    public function testDefinicjaWFladzeNieWykonujeSieWBashu(): void
+    {
+        // Flaga jak w Build::prepareOptions(), w podwójnym cudzysłowie jak --build-property w skrypcie
+        $json = ShellWord::defineText('{"NAME":"it\'s $(echo X) `echo Y`"}');
+        $flag = "'-DTEMPLATE_JSON=\\\"" . str_replace('"', '\\\\\"', $json) . "\\\"'";
+        exec('bash -c ' . escapeshellarg('printf "%s" "' . $flag . '"') . ' 2>&1', $output, $code);
+
+        self::assertSame(0, $code, implode("\n", $output));
+        self::assertSame(["'-DTEMPLATE_JSON=\"{\\\"NAME\\\":\\\"it\\047s \\044(echo X) \\140echo Y\\140\\\"}\"'"], $output);
+    }
 }

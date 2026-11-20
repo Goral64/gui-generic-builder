@@ -12,6 +12,7 @@ use App\Firmware\OrderVersions;
 use App\Firmware\CPU;
 use App\Firmware\Guid;
 use App\Firmware\Hash;
+use App\Firmware\ShellWord;
 use App\Firmware\Soc;
 
 use App\Monitoring\BuildSource;
@@ -374,7 +375,7 @@ class Build
                 $jsonDefinition = json_decode($this->jsonDefinition);
                 $jsonDefinition = JsonBoard::translateFromOld2New($jsonDefinition);
                 $this->boardName = $jsonDefinition->NAME;
-                $this->flags .= " '-DTEMPLATE_JSON=\\\"" . str_replace('"', '\\\\\"', $this->jsonDefinition) . "\\\"'";
+                $this->flags .= " '-DTEMPLATE_JSON=\\\"" . str_replace('"', '\\\\\"', ShellWord::defineText($this->jsonDefinition)) . "\\\"'";
                 $this->board = (new JsonBoard())->getBoardForBuild($this->board);
                 $this->options[] = 'TEMPLATE_BOARD_JSON';
             }
@@ -387,7 +388,7 @@ class Build
                     $this->flags .= " '-DTEMPLATE_JSON=\\\"" . str_replace(
                             '"',
                             '\\\\\"',
-                            json_encode($jsonDefinition)
+                            ShellWord::defineText((string) json_encode($jsonDefinition))
                         ) . "\\\"'";
                     $cpu = (new JsonBoard())->getCpuByGpio($jsonDefinition->GPIO);
                     $this->board = (new JsonBoard())->translateBoard($cpu);
