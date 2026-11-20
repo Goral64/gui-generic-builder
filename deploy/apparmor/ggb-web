@@ -39,7 +39,8 @@ profile ggb-web flags=(attach_disconnected,mediate_deleted,complain) {
   signal (receive) peer=unconfined,
   signal (send,receive) peer=ggb-web,
 
-  # Programy: start kontenera (sh, composer install, mkdir, chmod), Apache, PHP, git
+  # Programy: start kontenera (sh, composer install, mkdir, chmod), Apache, PHP, git; stty — szerokość terminala w poleceniach
+  # konsoli (docker exec z deploy.sh)
   /usr/local/bin/docker-php-entrypoint rix,
   /usr/local/bin/apache2-foreground rix,
   /usr/local/bin/php rix,
@@ -48,7 +49,7 @@ profile ggb-web flags=(attach_disconnected,mediate_deleted,complain) {
   /usr/bin/git rix,
   /usr/lib/git-core/** rix,
   /{usr/,}bin/{sh,dash,bash} rix,
-  /{usr/,}bin/{mkdir,chmod,rm,cat,ls,id,uname,env,dirname,basename,readlink,grep,sed,cut,tr,head,tail,sort,wc} rix,
+  /{usr/,}bin/{mkdir,chmod,rm,cat,ls,id,uname,env,dirname,basename,readlink,grep,sed,cut,tr,head,tail,sort,wc,stty} rix,
 
   # System: odczyt, biblioteki
   /etc/** r,
