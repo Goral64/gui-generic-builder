@@ -60,6 +60,7 @@ class StatusController extends AbstractController
         return $this->render('panel/status.html.twig', [
             'versions' => $this->modeVersions->overview(),
             'espWebTools' => $this->espWebTools->details(),
+            'phpVersion' => \PHP_VERSION,
             'cores' => $this->coreInstaller->overview(),
             'problems' => $this->settings->problems(),
             'databaseAvailable' => $this->settings->isDatabaseAvailable(),
