@@ -101,14 +101,16 @@ function readKeyValue(bytes) {
     return out;
 }
 
-function channelEntries(cfgBlob, max) {
+/** Wpisy kanałów z bloba ConfigData: 5 B (flagi w typie) albo 6 B (osobny bajt flag, od NX26.11.19.2). */
+function channelEntries(cfgBlob, max, size = 5) {
     const count = cfgBlob[0];
     return Array.from({ length: count }, (_, i) => {
-        const at = 1 + i * 5;
-        return {
+        const at = 1 + i * size;
+        const item = {
             gpio: cfgBlob[at] > 127 ? cfgBlob[at] - 256 : cfgBlob[at],
             type: cfgBlob[at + 1], group: cfgBlob[at + 2], buttonType: cfgBlob[at + 3], number: cfgBlob[at + 4],
         };
+        return size === 6 ? { ...item, flags: cfgBlob[at + 5] } : item;
     }).concat(count > max ? assert.fail('za dużo pozycji') : []);
 }
 
@@ -156,15 +158,71 @@ test('numer w wierszu GPIO nigdy nie jest 0 — formularz nowego GUI-Generic ma 
     assert.deepEqual(plan.entries.map((item) => [item.gpio, item.group]), [[27, 1], [26, 2], [4, 1], [21, 1], [2, 1]]);
 });
 
-test('odczyt analogowy — uwaga o ręcznym ustawieniu, numeracja kanałów zachowana', () => {
-    const dat = makeDat('esp32', { MAX_ANALOG_READING: '1', MAX_RELAY: '1' }, {
+test('odczyt analogowy — wpis ADC z numerem wejścia i kanałem GG, uwaga o kalibracji i o pinie spoza ADC1', () => {
+    const dat = makeDat('esp32', { MAX_ANALOG_READING: '2', MAX_RELAY: '1' }, {
         12: { nr: 0, fn: F.RELAY },
         35: { nr: 0, fn: F.ANALOG_READING },
+        25: { nr: 1, fn: F.ANALOG_READING },
     });
+    const { plan, tar } = convert(dat);
+    assert.deepEqual(plan.channels.map((c) => [c.number, c.transferred]), [[0, true], [1, true], [2, true]]);
+    const entries = channelEntries(readTar(tar).get('supla/cfg'), 32);
+    assert.deepEqual(entries.filter((e) => e.type === SDG.ADC).map((e) => [e.gpio, e.group, e.number]),
+        [[35, 1, 1], [25, 2, 2]]);
+    assert.ok(plan.warnings.some((w) => w.includes('Pomiar analogowy') && w.includes('kalibracji')));
+    assert.ok(plan.warnings.some((w) => w.includes('GPIO25') && w.includes('ADC1')));
+    assert.ok(!plan.warnings.some((w) => w.includes('GPIO35') && w.includes('ADC1')));
+});
+
+test('odczyt analogowy na ESP8266 — A0 (GPIO17)', () => {
+    const dat = makeDat('esp8266', { MAX_ANALOG_READING: '1' }, { 17: { nr: 0, fn: F.ANALOG_READING } });
     const { plan } = convert(dat);
-    assert.ok(plan.warnings.some((w) => w.includes('Pomiar analogowy')));
-    assert.ok(!plan.warnings.some((w) => w.includes('Odczyt analogowy 1 — nowy')));
-    assert.deepEqual(plan.channels.map((c) => c.transferred), [true, false]);
+    assert.deepEqual(plan.entries.map((e) => [e.gpio, e.type, e.group, e.number]), [[17, SDG.ADC, 1, 0]]);
+    assert.ok(!plan.warnings.some((w) => w.includes('ADC1')));
+});
+
+test('licznik impulsów — wpis 6-bajtowy z flagami (zbocze, podciąganie), stare flagi przeniesione do bajtu flag', () => {
+    const dat = makeDat('esp8266', { MAX_RELAY: '1', MAX_IMPULSE_COUNTER: '3', IMPULSE_COUNTER_DEBOUNCE_TIMEOUT: '50' }, {
+        12: { nr: 0, fn: F.RELAY, level: 1 },
+        4: { nr: 0, fn: F.IMPULSE_COUNTER, level: 1, memory: 1 },
+        5: { nr: 1, fn: F.IMPULSE_COUNTER, level: 0, memory: 0 },
+        17: { nr: 2, fn: F.IMPULSE_COUNTER },
+        13: { nr: 1, fn: F.LED },
+    });
+    const { plan, tar } = convert(dat);
+    assert.deepEqual(plan.channels.map((c) => [c.number, c.transferred]), [[0, true], [1, true], [2, true], [3, false]]);
+    const blob = readTar(tar).get('supla/cfg');
+    assert.equal(blob.length, 1 + 16 * 6 + 1 + 8 * 4);
+    const entries = channelEntries(blob, 16, 6);
+    assert.deepEqual(entries.map((e) => [e.gpio, e.type, e.number, e.flags]), [
+        [12, SDG.RELAY, 0, 1],
+        [4, SDG.IMPULSE_COUNTER, 1, 1],
+        [5, SDG.IMPULSE_COUNTER, 2, 2],
+    ]);
+    assert.ok(plan.warnings.some((w) => w.includes('Licznik impulsów') && w.includes('NX26.11.25.2')));
+    assert.ok(plan.warnings.some((w) => w.includes('GPIO17') && w.includes('GPIO0–16')));
+    assert.ok(plan.warnings.some((w) => w.includes('50 ms')));
+    assert.ok(plan.warnings.some((w) => w.includes('GPIO13') && w.includes('dioda')));
+    assert.ok(!plan.warnings.some((w) => w.includes('nie obsługuje')));
+});
+
+test('bez licznika impulsów — wpis 5-bajtowy jak dotąd (zgodny ze starszym firmware)', () => {
+    const dat = makeDat('esp8266', { MAX_RELAY: '1' }, { 12: { nr: 0, fn: F.RELAY, level: 1 } });
+    const blob = readTar(convert(dat).tar).get('supla/cfg');
+    assert.equal(blob.length, 1 + 16 * 5 + 1 + 8 * 4);
+    assert.equal(channelEntries(blob, 16)[0].type, SDG.RELAY | SDG.FLAG_INVERTED);
+});
+
+test('termopara MAX6675 — wpisy SPI SCK / MISO i CS z kanałem GG; MAX31855 na tych samych pinach zostaje luką', () => {
+    const gpio = { 12: { nr: 0, fn: F.CLK }, 13: { nr: 0, fn: F.CS }, 15: { nr: 0, fn: F.MISO } };
+    const { plan } = convert(makeDat('esp8266', { ACTIVE_SENSOR: ',,,1' }, gpio));
+    assert.deepEqual(plan.entries.map((e) => [e.gpio, e.type, e.group, e.number]), [
+        [12, SDG.SPI_SCK, 1, 255], [15, SDG.SPI_MISO, 1, 255], [13, SDG.MAX6675_CS, 1, 0],
+    ]);
+    assert.ok(plan.warnings.some((w) => w.includes('Termopary MAX6675')));
+    const both = convert(makeDat('esp8266', { ACTIVE_SENSOR: ',,,1,,,,,,,1' }, gpio)).plan;
+    assert.deepEqual(both.channels.map((c) => [c.number, c.transferred]), [[0, true], [1, false]]);
+    assert.ok(both.warnings.some((w) => w.includes('MAX31855') && w.includes('nie obsługuje')));
 });
 
 test('ADE7953 — uwaga o ręcznym ustawieniu zamiast braku obsługi', () => {

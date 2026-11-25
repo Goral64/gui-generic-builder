@@ -14,12 +14,14 @@ const { TEXTS } = await import(`./gg-sdg-converter-texts.js${new URL(import.meta
  * wyniku konwersji. SDG_MIN_VERSION: najstarszy firmware nowego GUI-Generic (BUILD_VERSION), który wczytuje wynik
  * zgodnie z opisem (polaryzacja przekaźników rolet od NEW26.10.06.4, 6 czujników direct links na ESP32 od NEW26.10.07.3,
  * stan przekaźnika po restarcie od NEW26.10.10.1, przekaźniki wirtualne od NEW26.10.10.2,
- * AHT10 od NEW26.10.11.3, wysokość BME280 od NEW26.10.11, HC-SR04 od NEW26.10.12, I2C z grupą magistrali od NEW26.10.12.1); SDG_SOURCE: commit krycha88/SuplaDeviceGUI,
- * z którym sprawdzono formaty (typy kanałów, ConfigData, OledConfigBlob, Backup / Restore).
+ * AHT10 od NEW26.10.11.3, wysokość BME280 od NEW26.10.11, HC-SR04 od NEW26.10.12, I2C z grupą magistrali od NEW26.10.12.1).
+ * Funkcje z opcji dodanych później mają minimalną wersję w uwadze (termopary NX26.10.27.1, licznik impulsów
+ * NX26.11.25.2). SDG_SOURCE: commit krycha88/GUI-Generic-NX, z którym sprawdzono formaty (typy kanałów, ConfigData,
+ * OledConfigBlob, Backup / Restore).
  */
-export const CONVERTER_VERSION = '26.10.31.1';
+export const CONVERTER_VERSION = '26.11.25';
 export const SDG_MIN_VERSION = 'NEW26.10.12.1';
-export const SDG_SOURCE = '92b7065';
+export const SDG_SOURCE = '532aa2e';
 
 let language = 'pl';
 
@@ -375,9 +377,18 @@ function credentialsLookValid(cfg) {
 export const SDG = {
     RELAY: 1, BUTTON: 2, LED: 3, ROLLER_SHUTTER_MOTOR_UP: 4, ROLLER_SHUTTER_MOTOR_DOWN: 5, DS18X20: 8, DHT22: 9,
     I2C_SCL: 11, I2C_SDA: 12, PZEM_TX: 21, PZEM_RX: 22, POWER_CF: 23, POWER_CF1: 24, POWER_SEL: 25, CSE7766_RX: 27,
-    BINARY_SENSOR: 28, STATUS_LED: 32, ULTRASONIC_TRIG: 41, ULTRASONIC_ECHO: 42,
+    BINARY_SENSOR: 28, STATUS_LED: 32, ULTRASONIC_TRIG: 41, ULTRASONIC_ECHO: 42, SPI_SCK: 44, ADC: 49, SPI_MISO: 52,
+    MAX6675_CS: 56, MAX31855_CS: 57, IMPULSE_COUNTER: 67,
     FLAG_INVERTED: 0x40, FLAG_NO_PULLUP: 0x80,
 };
+/**
+ * Flagi w osobnym bajcie wpisu kanału (nowy GUI-Generic od NX26.11.19.2, ChannelConfig::flags). Starszy, 5-bajtowy
+ * wpis trzyma flagi w bitach 0x40 / 0x80 typu i nowa wersja nadal go wczytuje, ale nie zmieści w nim typu ≥ 0x40.
+ */
+const CHANNEL_FLAG = { INVERTED: 1, NO_PULLUP: 2 };
+/** Typy od 0xE0 w starym wpisie nie mają flag (src/src/device/storage.cpp, migracja konfiguracji). */
+const CHANNEL_EXTENDED_TYPE_MIN = 0xE0;
+const CHANNEL_TYPE_MASK = 0x3F;
 /** Numer kanału wpisu bez kanału Supla (tak zapisuje go nowy GUI-Generic) — 0 zajmowałby kanał 0. */
 const NO_CHANNEL = 0xff;
 /** Magistrala I2C wpisów SDA / SCL — nowy GUI-Generic od NEW26.10.12.1 uruchamia I2C tylko z grupy 1 (pierwsza magistrala). */
@@ -440,6 +451,13 @@ const ULTRASONIC_DEFAULT = { minDistance: 200, maxDistance: 40000, intervalMs: 1
 const MAX_CONTROL_GROUPS = 32;
 /** Numer w wierszu GPIO: formularz nowego GUI-Generic ma w każdym wierszu pole z min=1 (także ukryte), więc 0 blokuje zapis. */
 const DEFAULT_GROUP = 1;
+/** Klasyczny ESP32: nowy GUI-Generic przyjmuje ADC tylko na ADC1 (GPIO32–39). */
+const ESP32_ADC1_FIRST = 32;
+const ESP32_ADC1_LAST = 39;
+/** Nowy GUI-Generic na ESP8266 przyjmuje licznik impulsów tylko na GPIO0–16 (isImpulseCounterGpio). */
+const ESP8266_IMPULSE_COUNTER_MAX_GPIO = 16;
+/** Domyślny czas debounce licznika impulsów w supla-device i w GG (ms); nowy GUI-Generic go nie zmienia. */
+const IMPULSE_COUNTER_DEBOUNCE_MS = 10;
 /** MULTI_DS_MAX_DEVICES_COUNT z supla-device. */
 const SDG_MAX_DS_SENSORS = 10;
 
@@ -481,8 +499,9 @@ export function planChannels(cfg, options = {}) {
         return channel;
     };
     const warn = (text) => plan.warnings.push(text);
-    const entry = (gpio, type, group = DEFAULT_GROUP, buttonType = 0, number = NO_CHANNEL) => {
-        plan.entries.push({ gpio, type, group, buttonType, number });
+    const entry = (gpio, type, group = DEFAULT_GROUP, buttonType = 0, number = NO_CHANNEL, flags = undefined) => {
+        plan.entries.push(flags === undefined ? { gpio, type, group, buttonType, number }
+            : { gpio, type, group, buttonType, number, flags });
     };
     const atActive = new Set();
     const pendingButtons = [];
@@ -718,18 +737,49 @@ export function planChannels(cfg, options = {}) {
         ultrasonicChannel = addChannel('HC-SR04', false, { kind: 'us' });
         plan.ultrasonic = { trig: pinTrig, echo: pinEcho, depth: cfg.int('HC_SR04_MAX_SENSOR_READ') };
     }
-    unsupported(spi && cfg.elementInt('ACTIVE_SENSOR', SENSOR.MAX6675) !== 0, 'MAX6675');
-    unsupported(spi && cfg.elementInt('ACTIVE_SENSOR', SENSOR.MAX31855) !== 0, 'MAX31855');
+    // Termopary: CLK i MISO wspólne (grupa 1), kanał na wpisie CS. GG tworzył oba czujniki na tych samych pinach,
+    // nowy GUI-Generic ma jeden czujnik na pin CS — drugi nie jest przenoszony.
+    let thermocouple = false;
+    for (const [sensor, label, type] of [[SENSOR.MAX6675, 'MAX6675', SDG.MAX6675_CS],
+        [SENSOR.MAX31855, 'MAX31855', SDG.MAX31855_CS]]) {
+        if (!spi || cfg.elementInt('ACTIVE_SENSOR', sensor) === 0) {
+            continue;
+        }
+        const pins = [F.CLK, F.CS, F.MISO].map((fn) => cfg.getGpio(0, fn));
+        if (thermocouple || !pins.every(isPhysical)) {
+            unsupported(true, label);
+            continue;
+        }
+        const channel = addChannel(`${label} (GPIO${pins[1]})`, true, { kind: 'temp' });
+        entry(pins[0], SDG.SPI_SCK);
+        entry(pins[2], SDG.SPI_MISO);
+        entry(pins[1], type, DEFAULT_GROUP, 0, channel.number);
+        warn(T('thermocoupleWarn', { label }));
+        thermocouple = true;
+    }
     if (cfg.elementInt('ACTIVE_SENSOR_2', SENSOR2.CC1101) !== 0) {
         plan.uncertain.push(T('cc1101Uncertain'));
         warn(T('notSupported', { label: 'CC1101 (wM-Bus)' }));
     }
     unsupported(has(F.NTC_10K), 'NTC 10K');
     unsupported(has(F.MPX_5XXX), 'MPX5XXX', 2);
+    // Odczyt analogowy: w nowym GUI-Generic numer w wierszu GPIO to numer wejścia ADC (adcCfg1); kalibracja GG
+    // (min / max) była w pamięci stanu, nie w pliku .dat
     for (let nr = 0; nr < cfg.int('MAX_ANALOG_READING'); nr++) {
-        if (cfg.getGpio(nr, F.ANALOG_READING) !== OFF) {
-            addChannel(T('analogReading', { nr: nr + 1 }), false, { kind: 'other' });
-            warn(T('analogReadingWarn', { nr: nr + 1 }));
+        const gpio = cfg.getGpio(nr, F.ANALOG_READING);
+        if (gpio === OFF) {
+            continue;
+        }
+        const channel = addChannel(`${T('analogReading', { nr: nr + 1 })} (GPIO${gpio})`, isPhysical(gpio),
+            { kind: 'adc' });
+        if (!channel.transferred) {
+            warn(T('notSupported', { label: channel.label }));
+            continue;
+        }
+        entry(gpio, SDG.ADC, nr + 1, 0, channel.number);
+        warn(T('analogReadingWarn', { nr: nr + 1 }));
+        if (cfg.variant.arch === 'esp32' && (gpio < ESP32_ADC1_FIRST || gpio > ESP32_ADC1_LAST)) {
+            warn(T('analogReadingAdc1', { nr: nr + 1, gpio }));
         }
     }
     unsupported(has(F.VINDRIKTNING_IKEA), 'IKEA Vindriktning');
@@ -745,8 +795,35 @@ export function planChannels(cfg, options = {}) {
             plan.uncertain.push(T('rgbwUncertain', { nr: nr + 1 }));
         }
     }
+    // Liczniki impulsów: zbocze narastające (GG LEVEL) = flaga odwrócenia, podciąganie GG trzymał w polu MEMORY
+    let impulseCounters = 0;
     for (let nr = 0; nr < cfg.int('MAX_IMPULSE_COUNTER'); nr++) {
-        unsupported(cfg.getGpio(nr, F.IMPULSE_COUNTER) !== OFF, T('impulseCounter', { nr: nr + 1 }));
+        const gpio = cfg.getGpio(nr, F.IMPULSE_COUNTER);
+        if (gpio === OFF) {
+            continue;
+        }
+        const label = T('impulseCounter', { nr: nr + 1 });
+        const valid = isPhysical(gpio) && (cfg.variant.arch !== 'esp8266' || gpio <= ESP8266_IMPULSE_COUNTER_MAX_GPIO);
+        const channel = addChannel(`${label} (GPIO${gpio})`, valid, { kind: 'ic' });
+        if (!valid) {
+            warn(T('impulseCounterGpio', { label, gpio }));
+            continue;
+        }
+        const flags = (cfg.gpioElement(gpio, E.LEVEL) ? CHANNEL_FLAG.INVERTED : 0)
+            | (cfg.gpioElement(gpio, E.MEMORY) ? 0 : CHANNEL_FLAG.NO_PULLUP);
+        entry(gpio, SDG.IMPULSE_COUNTER, DEFAULT_GROUP, 0, channel.number, flags);
+        impulseCounters++;
+        const pinLed = cfg.getGpio(nr, F.LED);
+        if (isPhysical(pinLed) && !plan.entries.some((item) => item.gpio === pinLed)) {
+            warn(T('impulseCounterLed', { label, gpio: pinLed }));
+        }
+    }
+    if (impulseCounters > 0) {
+        warn(T('impulseCounterWarn'));
+        const debounce = cfg.value('IMPULSE_COUNTER_DEBOUNCE_TIMEOUT');
+        if (debounce !== '' && toInt(debounce) !== IMPULSE_COUNTER_DEBOUNCE_MS) {
+            warn(T('impulseCounterDebounce', { ms: toInt(debounce), sdg: IMPULSE_COUNTER_DEBOUNCE_MS }));
+        }
     }
     const pinCf = cfg.getGpio(0, F.CF);
     const pinCf1 = cfg.getGpio(0, F.CF1);
@@ -1168,25 +1245,40 @@ export function writeKeyValue(records) {
     return concat(blocks);
 }
 
-/** Blob ConfigData (src/src/device/device_config.h), packed. */
+/**
+ * Blob ConfigData (src/src/device/device_config.h), packed. Wpis 5-bajtowy (flagi w typie) czyta każda wersja nowego
+ * GUI-Generic; 6-bajtowy (osobny bajt flag, od NX26.11.19.2) tylko wtedy, gdy jakiś wpis go wymaga (pole flags).
+ */
 export function writeChannelConfig(plan, arch) {
     const limits = SDG_LIMITS[arch];
-    const out = new Uint8Array(1 + limits.channels * 5 + 1 + limits.i2c * 4);
+    const extended = plan.entries.some((item) => item.flags !== undefined);
+    const entrySize = extended ? 6 : 5;
+    const out = new Uint8Array(1 + limits.channels * entrySize + 1 + limits.i2c * 4);
     out[0] = plan.entries.length;
     for (let i = 0; i < limits.channels; i++) {
         const item = plan.entries[i];
-        const offset = 1 + i * 5;
+        const offset = 1 + i * entrySize;
         if (item) {
+            let type = item.type;
+            let flags = item.flags;
+            if (extended && flags === undefined) {
+                // Ta sama zamiana co przy wczytywaniu starego wpisu w nowym GUI-Generic
+                flags = type < CHANNEL_EXTENDED_TYPE_MIN ? type >> 6 : 0;
+                type = type < CHANNEL_EXTENDED_TYPE_MIN ? type & CHANNEL_TYPE_MASK : type;
+            }
             out[offset] = item.gpio & 0xff;
-            out[offset + 1] = item.type;
+            out[offset + 1] = type;
             out[offset + 2] = item.group;
             out[offset + 3] = item.buttonType;
             out[offset + 4] = item.number ?? NO_CHANNEL;
+            if (extended) {
+                out[offset + 5] = flags;
+            }
         } else {
             out[offset] = 0xff;
         }
     }
-    const i2cOffset = 1 + limits.channels * 5;
+    const i2cOffset = 1 + limits.channels * entrySize;
     out[i2cOffset] = plan.i2cSensors.length;
     plan.i2cSensors.forEach((sensor, i) => {
         const offset = i2cOffset + 1 + i * 4;
