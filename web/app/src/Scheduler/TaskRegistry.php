@@ -38,6 +38,8 @@ final class TaskRegistry
         'clean_converter_feedback' => ['app:maintenance:clean-converter-feedback'],
         // Braki tłumaczeń opisów opcji trybu głównego — e-mail do administratora tylko przy zmianie
         'check_option_translations' => ['app:translations:options', '--notify'],
+        // Obrazy bez nazwy i cache budowania ponad 10 GB — cały Docker hosta (zadanie włączać na jednym builderze)
+        'docker_prune' => ['app:maintenance:docker-prune'],
         // Tylko zlecenie — wdrożenie wykonuje deploy/auto-update.sh na hoście, wynik odbiera SchedulerTickHandler
         'builder_update' => ['app:builder:update-request'],
     ];

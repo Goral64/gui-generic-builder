@@ -50,6 +50,7 @@ final class ScheduleSettings implements SettingsSectionInterface
             'close_orphan_runs' => ['Zamykanie osieroconych wpisów historii kompilacji', '*/5 * * * *'],
             'clean_converter_feedback' => ['Usuwanie zgłoszeń konwertera starszych niż 180 dni', '45 2 * * *'],
             'check_option_translations' => ['Sprawdzanie tłumaczeń opisów opcji (języki inne niż pl i en)', '20 3 * * *'],
+            'docker_prune' => ['Porządki Dockera: obrazy bez nazwy, cache budowania obrazów ponad 10 GB (cały Docker serwera)', '30 4 * * 0'],
             'builder_update' => ['Aktualizacja buildera z GitHuba (wykonuje deploy/auto-update.sh z crona na hoście)', ''],
         ];
 
