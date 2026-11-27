@@ -38,6 +38,18 @@
         <note from="place">SUPLA_ADC.name</note>
         <note from="pl">Pomiar analogowy</note>
       </trans-unit>
+      <trans-unit id="82ec0af7d2b2">
+        <source>Shelly 2PM Gen3: I2C 0x38, SDA GPIO6, SCL GPIO7, RST GPIO0 and IRQ model 3 GPIO1. Two independent A/B channels report common voltage plus separate current, active power and energy. Calibration is available in I/O Parameters; energy counters are saved every 10 minutes.</source>
+        <target>Shelly 2PM Gen3: I2C 0x38, SDA GPIO6, SCL GPIO7, RST GPIO0 e IRQ model 3 GPIO1. Due canali A/B indipendenti riportano la tensione comune e, separatamente, corrente, potenza attiva ed energia. La calibrazione è disponibile in I/O Parameters; i contatori di energia vengono salvati ogni 10 minuti.</target>
+        <note from="place">SUPLA_ADE7953.desc</note>
+        <note from="pl">Shelly 2PM Gen3: I2C 0x38, SDA GPIO6, SCL GPIO7, RST GPIO0 i IRQ model 3 GPIO1. Dwa niezależne kanały A/B raportują wspólne napięcie oraz osobny prąd, moc czynną i energię. Kalibracja jest dostępna w I/O Parameters; liczniki energii są zapisywane co 10 minut.</note>
+      </trans-unit>
+      <trans-unit id="0db89c79536e">
+        <source>ADE7953 meter (inputs A/B)</source>
+        <target>Contatore ADE7953 (ingressi A/B)</target>
+        <note from="place">SUPLA_ADE7953.name</note>
+        <note from="pl">Licznik ADE7953 (tory A/B)</note>
+      </trans-unit>
       <trans-unit id="719d4347160a">
         <source>AHT10 I2C temperature and humidity sensor (address 0x38). Uses SuplaDevice and the Adafruit AHTX0 library. Assign I2C SDA and I2C SCL in GPIO Functions, enable AHT10 in I2C Sensors, save and restart. Creates one temperature and humidity channel.</source>
         <target>Sensore I2C di temperatura e umidità AHT10 (indirizzo 0x38). Usa SuplaDevice e la libreria Adafruit AHTX0. Assegna I2C SDA e I2C SCL in GPIO Functions, attiva AHT10 in I2C Sensors, salva e riavvia. Crea un canale di temperatura e umidità.</target>
@@ -158,6 +170,18 @@
         <note from="place">SUPLA_BUTTON.name</note>
         <note from="pl">Przyciski</note>
       </trans-unit>
+      <trans-unit id="291e91eaf11e">
+        <source>Calculates values from existing temperature and humidity channels; each enabled result creates a SUPLA temperature channel.</source>
+        <target>Calcola valori dai canali di temperatura e umidità esistenti; ogni risultato attivato crea un canale di temperatura SUPLA.</target>
+        <note from="place">SUPLA_CALCULATED_SENSORS.desc</note>
+        <note from="pl">Oblicza wartości z istniejących kanałów temperatury i wilgotności; każdy włączony wynik tworzy kanał temperatury SUPLA.</note>
+      </trans-unit>
+      <trans-unit id="ee7910b32256">
+        <source>Dew point and heat index</source>
+        <target>Punto di rugiada e indice di calore</target>
+        <note from="place">SUPLA_CALCULATED_SENSORS.name</note>
+        <note from="pl">Punkt rosy i indeks cieplny</note>
+      </trans-unit>
       <trans-unit id="0eac8644f01f">
         <source>ESP8266/ESP8285: select free GPIOs, e.g. RX GPIO12 and TX GPIO14. GPIO16 cannot be used for RX. Using GPIO1/3 disables Improv; active serial logging still reserves GPIO1. GUI uses scale 1 and chip power polarity.</source>
         <target>ESP8266/ESP8285: scegli GPIO liberi, ad es. RX GPIO12 e TX GPIO14. GPIO16 non può essere usato come RX. L'uso di GPIO1/3 disattiva Improv; il log seriale attivo riserva comunque GPIO1. La GUI usa scala 1 e la polarità di potenza del chip.</target>
@@ -181,11 +205,23 @@
         <note from="place">SUPLA_CSE7766.desc</note>
         <note from="pl">Ustawienia urządzenia-&gt;Inne. Umożliwia obsługę licznika energii CSE7766.</note>
       </trans-unit>
+      <trans-unit id="90f11d2185fe">
+        <source>Enables power and energy consumption monitoring.</source>
+        <target>Abilita la misura della potenza e del consumo di energia.</target>
+        <note from="place">SUPLA_CSE7766.desc</note>
+        <note from="pl">Włącza pomiar mocy i zużycia energii.</note>
+      </trans-unit>
       <trans-unit id="290610c55c7a">
         <source>Energy meter CSE7766</source>
         <target>Contatore di energia CSE7766</target>
         <note from="place">SUPLA_CSE7766.name</note>
         <note from="pl">Licznik energii CSE7766</note>
+      </trans-unit>
+      <trans-unit id="c8b783dde1dc">
+        <source>Energy meter CSE7766 / CSE7759B</source>
+        <target>Contatore di energia CSE7766 / CSE7759B</target>
+        <note from="place">SUPLA_CSE7766.name</note>
+        <note from="pl">Licznik energii CSE7766 / CSE7759B</note>
       </trans-unit>
       <trans-unit id="67e06e65ba36">
         <source>Device settings-&gt;1Wire. It enables the operation of DHT22 sensors.</source>
@@ -223,6 +259,18 @@
         <note from="place">SUPLA_DISABLE_LOGS.name</note>
         <note from="pl">Wyłączenie wszystkich logów</note>
       </trans-unit>
+      <trans-unit id="0fedb88d3f3e">
+        <source>Real-time clock at address 0x68 on I2C bus 1 (100 kHz). Assign I2C SDA and I2C SCL in GPIO Parameters. The battery-backed time is read at startup and updated by SUPLA time sync. Check its status in I2C Diagnostics.</source>
+        <target>Orologio in tempo reale all’indirizzo 0x68 sul bus I2C 1 (100 kHz). Assegna I2C SDA e I2C SCL in GPIO Parameters. L’ora mantenuta dalla batteria viene letta all’avvio e aggiornata dalla sincronizzazione dell’ora SUPLA. Lo stato si controlla in I2C Diagnostics.</target>
+        <note from="place">SUPLA_DS1307.desc</note>
+        <note from="pl">Zegar czasu rzeczywistego pod adresem 0x68 na magistrali I2C 1 (100 kHz). Przypisz I2C SDA i I2C SCL w GPIO Parameters. Czas z baterii jest odczytywany przy starcie, a synchronizacja SUPLA aktualizuje zegar. Stan sprawdzisz w I2C Diagnostics.</note>
+      </trans-unit>
+      <trans-unit id="45ca33c720aa">
+        <source>DS1307 — RTC clock</source>
+        <target>DS1307 — orologio RTC</target>
+        <note from="place">SUPLA_DS1307.name</note>
+        <note from="pl">DS1307 — zegar RTC</note>
+      </trans-unit>
       <trans-unit id="d4424fecb148">
         <source>Device settings-&gt;1Wire. It enables the support of DS18B20 sensors.</source>
         <target>Device settings-&gt;1Wire. Abilita il supporto dei sensori DS18B20.</target>
@@ -234,6 +282,12 @@
         <target>Sensore DS18B20</target>
         <note from="place">SUPLA_DS18B20.name</note>
         <note from="pl">Sensor DS18B20</note>
+      </trans-unit>
+      <trans-unit id="9d5b868299c9">
+        <source>Device settings -&gt; Other. Enables support for HLW8012 / BL0937 energy metering IC and compatible clones (BL0936, CSE7759).</source>
+        <target>Device settings -&gt; Other. Abilita il supporto dei chip di misura dell’energia HLW8012 / BL0937 e dei cloni compatibili (BL0936, CSE7759).</target>
+        <note from="place">SUPLA_HLW8012.desc</note>
+        <note from="pl">Ustawienia urządzenia -&gt; Inne. Włącza obsługę układów pomiaru energii HLW8012 / BL0937 oraz kompatybilnych klonów (BL0936, CSE7759).</note>
       </trans-unit>
       <trans-unit id="5887082f26e6">
         <source>Device settings -&gt; Other. Enables support for HLW8012 / BL0937 energy metering IC and compatible clones (BL0936, CSE7759, CSE7759B).</source>
@@ -294,6 +348,18 @@
         <target>Improv Serial (configurazione Wi-Fi)</target>
         <note from="place">SUPLA_IMPROV_SERIAL.name</note>
         <note from="pl">Improv Serial (provisioning Wi-Fi)</note>
+      </trans-unit>
+      <trans-unit id="ae461bd5967c">
+        <source>Assign a GPIO as Impulse counter. Each input creates a SUPLA channel. Set the signal edge and pull-up in I/O Parameters.</source>
+        <target>Assegna un GPIO come Impulse counter. Ogni ingresso crea un canale SUPLA. Imposta il fronte del segnale e il pull-up in I/O Parameters.</target>
+        <note from="place">SUPLA_IMPULSE_COUNTER.desc</note>
+        <note from="pl">Przypisz GPIO jako Licznik impulsów. Każde wejście tworzy kanał SUPLA, a zbocze i podciąganie ustawisz w Parametrach wejść/wyjść.</note>
+      </trans-unit>
+      <trans-unit id="5e54586c6aee">
+        <source>Impulse counter</source>
+        <target>Contatore di impulsi</target>
+        <note from="place">SUPLA_IMPULSE_COUNTER.name</note>
+        <note from="pl">Licznik impulsów</note>
       </trans-unit>
       <trans-unit id="d980fa7bcc39">
         <source>&lt;p&gt;Connect VCC to 3.3 V, GND to ESP ground, and SDA/SCL to GPIOs assigned as I2C SDA/SCL. Enable INA219 in &lt;strong&gt;I2C Sensors&lt;/strong&gt;, save and restart.&lt;/p&gt;&lt;p&gt;Connect supply positive to VIN+ and load positive to VIN-, with a common ground. Defaults: &lt;code&gt;0x40&lt;/code&gt;, R100 &lt;code&gt;0.1 Ω&lt;/code&gt; shunt, &lt;code&gt;32V_2A&lt;/code&gt; calibration and one-second readings. The calibration name is not a 32 V input rating. Voltage is measured at VIN-; power is voltage times current.&lt;/p&gt;&lt;p&gt;Current is absolute; signed power and separate forward/reverse energy counters indicate direction. State is saved every 10 minutes; sudden power loss may lose unsaved increments. I2C failures pause integration. Remote counter reset is supported.&lt;/p&gt;</source>
@@ -433,6 +499,18 @@
         <note from="place">SUPLA_OUTPUT_PROTECTION.name</note>
         <note from="pl">Podstawowa ochrona wyjść</note>
       </trans-unit>
+      <trans-unit id="4b8c86344d74">
+        <source>Adds support for 16 digital PCA9535 inputs or outputs, including XL9535 relay modules.</source>
+        <target>Aggiunge il supporto per 16 ingressi o uscite digitali PCA9535, compresi i moduli relè XL9535.</target>
+        <note from="place">SUPLA_PCA9535.desc</note>
+        <note from="pl">Dodaje obsługę 16 cyfrowych wejść lub wyjść PCA9535, w tym modułów przekaźnikowych XL9535.</note>
+      </trans-unit>
+      <trans-unit id="fe955de66a40">
+        <source>XL9535 / PCA9535</source>
+        <target>XL9535 / PCA9535</target>
+        <note from="place">SUPLA_PCA9535.name</note>
+        <note from="pl">XL9535 / PCA9535</note>
+      </trans-unit>
       <trans-unit id="1744b12b7703">
         <source>Adds the I/O Expanders page and support for the 16-channel PCA9685 PWM controller for Dimmer, RGB, RGBW and CCT functions.</source>
         <target>Aggiunge la pagina I/O Expanders e il supporto del controller PWM PCA9685 a 16 canali per le funzioni Dimmer, RGB, RGBW e CCT.</target>
@@ -499,6 +577,18 @@
         <note from="place">SUPLA_RELAY.name</note>
         <note from="pl">Przekaźniki</note>
       </trans-unit>
+      <trans-unit id="845bb83722b0">
+        <source>Controls NX groups with fixed-code remotes. Supports GPIO receivers and the stock Sonoff RF Bridge R2 coprocessor on ESP8285.</source>
+        <target>Controlla i gruppi NX con telecomandi a codice fisso. Supporta ricevitori su GPIO e il coprocessore originale del Sonoff RF Bridge R2 su ESP8285.</target>
+        <note from="place">SUPLA_RF433.desc</note>
+        <note from="pl">Steruje grupami NX pilotami o stałym kodzie. Obsługuje odbiornik GPIO oraz fabryczny kontroler Sonoff RF Bridge R2 na ESP8285.</note>
+      </trans-unit>
+      <trans-unit id="ba673e2bb28c">
+        <source>433 MHz RF receiver</source>
+        <target>Ricevitore RF 433 MHz</target>
+        <note from="place">SUPLA_RF433.name</note>
+        <note from="pl">Odbiornik RF 433 MHz</note>
+      </trans-unit>
       <trans-unit id="61aac55cbb5d">
         <source>Adds control of standard LED strips: single-color (Dimmer), CCT, RGB, RGBW and RGBCCT. Outputs can use GPIO or a PCA9685 expander.</source>
         <target>Aggiunge il controllo delle comuni strisce LED: monocolore (Dimmer), CCT, RGB, RGBW e RGBCCT. Le uscite possono usare GPIO o un espansore PCA9685.</target>
@@ -547,6 +637,12 @@
         <note from="place">SUPLA_SHT4X.name</note>
         <note from="pl">SHT4x — temperatura i wilgotność</note>
       </trans-unit>
+      <trans-unit id="2cf8583f90ab">
+        <source>ILI9341 / ST7796 / ST7789 SPI TFT + XPT2046 wiring (ESP32):&lt;br&gt;TFT: 3.3 V, GND, SCK, MOSI, TFT CS, DC, RESET; LED/BL optional, assigned TFT BL required for dimming.&lt;br&gt;Touch: shared SCK/MOSI or separate Touch SCK=25/MOSI=32 on CYD v3, SPI MISO (CYD v3: GPIO39), separate Touch CS; Touch IRQ optional.&lt;br&gt;Assign signals in GPIO Parameters. TFT CS and Touch CS are different pins. Select the controller in Display, save and restart.</source>
+        <target>Collegamento ILI9341 / ST7796 / ST7789 SPI TFT + XPT2046 (ESP32):&lt;br&gt;TFT: 3,3 V, GND, SCK, MOSI, TFT CS, DC, RESET; LED/BL opzionale, per l’attenuazione serve TFT BL assegnato.&lt;br&gt;Touch: SCK/MOSI condivisi oppure Touch SCK=25/MOSI=32 separati su CYD v3, SPI MISO (CYD v3: GPIO39), Touch CS separato; Touch IRQ opzionale.&lt;br&gt;Assegna i segnali in GPIO Parameters. TFT CS e Touch CS sono pin diversi. Scegli il controller in Display, salva e riavvia.</target>
+        <note from="place">SUPLA_TFT_ILI9341.alertOn</note>
+        <note from="pl">&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Wyświetlacz ILI9341 / ST7796 / ST7789 SPI&lt;/strong&gt;&lt;br&gt;TFT: 3,3 V, GND, SCK, MOSI, TFT CS, DC i RESET. LED/BL jest opcjonalny; sterowanie przygaszaniem wymaga przypisania TFT BL.&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Dotyk XPT2046&lt;/strong&gt;&lt;br&gt;T_CLK do SPI SCK, T_DIN do SPI MOSI (w CYD v3: Touch SCK=25, Touch MOSI=32), T_DO do SPI MISO (CYD v3: GPIO39), T_CS do Touch CS. T_IRQ jest opcjonalny.&lt;/li&gt;&lt;li&gt;Przypisz sygnały w GPIO Parameters. TFT CS i Touch CS muszą być podłączone do różnych pinów. W menu Wyświetlacz wybierz właściwy kontroler, zapisz i uruchom urządzenie ponownie.&lt;/li&gt;&lt;/ul&gt;</note>
+      </trans-unit>
       <trans-unit id="951bde80734b">
         <source>ILI9341 TFT + XPT2046 wiring (ESP32):&lt;br&gt;TFT: 3.3 V, GND, SCK, MOSI, TFT CS, DC, RESET; LED/BL optional.&lt;br&gt;Touch: shared SCK/MOSI, SPI MISO, separate Touch CS; Touch IRQ optional.&lt;br&gt;Assign signals in GPIO Parameters. TFT CS and Touch CS are different pins.</source>
         <target>Collegamento ILI9341 TFT + XPT2046 (ESP32):&lt;br&gt;TFT: 3,3 V, GND, SCK, MOSI, TFT CS, DC, RESET; LED/BL opzionale.&lt;br&gt;Touch: SCK/MOSI condivisi, SPI MISO, Touch CS separato; Touch IRQ opzionale.&lt;br&gt;Assegna i segnali in GPIO Parameters. TFT CS e Touch CS sono pin diversi.</target>
@@ -558,6 +654,18 @@
         <target>Display ILI9341 via SPI su ESP32 con touch XPT2046 opzionale. Assegna i pin SPI e TFT in GPIO Parameters, poi configura pagine, orientamento e layout nella sezione TFT. Il touch è disattivato di default; scegli Enable touch, assegna SPI MISO e un Touch CS separato, e facoltativamente Touch IRQ. Lo scorrimento cambia pagina, il tocco identifica solo il riquadro. Non richiede l’OLED.</target>
         <note from="place">SUPLA_TFT_ILI9341.desc</note>
         <note from="pl">Wyświetlacz ILI9341 przez SPI na ESP32 z opcjonalnym dotykiem XPT2046. W GPIO Parameters przypisz magistralę SPI i piny TFT, a strony, orientację i układ skonfiguruj w sekcji TFT. Dotyk jest domyślnie wyłączony; włącz go przez Enable touch, przypisz SPI MISO i osobny Touch CS, opcjonalnie Touch IRQ. Swipe zmienia strony, dotknięcie tylko identyfikuje kafelek. Nie wymaga OLED.</note>
+      </trans-unit>
+      <trans-unit id="76df270c66b9">
+        <source>ILI9341, ST7789 (CYD v3: touch with Touch MOSI/SCK) or ST7796/ST7796S 320×480 SPI display on ESP32 with optional XPT2046 touch. Assign SPI and TFT pins in GPIO Parameters. In Display select the controller, save and restart; configure pages, orientation, layout and optional page numbering there. Idle dimming is available with TFT BL assigned. Touch is disabled by default; it requires SPI MISO and a separate Touch CS, with optional Touch IRQ. Does not require OLED; parallel interfaces and capacitive touch are not supported.</source>
+        <target>Display ILI9341, ST7789 (CYD v3: touch con Touch MOSI/SCK) o ST7796/ST7796S 320×480 via SPI su ESP32 con touch XPT2046 opzionale. Assegna i pin SPI e TFT in GPIO Parameters. In Display scegli il controller, salva e riavvia; lì si impostano anche pagine, orientamento, layout e numerazione facoltativa delle pagine. L’attenuazione per inattività è disponibile con TFT BL assegnato. Il touch è disattivato di default; richiede SPI MISO e un Touch CS separato, Touch IRQ opzionale. Non richiede OLED; interfacce parallele e touch capacitivo non sono supportati.</target>
+        <note from="place">SUPLA_TFT_ILI9341.desc</note>
+        <note from="pl">Wyświetlacz ILI9341, ST7789 (CYD v3: dotyk z Touch MOSI/SCK) lub ST7796/ST7796S 320×480 przez SPI na ESP32 z opcjonalnym dotykiem XPT2046. W GPIO Parameters przypisz magistralę SPI i piny TFT. W menu Wyświetlacz wybierz kontroler, zapisz i uruchom urządzenie ponownie; tam też ustawisz strony, orientację, układ i opcjonalny numer strony. Przy przypisanym TFT BL dostępne jest przygaszanie po bezczynności. Dotyk jest domyślnie wyłączony; wymaga SPI MISO i osobnego Touch CS, opcjonalnie Touch IRQ. Nie wymaga OLED; interfejs równoległy i dotyk pojemnościowy nie są obsługiwane.</note>
+      </trans-unit>
+      <trans-unit id="512c6079e831">
+        <source>TFT ILI9341 / ST7796 / ST7789 display — SPI</source>
+        <target>Display TFT ILI9341 / ST7796 / ST7789 — SPI</target>
+        <note from="place">SUPLA_TFT_ILI9341.name</note>
+        <note from="pl">Wyświetlacz TFT ILI9341 / ST7796 / ST7789 — SPI</note>
       </trans-unit>
       <trans-unit id="24817401c9e4">
         <source>TFT ILI9341 display — SPI</source>
@@ -582,6 +690,24 @@
         <target>Termocoppie MAX6675 / MAX31855 / MAX31856</target>
         <note from="place">SUPLA_THERMOCOUPLE.name</note>
         <note from="pl">Termopary MAX6675 / MAX31855 / MAX31856</note>
+      </trans-unit>
+      <trans-unit id="fc189e233bd4">
+        <source>THR316D displays WTS01 temperature. POWR316D cycles through kWh/W and V/A from CSE7766. The LCD also reads Direct Links measurement channels, including single- and three-phase electricity meters.</source>
+        <target>Il THR316D mostra la temperatura del WTS01. Il POWR316D alterna kWh/W e V/A dal CSE7766. Il display legge anche i canali di misura Direct Links, compresi i contatori di energia monofase e trifase.</target>
+        <note from="place">SUPLA_TM1621.desc</note>
+        <note from="pl">THR316D pokazuje temperaturę z WTS01. POWR316D przełącza ekrany kWh/W i V/A z CSE7766. LCD odczytuje też kanały pomiarowe Direct Links, w tym liczniki energii 1- i 3-fazowe.</note>
+      </trans-unit>
+      <trans-unit id="1f7e1c73dec2">
+        <source>THR316D displays WTS01 temperature. POWR316D displays imported energy (kWh) and active power (W) from its CSE7766 meter. Enable the matching sensor and import the template for your model.</source>
+        <target>Il THR316D mostra la temperatura del WTS01. Il POWR316D mostra l’energia prelevata (kWh) e la potenza attiva (W) del suo contatore CSE7766. Attiva il sensore corrispondente e importa il template del tuo modello.</target>
+        <note from="place">SUPLA_TM1621.desc</note>
+        <note from="pl">THR316D pokazuje temperaturę z WTS01, a POWR316D energię pobraną (kWh) i moc czynną (W) z CSE7766. Włącz odpowiednio WTS01 lub CSE7766 i zaimportuj szablon swojego modelu.</note>
+      </trans-unit>
+      <trans-unit id="b1d3006cfe5c">
+        <source>Sonoff TH Elite / POW Elite LCD (TM1621)</source>
+        <target>Display LCD Sonoff TH Elite / POW Elite (TM1621)</target>
+        <note from="place">SUPLA_TM1621.name</note>
+        <note from="pl">Wyświetlacz LCD Sonoff TH Elite / POW Elite (TM1621)</note>
       </trans-unit>
       <trans-unit id="8166a1dffc43">
         <source>Hardware -&gt; Ultrasonic Sensor. Supports HC-SR04 and JSN-SR04T in TRIG/ECHO mode through a KPOP channel: distance in cm or tank level in %. GPIO, range and interval settings, a five-sample median and two-point level calibration.</source>
@@ -618,6 +744,24 @@
         <target>VL53L0X — distanza e livello del serbatoio</target>
         <note from="place">SUPLA_VL53L0X.name</note>
         <note from="pl">VL53L0X — odległość i poziom zbiornika</note>
+      </trans-unit>
+      <trans-unit id="0b566c7c1a00">
+        <source>Supports one WTS01 probe via UART on ESP32. On Sonoff THR316D, use the Sonoff THR316D (WTS01) template or assign WTS01 RX to GPIO25 and WTS01 Power to GPIO27. Creates one SUPLA temperature channel.</source>
+        <target>Supporta una sonda WTS01 via UART su ESP32. Sul Sonoff THR316D usa il template Sonoff THR316D (WTS01) oppure assegna WTS01 RX a GPIO25 e WTS01 Power a GPIO27. Crea un canale di temperatura SUPLA.</target>
+        <note from="place">SUPLA_WTS01.desc</note>
+        <note from="pl">Obsługa jednej sondy WTS01 przez UART w ESP32. W Sonoff THR316D użyj szablonu Sonoff THR316D (WTS01) albo przypisz WTS01 RX do GPIO25 i WTS01 Power do GPIO27. Tworzy jeden kanał temperatury SUPLA.</note>
+      </trans-unit>
+      <trans-unit id="f08e3e745f31">
+        <source>Supports one WTS01 probe via UART on ESP32. On Sonoff THR316D, use the Sonoff THR316D WTS01 template or assign WTS01 RX to GPIO25 and WTS01 Power to GPIO27. Creates one SUPLA temperature channel.</source>
+        <target>Supporta una sonda WTS01 via UART su ESP32. Sul Sonoff THR316D usa il template Sonoff THR316D WTS01 oppure assegna WTS01 RX a GPIO25 e WTS01 Power a GPIO27. Crea un canale di temperatura SUPLA.</target>
+        <note from="place">SUPLA_WTS01.desc</note>
+        <note from="pl">Obsługa jednej sondy WTS01 przez UART w ESP32. W Sonoff THR316D użyj szablonu Sonoff THR316D WTS01 albo przypisz WTS01 RX do GPIO25 i WTS01 Power do GPIO27. Tworzy jeden kanał temperatury SUPLA.</note>
+      </trans-unit>
+      <trans-unit id="7f71682a01c7">
+        <source>Sonoff WTS01 — temperature</source>
+        <target>Sonoff WTS01 — temperatura</target>
+        <note from="place">SUPLA_WTS01.name</note>
+        <note from="pl">Sonoff WTS01 — temperatura</note>
       </trans-unit>
       <trans-unit id="c3aacf51777f">
         <source>Zigbee coordinator on ESP32-C6 (built-in 802.15.4 radio). Requires the Zigbee 4MB (no OTA) or Zigbee 8MB (with OTA) flash layout.</source>
@@ -696,6 +840,12 @@
         <target>Altro</target>
         <note from="place">section.OTHER</note>
         <note from="pl">Inne</note>
+      </trans-unit>
+      <trans-unit id="a48d22941a65">
+        <source>RTC clocks</source>
+        <target>Orologi RTC</target>
+        <note from="place">section.RTC</note>
+        <note from="pl">Zegary RTC</note>
       </trans-unit>
       <trans-unit id="576bfa959901">
         <source>SPI</source>
