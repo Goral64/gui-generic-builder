@@ -15,11 +15,11 @@ const { TEXTS } = await import(`./gg-sdg-converter-texts.js${new URL(import.meta
  * zgodnie z opisem (polaryzacja przekaźników rolet od NEW26.10.06.4, 6 czujników direct links na ESP32 od NEW26.10.07.3,
  * stan przekaźnika po restarcie od NEW26.10.10.1, przekaźniki wirtualne od NEW26.10.10.2,
  * AHT10 od NEW26.10.11.3, wysokość BME280 od NEW26.10.11, HC-SR04 od NEW26.10.12, I2C z grupą magistrali od NEW26.10.12.1).
- * Funkcje z opcji dodanych później mają minimalną wersję w uwadze (termopary NX26.10.27.1, licznik impulsów
- * NX26.11.25.2). SDG_SOURCE: commit krycha88/GUI-Generic-NX, z którym sprawdzono formaty (typy kanałów, ConfigData,
- * OledConfigBlob, Backup / Restore).
+ * Funkcje z opcji dodanych później mają minimalną wersję w uwadze (termopary NX26.10.27.1, ADE7953 NX26.10.30.1,
+ * licznik impulsów NX26.11.25.2). SDG_SOURCE: commit krycha88/GUI-Generic-NX, z którym sprawdzono formaty (typy
+ * kanałów, ConfigData, OledConfigBlob, Backup / Restore).
  */
-export const CONVERTER_VERSION = '26.11.25';
+export const CONVERTER_VERSION = '26.11.27';
 export const SDG_MIN_VERSION = 'NEW26.10.12.1';
 export const SDG_SOURCE = '532aa2e';
 
@@ -378,7 +378,7 @@ export const SDG = {
     RELAY: 1, BUTTON: 2, LED: 3, ROLLER_SHUTTER_MOTOR_UP: 4, ROLLER_SHUTTER_MOTOR_DOWN: 5, DS18X20: 8, DHT22: 9,
     I2C_SCL: 11, I2C_SDA: 12, PZEM_TX: 21, PZEM_RX: 22, POWER_CF: 23, POWER_CF1: 24, POWER_SEL: 25, CSE7766_RX: 27,
     BINARY_SENSOR: 28, STATUS_LED: 32, ULTRASONIC_TRIG: 41, ULTRASONIC_ECHO: 42, SPI_SCK: 44, ADC: 49, SPI_MISO: 52,
-    MAX6675_CS: 56, MAX31855_CS: 57, IMPULSE_COUNTER: 67,
+    MAX6675_CS: 56, MAX31855_CS: 57, ADE7953_IRQ: 59, IMPULSE_COUNTER: 67,
     FLAG_INVERTED: 0x40, FLAG_NO_PULLUP: 0x80,
 };
 /**
@@ -456,6 +456,8 @@ const ESP32_ADC1_FIRST = 32;
 const ESP32_ADC1_LAST = 39;
 /** Nowy GUI-Generic na ESP8266 przyjmuje licznik impulsów tylko na GPIO0–16 (isImpulseCounterGpio). */
 const ESP8266_IMPULSE_COUNTER_MAX_GPIO = 16;
+/** Numer w wierszu ADE7953 IRQ: nowy GUI-Generic uruchamia licznik tylko z modelem 3 (initAde7953). */
+const ADE7953_MODEL = 3;
 /** Domyślny czas debounce licznika impulsów w supla-device i w GG (ms); nowy GUI-Generic go nie zmienia. */
 const IMPULSE_COUNTER_DEBOUNCE_MS = 10;
 /** MULTI_DS_MAX_DEVICES_COUNT z supla-device. */
@@ -853,12 +855,10 @@ export function planChannels(cfg, options = {}) {
         entry(pinCse, SDG.CSE7766_RX, DEFAULT_GROUP, 0, channel.number);
     }
     unsupported(has(F.SDM_RX) && has(F.SDM_TX), T('sdm'));
-    if (has(F.ADE7953_IRQ)) {
-        warn(T('ade7953Warn'));
-    }
 
     // 7. Magistrala I2C i czujniki
     let oledButton = false;
+    let ade = null;
     const pinSda = cfg.getGpio(0, F.SDA);
     const pinScl = cfg.getGpio(0, F.SCL);
     if (isPhysical(pinSda) && isPhysical(pinScl)) {
@@ -910,6 +910,17 @@ export function planChannels(cfg, options = {}) {
             plan.i2cSensors.push({ type: I2C_SENSOR.BH1750, enabled: 1, number: channel.number, pressureNumber: NO_CHANNEL });
         }
         unsupported(cfg.elementInt('ACTIVE_SENSOR', SENSOR.MAX44009) !== 0, 'MAX44009');
+        // ADE7953: w GG jeden kanał (suma obu torów) w tym miejscu kolejności, w nowym GUI-Generic dwa kanały (tor A
+        // i B) od numeru wpisu IRQ — numer toru B ustalany za ostatnim kanałem GG
+        const pinAde = cfg.getGpio(0, F.ADE7953_IRQ);
+        if (pinAde !== OFF) {
+            const channel = addChannel(`ADE7953 — A (GPIO${pinAde})`, isPhysical(pinAde), { kind: 'em' });
+            if (channel.transferred) {
+                ade = { channel, gpio: pinAde };
+            } else {
+                warn(T('notSupported', { label: channel.label }));
+            }
+        }
         // MS5611 (temperatura + ciśnienie), AHTx0 i SPS30 (5 kanałów pyłów) powstają w GG w tej kolejności przed INA219
         if (cfg.elementInt('ACTIVE_SENSOR_2', SENSOR2.MS5611) !== 0) {
             addChannel(`MS5611 — ${T('temp')}`, false, { kind: 'other' });
@@ -970,6 +981,21 @@ export function planChannels(cfg, options = {}) {
         }
     }
 
+    // ADE7953: tor B musi mieć kolejny numer — wolny tylko wtedy, gdy licznik był ostatnim kanałem GG; inaczej oba
+    // tory na pierwszych numerach za kanałami GG
+    if (ade) {
+        if (next !== ade.channel.number + 1) {
+            ade.channel.movedTo = next++;
+        }
+        const number = ade.channel.movedTo ?? ade.channel.number;
+        addChannel('ADE7953 — B', true, { kind: 'em', added: true });
+        entry(ade.gpio, SDG.ADE7953_IRQ, ADE7953_MODEL, 0, number);
+        warn(T('ade7953Warn', { a: number, b: number + 1 }));
+        if (ade.channel.movedTo !== undefined) {
+            warn(T('ade7953Moved', { number: ade.channel.number }));
+        }
+    }
+
     // GG bez Action Trigger: SuplaDeviceGUI i tak tworzy kanał dla każdego przycisku — numery za ostatnim kanałem GG
     for (const { item, label } of pendingButtons) {
         const channel = addChannel(label, true, { kind: 'at', added: true });
@@ -1018,7 +1044,7 @@ export function planChannels(cfg, options = {}) {
  * ma kanał pomiaru ogólnego w cm — zawsze tryb odległości z zakresem do D, uwaga o głębokości.
  */
 function ultrasonicSensor(plan, channel, entry, warn) {
-    const used = new Set(plan.channels.map((item) => item.number));
+    const used = new Set(plan.channels.flatMap((item) => [item.number, item.movedTo]));
     let number = ULTRASONIC_CHANNELS.first;
     while (number < ULTRASONIC_CHANNELS.end && used.has(number)) {
         number++;

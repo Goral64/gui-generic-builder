@@ -225,15 +225,36 @@ test('termopara MAX6675 — wpisy SPI SCK / MISO i CS z kanałem GG; MAX31855 na
     assert.ok(both.warnings.some((w) => w.includes('MAX31855') && w.includes('nie obsługuje')));
 });
 
-test('ADE7953 — uwaga o ręcznym ustawieniu zamiast braku obsługi', () => {
-    const dat = makeDat('esp32', { MAX_RELAY: '1' }, {
-        12: { nr: 0, fn: F.RELAY },
-        27: { nr: 0, fn: F.ADE7953_IRQ },
-    });
-    const { plan } = convert(dat);
-    assert.ok(plan.warnings.some((w) => w.includes('Licznik ADE7953 (tory A/B)')));
-    assert.ok(!plan.warnings.some((w) => w.includes('nie obsługuje')));
+test('ADE7953 — wpis IRQ z modelem 3, tor A na kanale GG, tor B na kolejnym numerze', () => {
+    const gpio = {
+        12: { nr: 0, fn: F.RELAY }, 4: { nr: 0, fn: F.SDA }, 5: { nr: 0, fn: F.SCL }, 27: { nr: 0, fn: F.ADE7953_IRQ },
+    };
+    const { tar, plan } = convert(makeDat('esp32', { MAX_RELAY: '1' }, gpio));
+    assert.deepEqual(plan.channels.map((c) => [c.number, c.label, c.transferred, c.added ?? false]), [
+        [0, 'Przekaźnik 1 (GPIO12)', true, false], [1, 'ADE7953 — A (GPIO27)', true, false], [2, 'ADE7953 — B', true, true],
+    ]);
+    assert.deepEqual(plan.entries.find((e) => e.gpio === 27), { gpio: 27, type: SDG.ADE7953_IRQ, group: 3, buttonType: 0, number: 1 });
+    const entries = channelEntries(readTar(tar).get('supla/cfg'), 32);
+    assert.deepEqual(entries.find((e) => e.gpio === 27), { gpio: 27, type: 59, group: 3, buttonType: 0, number: 1 });
+    assert.ok(plan.warnings.some((w) => w.includes('Licznik ADE7953 (tory A/B)') && w.includes('kanale 1')
+        && w.includes('kanale 2')));
+    assert.ok(!plan.warnings.some((w) => w.includes('nie obsługuje') || w.includes('bez odczytów')));
     assert.ok(!plan.uncertain.some((w) => w.includes('ADE7953')));
+
+    // kanał GG za licznikiem (INA219) — oba tory na pierwszych numerach za kanałami GG
+    const moved = convert(makeDat('esp32', { MAX_RELAY: '1', ACTIVE_SENSOR_2: ',,,,64' }, gpio)).plan;
+    assert.deepEqual(moved.channels.map((c) => [c.number, c.label, c.movedTo, c.added ?? false]), [
+        [0, 'Przekaźnik 1 (GPIO12)', undefined, false], [1, 'ADE7953 — A (GPIO27)', 3, false], [2, 'INA219', undefined, false],
+        [4, 'ADE7953 — B', undefined, true],
+    ]);
+    assert.equal(moved.entries.find((e) => e.gpio === 27).number, 3);
+    assert.ok(moved.warnings.some((w) => w.includes('kanale 3') && w.includes('kanale 4')));
+    assert.ok(moved.warnings.some((w) => w.includes('stary kanał 1')));
+
+    // bez I2C GG nie uruchamiał licznika — bez kanału i wpisu
+    const noI2c = convert(makeDat('esp32', { MAX_RELAY: '1' }, { 12: { nr: 0, fn: F.RELAY }, 27: { nr: 0, fn: F.ADE7953_IRQ } })).plan;
+    assert.deepEqual(noI2c.channels.map((c) => c.number), [0]);
+    assert.ok(!noI2c.entries.some((e) => e.gpio === 27));
 });
 
 test('ekspander w konfiguracji — numeracja oznaczona jako niepewna', () => {
