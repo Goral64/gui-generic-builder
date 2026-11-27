@@ -357,7 +357,7 @@
       </trans-unit>
       <trans-unit id="5e54586c6aee">
         <source>Impulse counter</source>
-        <target>Compteur d'impulsions</target>
+        <target>Compteur d’impulsions</target>
         <note from="place">SUPLA_IMPULSE_COUNTER.name</note>
         <note from="pl">Licznik impulsów</note>
       </trans-unit>
