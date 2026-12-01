@@ -16,10 +16,10 @@ const { TEXTS } = await import(`./gg-sdg-converter-texts.js${new URL(import.meta
  * stan przekaźnika po restarcie od NEW26.10.10.1, przekaźniki wirtualne od NEW26.10.10.2,
  * AHT10 od NEW26.10.11.3, wysokość BME280 od NEW26.10.11, HC-SR04 od NEW26.10.12, I2C z grupą magistrali od NEW26.10.12.1).
  * Funkcje z opcji dodanych później mają minimalną wersję w uwadze (termopary NX26.10.27.1, ADE7953 NX26.10.30.1,
- * licznik impulsów NX26.11.25.2). SDG_SOURCE: commit krycha88/GUI-Generic-NX, z którym sprawdzono formaty (typy
+ * licznik impulsów NX26.11.25.2, SHT3x NX26.10.26.2). SDG_SOURCE: commit krycha88/GUI-Generic-NX, z którym sprawdzono formaty (typy
  * kanałów, ConfigData, OledConfigBlob, Backup / Restore).
  */
-export const CONVERTER_VERSION = '26.11.27';
+export const CONVERTER_VERSION = '26.12.01';
 export const SDG_MIN_VERSION = 'NEW26.10.12.1';
 export const SDG_SOURCE = '532aa2e';
 
@@ -410,7 +410,7 @@ const STARTUP = { OFF: 0x40, ON: 0xC0, RESTORE: 0 };
 const VIRTUAL_RELAY_POOLS = [{ first: 0, count: 16 }, { first: 97, count: 15 }];
 const VIRTUAL_STARTUP = { RESTORE: 0, OFF: 1, ON: 2 };
 const VIRTUAL_STARTUP_SHIFT = 5;
-const I2C_SENSOR = { BMP280: 2, BME280: 3, BH1750: 4, OLED: 5, INA219: 6, AHT10: 7 };
+const I2C_SENSOR = { BMP280: 2, BME280: 3, BH1750: 4, OLED: 5, INA219: 6, AHT10: 7, SHT3X: 9 };
 /** Adresy AHTx0 w GG (KEY_ACTIVE_SENSOR_2); nowy GUI-Generic ma AHT10 tylko pod 0x38. */
 const AHT_ADDRESS = { X38: 1, X39: 2, BOTH: 3 };
 /** Jedyny adres INA219 w nowym GUI-Generic (GG zapisuje adres dziesiętnie: 64 = 0x40, 68 = 0x44). */
@@ -900,8 +900,22 @@ export function planChannels(cfg, options = {}) {
         // BME280: kanał temperatury i wilgotności + ciśnienie; BMP280: temperatura + ciśnienie
         bmx(SENSOR.BME280, 'BME280', I2C_SENSOR.BME280, T('tempHum'));
         bmx(SENSOR.BMP280, 'BMP280', I2C_SENSOR.BMP280, T('temp'));
+        // SHT3x: nowy GUI-Generic sam wykrywa adres 0x44 albo 0x45, ale obsługuje jeden czujnik — przy dwóch
+        // (wartość 3 w GG) przenoszony jest pierwszy
         const sht = cfg.elementInt('ACTIVE_SENSOR', SENSOR.SHT3X);
-        unsupported(sht !== 0, 'SHT3x', sht === 3 ? 2 : 1);
+        if (sht !== 0) {
+            const count = sht === 3 ? 2 : 1;
+            for (let i = 0; i < count; i++) {
+                const channel = addChannel(count > 1 ? `SHT3x ${i + 1}` : 'SHT3x', i === 0, { kind: 'i2c' });
+                if (i === 0) {
+                    plan.i2cSensors.push({ type: I2C_SENSOR.SHT3X, enabled: 1, number: channel.number, pressureNumber: NO_CHANNEL });
+                    warn(T('shtWarn'));
+                }
+            }
+            if (count > 1) {
+                warn(T('shtSecond'));
+            }
+        }
         unsupported(cfg.elementInt('ACTIVE_SENSOR', SENSOR.SI7021) !== 0, 'Si7021');
         unsupported(cfg.elementInt('ACTIVE_SENSOR', SENSOR.VL53L0X) !== 0, 'VL53L0X');
         unsupported(cfg.elementInt('ACTIVE_SENSOR', SENSOR.HDC1080) !== 0, 'HDC1080');

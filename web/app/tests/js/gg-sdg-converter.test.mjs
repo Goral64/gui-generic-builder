@@ -655,6 +655,25 @@ test('AHTx0 na I2C — AHT10 pod adresem 0x38, drugi czujnik (0x39) zostaje luk�
     assert.deepEqual(alternate.i2cSensors, []);
 });
 
+test('SHT3x na I2C — adres 0x44 albo 0x45 przenoszony, przy dwóch czujnikach drugi zostaje luką', () => {
+    const i2c = { 4: { nr: 0, fn: F.SDA }, 5: { nr: 0, fn: F.SCL } };
+    const { tar, plan } = convert(makeDat('esp8266', { ACTIVE_SENSOR: ',1' }, i2c));
+    assert.deepEqual(plan.channels.map((c) => [c.number, c.label, c.transferred]), [[0, 'SHT3x', true]]);
+    const blob = readTar(tar).get('supla/cfg');
+    const at = 1 + 16 * 5;
+    assert.deepEqual(Array.from(blob.subarray(at, at + 5)), [1, 9, 1, 0, 255]);
+    assert.ok(plan.warnings.some((w) => w.includes('„SHT3x — temperatura i wilgotność”') && w.includes('NX26.10.26.2')));
+    assert.ok(!plan.uncertain.length);
+
+    const alternate = convert(makeDat('esp8266', { ACTIVE_SENSOR: ',2' }, i2c)).plan;
+    assert.deepEqual(alternate.i2cSensors, [{ type: 9, enabled: 1, number: 0, pressureNumber: 255 }]);
+
+    const both = convert(makeDat('esp8266', { ACTIVE_SENSOR: ',3' }, i2c)).plan;
+    assert.deepEqual(both.channels.map((c) => [c.number, c.label, c.transferred]), [[0, 'SHT3x 1', true], [1, 'SHT3x 2', false]]);
+    assert.equal(both.i2cSensors.length, 1);
+    assert.ok(both.warnings.some((w) => w.includes('drugi kanał nie')));
+});
+
 test('czujniki direct links — stałe kanały od 122, adres z serwera urządzenia z portem, typy SDG', () => {
     const dat = makeDat('esp32', {
         SUPLA_SERVER: 'svr12.supla.org:2016', MAX_RELAY: '1', MAX_DIRECT_LINKS_SENSOR: '3',
