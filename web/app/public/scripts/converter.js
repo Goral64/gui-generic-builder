@@ -5,7 +5,7 @@
 // z pamięci podręcznej (stary moduł bez nowych eksportów zatrzymałby całą stronę)
 const {
     CONVERTER_VERSION, ConversionError, SDG_MIN_VERSION, anonymizeDat, convert, defaultActionTrigger, parseDat,
-    setLanguage,
+    requiredOptions, setLanguage,
 } = await import(`./gg-sdg-converter.js${new URL(import.meta.url).search}`);
 
 const config = JSON.parse(document.getElementById('app-config').textContent);
@@ -98,6 +98,19 @@ function fillChannels(plan) {
     }
 }
 
+// Opcje formularza buildera potrzebne przeniesionym kanałom — nazwa z formularza, symbol opcji w nawiasie
+function fillOptions(options) {
+    const list = document.getElementById('conv-options');
+    list.replaceChildren();
+    for (const option of options) {
+        const item = document.createElement('li');
+        const name = config.optionNames?.[option];
+        item.textContent = name ? `${name} (${option})` : option;
+        list.appendChild(item);
+    }
+    show(document.getElementById('conv-options-box'), options.length > 0);
+}
+
 function fillWarnings(plan) {
     const list = document.getElementById('conv-warnings');
     list.replaceChildren();
@@ -122,6 +135,7 @@ function run() {
     try {
         const result = convert(fileBytes, { actionTrigger: atCheckbox.checked });
         tarBytes = result.tar;
+        const options = requiredOptions(result.plan);
         lastResult = {
             converterVersion: CONVERTER_VERSION,
             generation: result.summary.generation,
@@ -132,11 +146,13 @@ function run() {
             entries: result.plan.entries,
             i2cSensors: result.plan.i2cSensors,
             oled: result.plan.oled ? { ...result.plan.oled, texts: undefined } : null,
+            options,
             uncertain: result.plan.uncertain,
             warnings: result.plan.warnings,
         };
         fillSummary(result.summary);
         fillChannels(result.plan);
+        fillOptions(options);
         fillWarnings(result.plan);
         show(atField, !result.summary.credentialsOnly);
         show(atNote, !result.summary.credentialsOnly);

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
     ConversionError, F, GG_VARIANTS, KV_TYPE, SDG, convert, detectVariant, ggLayout, layoutSize, parseDat, planChannels,
+    requiredOptions,
     setLanguage, anonymizeDat, ANONYMOUS,
 } from '../../public/scripts/gg-sdg-converter.js';
 import { readdirSync } from 'node:fs';
@@ -804,4 +805,31 @@ test('plik do zgłoszenia: pushover i direct links wyczyszczone przy znanym ukł
     const anonymous = anonymizeDat(unknown);
     assert.ok(decoder.decode(anonymous.subarray(586)).includes('tajnytoken'));
     assert.ok(!decoder.decode(anonymous.subarray(0, 586)).includes('TestWiFi'));
+});
+
+test('opcje do zaznaczenia przy budowie — z wpisów kanałów (przekaźnik, przycisk, krańcówki, CSE7766)', () => {
+    const dat = makeDat('esp8266', { MAX_RELAY: '1', MAX_BUTTON: '1', MAX_LIMIT_SWITCH: '2' }, {
+        12: { nr: 0, fn: F.RELAY, level: 1 },
+        0: { nr: 0, fn: F.BUTTON },
+        5: { nr: 0, fn: F.LIMIT_SWITCH },
+        4: { nr: 1, fn: F.LIMIT_SWITCH },
+        3: { nr: 0, fn: F.CSE7766_RX },
+        13: { nr: 0, fn: F.CFG_LED },
+    });
+    const { plan } = convert(dat);
+    assert.deepEqual(requiredOptions(plan),
+        ['SUPLA_BACKUP', 'SUPLA_RELAY', 'SUPLA_BUTTON', 'SUPLA_LIMIT_SWITCH', 'SUPLA_CSE7766']);
+});
+
+test('opcje do zaznaczenia — licznik impulsów (typ z osobnymi flagami), czujniki I2C, a bez kanałów tylko kopia zapasowa', () => {
+    const plan = {
+        entries: [{ type: 67, flags: 1 }, { type: SDG.BINARY_SENSOR | SDG.FLAG_INVERTED }, { type: SDG.STATUS_LED }],
+        i2cSensors: [{ type: 3 }, { type: 5 }],
+        virtualRelays: [{}],
+        directLinks: [],
+    };
+    assert.deepEqual(requiredOptions(plan), ['SUPLA_BACKUP', 'SUPLA_IMPULSE_COUNTER', 'SUPLA_LIMIT_SWITCH',
+        'SUPLA_BME280', 'SUPLA_OLED', 'SUPLA_VIRTUAL_RELAY']);
+    assert.deepEqual(requiredOptions({ entries: [], i2cSensors: [], virtualRelays: [], directLinks: [] }),
+        ['SUPLA_BACKUP']);
 });

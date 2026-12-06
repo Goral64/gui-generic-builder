@@ -19,7 +19,7 @@ const { TEXTS } = await import(`./gg-sdg-converter-texts.js${new URL(import.meta
  * licznik impulsów NX26.11.25.2, SHT3x NX26.10.26.2). SDG_SOURCE: commit krycha88/GUI-Generic-NX, z którym sprawdzono formaty (typy
  * kanałów, ConfigData, OledConfigBlob, Backup / Restore).
  */
-export const CONVERTER_VERSION = '26.12.01';
+export const CONVERTER_VERSION = '26.12.06';
 export const SDG_MIN_VERSION = 'NEW26.10.12.1';
 export const SDG_SOURCE = '532aa2e';
 
@@ -1199,6 +1199,50 @@ function directLinkUrlValid(url) {
         path = path.slice(0, -5);
     }
     return path.length > 8 && path.length + 17 < DL_URL_SIZE && match[1].length < 64;
+}
+
+/**
+ * Opcje buildera, bez których nowy GUI-Generic nie utworzy przeniesionych kanałów (warunki #ifdef w
+ * src/src/device/channel_manager.cpp). Wpisy bez osobnej opcji (dioda statusu, SPI, SDA/SCL) nie mają pozycji.
+ */
+const ENTRY_OPTIONS = new Map([
+    [SDG.RELAY, 'SUPLA_RELAY'], [SDG.LED, 'SUPLA_RELAY'], [SDG.BUTTON, 'SUPLA_BUTTON'],
+    [SDG.ROLLER_SHUTTER_MOTOR_UP, 'SUPLA_ROLLERSHUTTER'], [SDG.ROLLER_SHUTTER_MOTOR_DOWN, 'SUPLA_ROLLERSHUTTER'],
+    [SDG.BINARY_SENSOR, 'SUPLA_LIMIT_SWITCH'], [SDG.DS18X20, 'SUPLA_DS18B20'], [SDG.DHT22, 'SUPLA_DHT22'],
+    [SDG.ULTRASONIC_TRIG, 'SUPLA_ULTRASONIC'], [SDG.MAX6675_CS, 'SUPLA_THERMOCOUPLE'],
+    [SDG.MAX31855_CS, 'SUPLA_THERMOCOUPLE'], [SDG.ADC, 'SUPLA_ADC'], [SDG.IMPULSE_COUNTER, 'SUPLA_IMPULSE_COUNTER'],
+    [SDG.POWER_CF, 'SUPLA_HLW8012'], [SDG.PZEM_RX, 'SUPLA_PZEM'], [SDG.CSE7766_RX, 'SUPLA_CSE7766'],
+    [SDG.ADE7953_IRQ, 'SUPLA_ADE7953'],
+]);
+const I2C_OPTIONS = new Map([
+    [I2C_SENSOR.BMP280, 'SUPLA_BMP280'], [I2C_SENSOR.BME280, 'SUPLA_BME280'], [I2C_SENSOR.SHT3X, 'SUPLA_SHT3X'],
+    [I2C_SENSOR.AHT10, 'SUPLA_AHT10'], [I2C_SENSOR.BH1750, 'SUPLA_BH1750'], [I2C_SENSOR.INA219, 'SUPLA_INA219'],
+    [I2C_SENSOR.OLED, 'SUPLA_OLED'],
+]);
+
+/** Opcje do zaznaczenia przy budowie nowego GUI-Generic: kopia zapasowa (przywracanie pliku .tar) i funkcje z planu. */
+export function requiredOptions(plan) {
+    const options = new Set(['SUPLA_BACKUP']);
+    for (const item of plan.entries) {
+        // Typ bez flag — tak samo jak przy wczytywaniu starego wpisu w nowym GUI-Generic
+        const type = item.flags === undefined && item.type < CHANNEL_EXTENDED_TYPE_MIN ? item.type & CHANNEL_TYPE_MASK
+            : item.type;
+        if (ENTRY_OPTIONS.has(type)) {
+            options.add(ENTRY_OPTIONS.get(type));
+        }
+    }
+    for (const sensor of plan.i2cSensors) {
+        if (I2C_OPTIONS.has(sensor.type)) {
+            options.add(I2C_OPTIONS.get(sensor.type));
+        }
+    }
+    if (plan.virtualRelays.length > 0) {
+        options.add('SUPLA_VIRTUAL_RELAY');
+    }
+    if (plan.directLinks.length > 0) {
+        options.add('SUPLA_DIRECT_LINKS');
+    }
+    return [...options];
 }
 
 /** Blob dl<slot>_v1: char url[256], u16 interval, u8 type, u8 enabled. */

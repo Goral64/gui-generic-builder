@@ -4,14 +4,17 @@ namespace App\Controller;
 
 use App\Converter\FeedbackSanitizer;
 use App\Entity\ConverterFeedback;
+use App\Firmware\Options;
 use App\Notification\AdminNotifier;
 use App\Panel\Panel;
 use App\Repository\ConverterFeedbackRepository;
 use App\Security\RecaptchaVerifier;
 use Config\Languages;
 use DateTimeImmutable;
+use Throwable;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\DependencyInjection\Attribute\AutowireServiceClosure;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -67,6 +70,9 @@ class ConverterController extends AbstractController
         private readonly AdminNotifier $notifier,
         #[Autowire('%kernel.secret%')]
         private readonly string $secret,
+        /** @var \Closure(): Options — opcje czytane ze źródeł dopiero przy pierwszym użyciu */
+        #[AutowireServiceClosure(Options::class)]
+        private readonly \Closure $options,
     ) {}
 
     public function index(): Response
@@ -96,8 +102,34 @@ class ConverterController extends AbstractController
                 'feedbackUrl'      => rtrim(BASEURL, '/') . '/converter/feedback',
                 'recaptchaSiteKey' => $this->recaptcha->isEnabled() ? $this->recaptcha->siteKey() : '',
                 'texts'            => $texts,
+                'optionNames'      => $this->optionNames(),
             ],
         ]);
+    }
+
+    /**
+     * Nazwy opcji z formularza w języku strony (opcja => nazwa) do listy opcji wymaganych przez wynik konwersji.
+     * Bez źródeł firmware lista zostaje pusta — strona pokaże wtedy same symbole opcji.
+     *
+     * @return array<string, string>
+     */
+    private function optionNames(): array
+    {
+        try {
+            $available = ($this->options)()->getAvailable();
+        } catch (Throwable) {
+            return [];
+        }
+        $names = [];
+        foreach (is_array($available) ? $available : [] as $category) {
+            foreach (is_array($category) ? $category : [] as $name => $label) {
+                if (is_string($label) && $label !== '') {
+                    $names[(string) $name] = $label;
+                }
+            }
+        }
+
+        return $names;
     }
 
     /**
