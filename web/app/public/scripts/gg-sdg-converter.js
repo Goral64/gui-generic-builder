@@ -19,7 +19,7 @@ const { TEXTS } = await import(`./gg-sdg-converter-texts.js${new URL(import.meta
  * licznik impulsów NX26.11.25.2, SHT3x NX26.10.26.2). SDG_SOURCE: commit krycha88/GUI-Generic-NX, z którym sprawdzono formaty (typy
  * kanałów, ConfigData, OledConfigBlob, Backup / Restore).
  */
-export const CONVERTER_VERSION = '26.12.06';
+export const CONVERTER_VERSION = '26.12.06.1';
 export const SDG_MIN_VERSION = 'NEW26.10.12.1';
 export const SDG_SOURCE = '532aa2e';
 
@@ -50,7 +50,7 @@ function T(key, params = {}) {
  */
 export function ggLayout({
     maxGpio, increaseLimit = false, relay = true, directLinksSize = 128, gpioLength = 36, oledAnimationLength = 2,
-    pushoverFlagsLength = 0,
+    pushoverFlagsLength = 0, preconfiguredState = false,
 }) {
     const ds = 20;
     const limit = increaseLimit ? 10 : 5;
@@ -93,6 +93,11 @@ export function ggLayout({
         ['THERMOSTAT_TEMPERATURE_MIN', 4 * limit], ['THERMOSTAT_TEMPERATURE_MAX', 4 * limit], ['WMBUS_SENSOR', 30],
         ['WMBUS_SENSOR_ID', 100], ['WMBUS_SENSOR_KEY', 200],
     );
+    // GG z gałęzi develop (od 2026-01-07) ma na końcu KEY_PRECONFIGURED_STATE. Po aktualizacji do wersji bez tego pola
+    // plik na urządzeniu zostaje dłuższy (GG czyta tylko znane pola), a „Zapisz konfigurację” wysyła go w całości.
+    if (preconfiguredState) {
+        fields.push(['PRECONFIGURED_STATE', 1]);
+    }
     return fields;
 }
 
@@ -125,11 +130,14 @@ for (const [arch, maxGpio] of [['esp8266', 17], ['esp32', 39]]) {
         for (const directLinksSize of [128, 32]) {
             for (const increaseLimit of [false, true]) {
                 for (const relay of [true, false]) {
-                    const options = {
-                        arch, maxGpio, increaseLimit, relay, directLinksSize, ...generation,
-                        pushoverFlagsLength: generation.pushoverFlagsLength < 0 ? maxGpio * 2 : 0,
-                    };
-                    GG_VARIANTS.push({ ...options, size: layoutSize(ggLayout(options)) });
+                    for (const preconfiguredState of generation.generation === 'gg-5' ? [false, true] : [false]) {
+                        const options = {
+                            arch, maxGpio, increaseLimit, relay, directLinksSize, ...generation,
+                            pushoverFlagsLength: generation.pushoverFlagsLength < 0 ? maxGpio * 2 : 0,
+                            preconfiguredState,
+                        };
+                        GG_VARIANTS.push({ ...options, size: layoutSize(ggLayout(options)) });
+                    }
                 }
             }
         }

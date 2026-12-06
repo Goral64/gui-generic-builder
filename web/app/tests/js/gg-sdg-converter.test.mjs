@@ -833,3 +833,22 @@ test('opcje do zaznaczenia — licznik impulsów (typ z osobnymi flagami), czujn
     assert.deepEqual(requiredOptions({ entries: [], i2cSensors: [], virtualRelays: [], directLinks: [] }),
         ['SUPLA_BACKUP']);
 });
+
+test('plik z polem PRECONFIGURED_STATE na końcu (GG z develop, potem aktualizacja) — rozpoznany, kanały przeniesione', () => {
+    const base = makeDat('esp32', { MAX_RELAY: '2', MAX_BUTTON: '2' }, {
+        16: { nr: 0, fn: F.RELAY, level: 1 },
+        25: { nr: 1, fn: F.RELAY },
+        5: { nr: 0, fn: F.BUTTON },
+        18: { nr: 1, fn: F.BUTTON },
+    });
+    const dat = new Uint8Array(base.length + 2);
+    dat.set(base);
+    dat[base.length] = 0xb5;
+    const cfg = parseDat(dat);
+    assert.equal(cfg.variant.generation, 'gg-5');
+    assert.equal(cfg.variant.preconfiguredState, true);
+    const { plan, summary } = convert(dat);
+    assert.equal(summary.credentialsOnly, false);
+    assert.deepEqual(plan.channels.map((c) => [c.number, c.kind]), [[0, 'relay'], [1, 'at'], [2, 'relay'], [3, 'at']]);
+    assert.deepEqual(convert(base).plan.entries, plan.entries);
+});
