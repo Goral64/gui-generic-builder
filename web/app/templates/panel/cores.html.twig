@@ -134,6 +134,50 @@
     </section>
 
     <section class="card">
+        <h2>Biblioteki ESP-IDF z custom_sdkconfig</h2>
+        <table class="list">
+            <thead>
+            <tr><th>Źródło</th><th>Środowisko</th><th>Układ</th><th>Stan</th><th>Wariant</th></tr>
+            </thead>
+            <tbody>
+            {% for name, environments in sdk.sources %}
+                {% for environment, variant in environments %}
+                    <tr>
+                        <td>{{ sources[name].label ?? name }}<span class="key">{{ name }}</span></td>
+                        <td>{{ environment }}</td>
+                        <td>{{ variant.chip ?: '—' }}</td>
+                        <td>
+                            {% if variant.status == 'ok' %}
+                                gotowe<span class="muted">, {{ variant.at }}</span>
+                            {% elseif variant.status == 'building' %}
+                                <strong>przebudowa trwa</strong><span class="muted">, od {{ variant.at }}</span>
+                            {% elseif variant.status == 'waiting' %}
+                                czeka na przebudowę
+                            {% else %}
+                                <strong class="error">błąd</strong><span class="muted">, {{ variant.at }} (ponowna próba po dobie)</span>
+                                <details><summary class="muted">szczegóły</summary><pre class="output">{{ variant.message }}</pre></details>
+                            {% endif %}
+                        </td>
+                        <td>{{ variant.key ?: '—' }}{% if variant.size_mb %}<span class="muted">, {{ variant.size_mb }} MB</span>{% endif %}</td>
+                    </tr>
+                {% endfor %}
+            {% endfor %}
+            {% if sdk.sources|filter(environments => environments|length > 0)|length == 0 %}
+                <tr><td colspan="5">Żadne środowisko w platformio.ini źródeł nie ma <code>custom_sdkconfig</code>.</td></tr>
+            {% endif %}
+            </tbody>
+        </table>
+        <p class="muted">
+            Środowisko firmware z <code>custom_sdkconfig</code> (np. mniejsze bufory TLS) potrzebuje bibliotek ESP-IDF
+            skompilowanych z tymi ustawieniami. Zadanie <code>platformio_packages</code> buduje je raz, w tle, w kontenerze
+            <code>platformio</code> (kilka do kilkunastu minut) i używają ich obie drogi kompilacji: arduino-cli
+            (o ile ta sama wersja ESP-IDF co w rdzeniu) i PlatformIO. Dopóki wariant nie jest gotowy, zamówienia
+            kompilują się na bibliotekach rdzenia, bez <code>custom_sdkconfig</code>.
+            {% if sdk.at %}Ostatni przegląd: {{ sdk.at }}{% if sdk.running %} (trwa){% endif %}.{% endif %}
+        </p>
+    </section>
+
+    <section class="card">
         <form method="post" action="{{ path('panel_cores_refresh') }}">
             <input type="hidden" name="_token" value="{{ csrf_token('panel_cores') }}">
             <p>

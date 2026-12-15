@@ -12,8 +12,13 @@ Biblioteki z lib/ źródeł, które spełniają zależności innych bibliotek z 
 dostają w kopii źródeł metadane pakietu (.piopm). Bez nich PlatformIO pobierał przy każdej kompilacji kopię
 z rejestru (i potrzebował do tego sieci), choć kompilacja i tak używa biblioteki z lib/.
 
+Środowisko z custom_sdkconfig (--sdk): zamówienie kompiluje się na gotowym wariancie bibliotek ESP-IDF z ggb_sdk.py
+(packages_dir wariantu); bez gotowego wariantu custom_sdkconfig jest usuwane z kopii źródeł — przebudowa bibliotek
+w trakcie zamówienia zmieniałaby wspólny pakiet frameworka dla wszystkich kompilacji.
+
 Użycie: ggb_env.py --project <katalog> --env <środowisko firmware> --fqbn <fqbn> --flags <flagi zamówienia>
                    --version <BUILD_VERSION> --hash <OPTIONS_HASH> [--host <OTA_BUILDER_HOST>] [--partitions <plik>]
+                   [--sdk <katalog wariantów bibliotek ESP-IDF>]
 """
 
 import argparse
@@ -22,6 +27,7 @@ import json
 import os
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 
@@ -170,6 +176,41 @@ def framework_boards_txt():
     return ''
 
 
+def apply_sdk(project, env, root, lines):
+    """
+    Wariant bibliotek ESP-IDF dla środowiska z custom_sdkconfig (zmienia platformio.ini kopii źródeł);
+    zwraca komunikat do dziennika kompilacji albo None, gdy środowisko nie ma custom_sdkconfig.
+    """
+    import ggb_sdk
+
+    info = ggb_sdk.describe(project, env)
+    if info is None:
+        return None
+    ini = os.path.join(project, 'platformio.ini')
+    with open(ini, encoding='utf-8') as handle:
+        text = handle.read()
+    variant = ggb_sdk.ready(root, info['key'])
+    if variant is None:
+        message = f"Biblioteki ESP-IDF: wariant {info['key']} niegotowy — kompilacja bez custom_sdkconfig"
+        text = ggb_sdk.strip_custom_sdkconfig(text)
+    else:
+        message = f"Biblioteki ESP-IDF: wariant {info['key']}"
+        text = ggb_sdk.set_packages_dir(text, os.path.join(variant, 'packages'))
+        shutil.copyfile(os.path.join(variant, 'ggb-sdkconfig.defaults'), os.path.join(project, 'sdkconfig.defaults'))
+        # Z custom_sdkconfig plik partycji podany samą nazwą musi leżeć w projekcie
+        for line in lines:
+            name = line.partition('board_build.partitions = ')[2]
+            if name and '/' not in name and not os.path.isfile(os.path.join(project, name)):
+                for boards_txt in sorted(glob.glob(FRAMEWORK_GLOB)):
+                    source = os.path.join(os.path.dirname(boards_txt), 'tools', 'partitions', name)
+                    if os.path.isfile(source):
+                        shutil.copyfile(source, os.path.join(project, name))
+                        break
+    with open(ini, 'w', encoding='utf-8') as handle:
+        handle.write(text)
+    return message
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--project', required=True)
@@ -180,6 +221,7 @@ def main():
     parser.add_argument('--hash', required=True)
     parser.add_argument('--host', default='')
     parser.add_argument('--partitions', default='')
+    parser.add_argument('--sdk', default='')
     args = parser.parse_args()
 
     config = dict(json.loads(subprocess.check_output(['pio', 'project', 'config', '--json-output'], cwd=args.project)))
@@ -192,10 +234,13 @@ def main():
                             args.partitions or None, framework_boards_txt() if 'PartitionScheme=' in args.fqbn else '')
     except ValueError as error:
         sys.exit(str(error))
+    message = apply_sdk(args.project, args.env, args.sdk, lines) if args.sdk else None
     with open(os.path.join(args.project, 'platformio.ini'), 'a', encoding='utf-8') as handle:
         handle.write('\n' + '\n'.join(lines) + '\n')
     mark_vendored(args.project)
     print('\n'.join(lines))
+    if message:
+        print(message)
 
 
 if __name__ == '__main__':

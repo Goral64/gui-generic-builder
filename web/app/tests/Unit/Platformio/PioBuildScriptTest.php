@@ -73,6 +73,8 @@ final class PioBuildScriptTest extends TestCase
         self::assertStringContainsString("--flags='-DSUPLA_RELAY '\\''-DUI_LANGUAGE=\"en\"'\\'''", $script);
         self::assertStringContainsString("--host 'builder.example'", $script);
         self::assertStringContainsString("--partitions 'partitions/zigbee_zczr_4mb.csv'", $script);
+        self::assertStringNotContainsString('--sdk', $script);
+        self::assertStringContainsString("--sdk '/app_data/sdk'", $this->script(sdkRoot: '/app_data/sdk')->render(), 'warianty bibliotek ESP-IDF (custom_sdkconfig)');
         self::assertStringContainsString('&& pio run -e ggb; } > status.log 2>error.log', $script);
         self::assertStringNotContainsString('--host', $this->script()->render());
     }
@@ -131,6 +133,7 @@ final class PioBuildScriptTest extends TestCase
         string $bootloaderOffset = '',
         string $jobs = '',
         string $boardName = 'ESP32',
+        string $sdkRoot = '',
     ): PioBuildScript {
         return new PioBuildScript(
             script: '/app_data/bv_gv_en_hash.sh',
@@ -155,6 +158,7 @@ final class PioBuildScriptTest extends TestCase
             flashSize: $flashSize,
             bootloaderOffset: $bootloaderOffset,
             jobs: $jobs,
+            sdkRoot: $sdkRoot,
         );
     }
 }

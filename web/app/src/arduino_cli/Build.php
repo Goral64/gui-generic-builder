@@ -19,6 +19,7 @@ use App\Firmware\Soc;
 use App\Monitoring\BuildSource;
 use App\Platformio\PioBuildScript;
 use App\Platformio\PioEnvironments;
+use App\Platformio\SdkVariants;
 use App\Repository\CounterRepository;
 use App\Repository\FirmwareBuildRepository;
 use App\Repository\FirmwareBuildVersionRepository;
@@ -330,6 +331,29 @@ class Build
         }
 
         return PioEnvironments::forSoc(BoardCatalog::current()->soc($this->board), (string) file_get_contents($platformioIni));
+    }
+
+    /**
+     * Biblioteki ESP-IDF wariantu dla zamówienia arduino-cli (środowisko układu z custom_sdkconfig w platformio.ini
+     * źródeł trybu) i versions.txt bibliotek rdzenia do porównania wersji ESP-IDF; null — biblioteki rdzenia.
+     *
+     * @return array{path: string, core: string}|null
+     */
+    private function sdkLibraries(string $sourceDir): ?array
+    {
+        $platformioIni = @file_get_contents($sourceDir . '/platformio.ini');
+        if(!is_string($platformioIni)) {
+            return null;
+        }
+        $environment = PioEnvironments::forSoc(BoardCatalog::current()->soc($this->board), $platformioIni);
+        $libraries = $environment !== null ? SdkVariants::arduinoLibraries(DATA_DIR, $sourceDir, $environment, $platformioIni) : null;
+        if($libraries === null) {
+            return null;
+        }
+        $tool = $libraries['chip'] . '-libs';
+        $version = Board::toolVersion(implode(':', array_slice(explode(':', $this->board), 0, 3)), $tool) ?? BOARD32_VERSION;
+
+        return ['path' => $libraries['path'], 'core' => ARDUINO_DATA_DIR . "/packages/esp32/tools/{$tool}/{$version}/versions.txt"];
     }
 
     public function build(): void
@@ -725,6 +749,8 @@ class Build
                 }
             }
         }
+        // Środowisko firmware z custom_sdkconfig: biblioteki ESP-IDF z gotowego wariantu (SdkVariants)
+        $sdk = str_starts_with($this->board, 'esp8266') ? null : $this->sdkLibraries($sourceDir);
         $cmd = (new ArduinoBuildScript(
             script: $sh,
             output: $output,
@@ -748,6 +774,8 @@ class Build
             flashSize: $flashSize,
             bootloaderOffset: $offset,
             jobs: CompileLimit::jobsShell(Settings::getInt('compile.jobs'), DATA_DIR),
+            sdkLibraries: $sdk['path'] ?? '',
+            coreLibraries: $sdk['core'] ?? '',
         ))->render();
         // Zamówienie przez PlatformIO (wybór w formularzu) — skrypt dla kontenera platformio zamiast arduino-cli
         $pioEnvironment = $this->platformioEnvironment();
@@ -776,6 +804,7 @@ class Build
                 flashSize: $esp32 ? $flashSize : '',
                 bootloaderOffset: $esp32 ? $offset : '',
                 jobs: CompileLimit::jobsShell(Settings::getInt('compile.jobs'), DATA_DIR),
+                sdkRoot: DATA_DIR . '/' . SdkVariants::DIR,
             ))->render();
         }
         // Skrypt nie tworzy symlinks/<hash> — bieżącą wersję zamówienia wskazuje baza (currentVersionPath())

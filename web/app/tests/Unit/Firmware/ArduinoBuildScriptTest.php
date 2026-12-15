@@ -64,6 +64,30 @@ final class ArduinoBuildScriptTest extends TestCase
 
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
+    public function testBibliotekiWariantuPrzyTejSamejWersjiEspIdf(): void
+    {
+        $this->defineLegacyConstants();
+        self::assertStringNotContainsString('SDK_', $this->script()->render(), 'bez wariantu skrypt jak dotąd');
+
+        $libraries = '/app_data/sdk/0123456789abcdef/packages/framework-arduinoespressif32-libs/esp32s2';
+        $script = $this->script(sdkLibraries: $libraries)->render();
+        self::assertStringContainsString("SDK_IDF=$(grep '^esp-idf:' '{$libraries}/versions.txt' 2>/dev/null)", $script);
+        self::assertStringContainsString(
+            'grep -qxF "${SDK_IDF}" \'/root/.arduino15/packages/esp32/tools/esp32s2-libs/3.3.12/versions.txt\' 2>/dev/null; then',
+            $script,
+        );
+        self::assertStringContainsString("\tSDK_PROPERTY='--build-property compiler.sdk.path={$libraries}'\n", $script);
+        self::assertStringContainsString('-b esp8266:esp8266:generic:eesz=1M64,xtal=160,ssl=basic --build-property "build.extra_flags=-DESP8266" ${SDK_PROPERTY} --output-dir', $script);
+
+        $file = tempnam(sys_get_temp_dir(), 'ardu');
+        file_put_contents($file, $script);
+        exec('bash -n ' . escapeshellarg($file) . ' 2>&1', $output, $code);
+        unlink($file);
+        self::assertSame(0, $code, implode("\n", $output));
+    }
+
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
     public function testNazwaPlytkiZNawiasamiNiePsujeSkladni(): void
     {
         $this->defineLegacyConstants();
@@ -94,6 +118,7 @@ final class ArduinoBuildScriptTest extends TestCase
         string $jsonDefinition = '""',
         string $libraries = '${ZRODLA}/lib/SuplaDevice',
         string $boardName = 'Gosund',
+        string $sdkLibraries = '',
     ): ArduinoBuildScript
     {
         $arguments = [
@@ -120,6 +145,10 @@ final class ArduinoBuildScriptTest extends TestCase
             'bootloaderOffset' => '0x0',
             'jobs' => 'JOBS=4',
         ];
+        if ($sdkLibraries !== '') {
+            $arguments['sdkLibraries'] = $sdkLibraries;
+            $arguments['coreLibraries'] = '/root/.arduino15/packages/esp32/tools/esp32s2-libs/3.3.12/versions.txt';
+        }
         return new ArduinoBuildScript(...$arguments);
     }
 

@@ -92,13 +92,22 @@ class Board
      */
     public static function esptoolVersion(string $fqbn): ?string
     {
+        return self::toolVersion($fqbn, 'esptool_py');
+    }
+
+    /**
+     * Wersja narzędzia rdzenia (tools_dependencies płytki, np. esp32s2-libs) z zapisanego katalogu płytek; null,
+     * gdy płytki albo narzędzia nie ma.
+     */
+    public static function toolVersion(string $fqbn, string $name): ?string
+    {
         foreach(StateStore::shared()->get(StateStore::ARDUINO_BOARDS) ?? [] as $board) {
             $details = is_array($board) ? ($board['details'] ?? null) : null;
             if(!is_array($board) || ($board['id'] ?? null) !== $fqbn || !is_array($details) || !is_array($details['tools_dependencies'] ?? null)) {
                 continue;
             }
             foreach($details['tools_dependencies'] as $tool) {
-                if(is_array($tool) && ($tool['name'] ?? null) === 'esptool_py' && is_string($tool['version'] ?? null)) {
+                if(is_array($tool) && ($tool['name'] ?? null) === $name && is_string($tool['version'] ?? null)) {
                     return $tool['version'];
                 }
             }

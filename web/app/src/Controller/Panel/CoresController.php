@@ -12,6 +12,7 @@ namespace App\Controller\Panel;
 use App\Arduino\CoreInstaller;
 use App\Arduino\PlatformioSources;
 use App\Platformio\PackageInstaller;
+use App\Platformio\SdkVariants;
 use App\Platformio\PioEnvironments;
 use App\Platformio\PlatformioReleases;
 use App\Panel\ActivityLogger;
@@ -43,6 +44,7 @@ class CoresController extends AbstractController
         private readonly ActivityLogger $activity,
         private readonly PackageInstaller $packages,
         private readonly PlatformioReleases $platformioReleases,
+        private readonly SdkVariants $sdk,
     ) {}
 
     #[Route('/rdzenie', name: 'panel_cores', methods: ['GET'])]
@@ -56,6 +58,7 @@ class CoresController extends AbstractController
             'platformio' => $this->platformioModes(),
             'packages' => $this->packages->known(),
             'platformioComponents' => $this->platformioComponents($sources),
+            'sdk' => $this->sdk->status(),
             // Wersja rdzenia ESP32 z platformio.ini głównego repozytorium — tej używa GUI-Generic w PlatformIO
             'repoCore' => ['esp32' => $sources['gg']['esp32core'] ?? '', 'esp8266' => $sources['gg']['esp8266core'] ?? ''],
             'pending' => $this->installer->pending(),

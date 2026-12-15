@@ -46,4 +46,16 @@ class PlatformioCli
 
         return $process->getOutput();
     }
+
+    /**
+     * Polecenie powłoki w kontenerze platformio w tle (docker exec -d) — bez czekania na wynik.
+     */
+    public function detached(string $command): void
+    {
+        $process = new Process(['docker', 'exec', '-d', $this->container(), 'sh', '-c', $command], null, null, null, 60);
+        $process->run();
+        if (!$process->isSuccessful()) {
+            throw new \RuntimeException(trim('docker exec -d ' . $this->container() . ': ' . $process->getErrorOutput()));
+        }
+    }
 }

@@ -42,6 +42,10 @@ final readonly class ArduinoBuildScript
      * @param string $esptoolDir katalog esptool zainstalowanego rdzenia ESP32 ('' = najnowszy na dysku)
      * @param string $chip układ dla esptool merge_bin
      * @param string $jobs wiersze skryptu ustawiające JOBS (CompileLimit::jobsShell())
+     * @param string $sdkLibraries katalog układu w bibliotekach ESP-IDF wariantu środowiska z custom_sdkconfig
+     *                             (SdkVariants) albo '' — biblioteki rdzenia
+     * @param string $coreLibraries versions.txt bibliotek ESP-IDF rdzenia arduino-cli; wariant tylko przy tej samej
+     *                              wersji ESP-IDF
      */
     public function __construct(
         public string $script,
@@ -66,6 +70,8 @@ final readonly class ArduinoBuildScript
         public string $flashSize,
         public string $bootloaderOffset,
         public string $jobs,
+        public string $sdkLibraries = '',
+        public string $coreLibraries = '',
     ) {}
 
     public function render(): string
@@ -92,8 +98,8 @@ if [ -f \"" . GUI_GENERIC . "_{$this->hash}/GUI-Generic.ino\" ]; then
 elif [ -f \"" . GUI_GENERIC . "_{$this->hash}/main.cpp\" ]; then
 	mv " . GUI_GENERIC . "_{$this->hash}/main.cpp " . GUI_GENERIC . "_{$this->hash}/GUI-Generic_{$this->hash}.ino
 fi
-{$this->jobs}
-arduino-cli compile --no-color --quiet --clean -e --jobs \${JOBS} " . ($this->libraries ? "--library \"$this->libraries\" " : '') . "--libraries \"" . GUI_GENERIC . "_{$this->hash}/libraries\" -b {$this->fqbn}{$this->properties} --output-dir {$this->output} . > status.log 2>error.log
+{$this->jobs}" . $this->sdkCheck() . "
+arduino-cli compile --no-color --quiet --clean -e --jobs \${JOBS} " . ($this->libraries ? "--library \"$this->libraries\" " : '') . "--libraries \"" . GUI_GENERIC . "_{$this->hash}/libraries\" -b {$this->fqbn}{$this->properties}" . ($this->sdkLibraries !== '' ? ' ${SDK_PROPERTY}' : '') . " --output-dir {$this->output} . > status.log 2>error.log
 EXIT_CODE=$?
 " . PartitionTable::imageSizeCheck("{$this->output}/GUI-Generic_{$this->hash}.ino.bin", "{$this->output}/GUI-Generic_{$this->hash}.ino.partitions.bin") . "
 echo xxxxxxxxxxxxxxxxxx
@@ -170,5 +176,29 @@ echo xxxxxxxxxxxxxxxxxx
 ";
 
         return $cmd;
+    }
+
+    /**
+     * Wiersze wybierające biblioteki ESP-IDF wariantu (SDK_PROPERTY), gdy wersja ESP-IDF wariantu i rdzenia
+     * arduino-cli jest ta sama; inaczej biblioteki rdzenia. Bez wariantu — nic (skrypt jak dotąd).
+     */
+    private function sdkCheck(): string
+    {
+        if ($this->sdkLibraries === '') {
+            return '';
+        }
+        $variant = escapeshellarg($this->sdkLibraries . '/versions.txt');
+        $core = escapeshellarg($this->coreLibraries);
+
+        return "
+# Biblioteki ESP-IDF z custom_sdkconfig środowiska firmware (wariant), o ile ta sama wersja ESP-IDF co w rdzeniu
+SDK_PROPERTY=''
+SDK_IDF=$(grep '^esp-idf:' {$variant} 2>/dev/null)
+if [ -n \"\${SDK_IDF}\" ] && grep -qxF \"\${SDK_IDF}\" {$core} 2>/dev/null; then
+	SDK_PROPERTY=" . escapeshellarg('--build-property compiler.sdk.path=' . $this->sdkLibraries) . "
+	echo \"Biblioteki ESP-IDF: wariant {$this->sdkLibraries}\"
+else
+	echo \"Biblioteki ESP-IDF: rdzeń (wariant z inną wersją ESP-IDF)\"
+fi";
     }
 }

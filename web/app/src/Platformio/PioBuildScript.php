@@ -30,6 +30,9 @@ final readonly class PioBuildScript
     /** Pomocnik w kontenerze platformio (platformio/scripts montowany jako /ggb) */
     public const HELPER = '/ggb/ggb_env.py';
 
+    /** Pomocnik wariantów bibliotek ESP-IDF dla środowisk z custom_sdkconfig (SdkVariants) */
+    public const SDK_HELPER = '/ggb/ggb_sdk.py';
+
     /**
      * @param string $script ścieżka skryptu w kolejce (<katalog danych>/<hash>.sh)
      * @param string $output katalog wersji zamówienia
@@ -64,6 +67,8 @@ final readonly class PioBuildScript
         public string $bootloaderOffset = '',
         // Wiersze skryptu ustawiające JOBS (CompileLimit::jobsShell()); puste = domyślna PlatformIO (liczba rdzeni)
         public string $jobs = '',
+        // Katalog wariantów bibliotek ESP-IDF (SdkVariants) dla środowisk z custom_sdkconfig; puste = bez wariantów
+        public string $sdkRoot = '',
     ) {}
 
     public function render(): string
@@ -79,7 +84,10 @@ final readonly class PioBuildScript
             . ' --version ' . escapeshellarg($this->version)
             . ' --hash ' . escapeshellarg($this->optionsHash)
             . ($this->builderHost !== '' ? ' --host ' . escapeshellarg($this->builderHost) : '')
-            . ($this->partitions !== '' ? ' --partitions ' . escapeshellarg($this->partitions) : '');
+            . ($this->partitions !== '' ? ' --partitions ' . escapeshellarg($this->partitions) : '')
+            // Warianty bibliotek ESP-IDF: środowisko z custom_sdkconfig kompiluje się na gotowym wariancie albo bez
+            // custom_sdkconfig (bez przebudowy wspólnego pakietu frameworka w trakcie zamówienia)
+            . ($this->sdkRoot !== '' ? ' --sdk ' . escapeshellarg($this->sdkRoot) : '');
         // Rozmiar pamięci i adres bootloadera obrazu ESP32 w formacie wiersza merge_bin skryptu arduino-cli
         $merge = $this->flashSize !== '' ? "# Obraz scalony (firmware.factory.bin) jak merge_bin --flash_size {$this->flashSize} {$this->bootloaderOffset} \n" : '';
         $cmd = "#!/bin/bash

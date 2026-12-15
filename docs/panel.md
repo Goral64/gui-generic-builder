@@ -36,6 +36,10 @@ dobierają się do maszyny.
 **PlatformIO** (tylko nowa wersja): włączane osobno dla każdego trybu. Wtedy w formularzu pojawia się wybór
 kompilatora.
 
+Gdy środowisko w `platformio.ini` firmware ma `custom_sdkconfig` (np. mniejsze bufory TLS dla ESP32-S2), builder
+raz buduje do niego biblioteki ESP-IDF, w tle, kilka minut, i używa ich w obu kompilatorach. Stan widać w „Rdzeniach
+Arduino”. Do tego czasu zamówienia kompilują się na zwykłych bibliotekach.
+
 **Przerwa techniczna**: strona pokazuje komunikat zamiast formularza. Panel działa dalej.
 
 ## To samo z konsoli
