@@ -113,9 +113,14 @@ class FilesTest(unittest.TestCase):
                 os.makedirs(os.path.join(shared, name))
             open(os.path.join(shared, ggb_sdk.LIBS_PACKAGE + '.pio-link'), 'w').close()
             os.makedirs(os.path.join(packages, 'tool-scons'))
+            os.makedirs(os.path.join(shared, 'tool-ninja'))
+            with open(os.path.join(shared, 'tool-ninja', 'ninja'), 'w') as handle:
+                handle.write('x')
             ggb_sdk.link_packages(packages, shared)
-            self.assertEqual(['tool-scons', 'toolchain-xtensa-esp-elf'], sorted(os.listdir(packages)))
-            self.assertTrue(os.path.islink(os.path.join(packages, 'toolchain-xtensa-esp-elf')))
+            self.assertEqual(['tool-ninja', 'tool-scons', 'toolchain-xtensa-esp-elf'], sorted(os.listdir(packages)))
+            self.assertTrue(os.path.islink(os.path.join(packages, 'toolchain-xtensa-esp-elf')), 'duży pakiet — dowiązanie')
+            self.assertFalse(os.path.islink(os.path.join(packages, 'tool-ninja')), 'małe narzędzie — kopia')
+            self.assertTrue(os.path.isfile(os.path.join(packages, 'tool-ninja', 'ninja')))
             self.assertFalse(os.path.islink(os.path.join(packages, 'tool-scons')), 'istniejący pakiet zostaje')
 
     def test_ponowna_proba_po_dobie(self):

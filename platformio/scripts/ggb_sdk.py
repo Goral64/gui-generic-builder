@@ -8,8 +8,9 @@ pioarduino przebudowuje je w trakcie kompilacji we wspólnym pakiecie frameworka
 instaluje ten pakiet od nowa — przy wielu zamówieniach naraz to się nie sprawdza. Dlatego biblioteki dla takiego
 środowiska budujemy raz, do osobnego wariantu, a zamówienia tylko z niego korzystają:
 
-  <katalog>/<klucz>/packages/              katalog pakietów PlatformIO wariantu: dowiązania do wspólnych pakietów
-                                           i własna kopia framework-arduinoespressif32-libs (tylko katalog układu)
+  <katalog>/<klucz>/packages/              katalog pakietów PlatformIO wariantu: dowiązania do dużych wspólnych
+                                           pakietów, kopie małych narzędzi i własna kopia
+                                           framework-arduinoespressif32-libs (tylko katalog układu)
   <katalog>/<klucz>/ggb-sdkconfig.defaults sdkconfig.defaults z przebudowy (pioarduino porównuje jego pierwszy wiersz)
   <katalog>/<klucz>/ggb-variant.json       opis wariantu
   <katalog>/status.json                    stan dla panelu i buildera (źródło → środowiska → wariant)
@@ -41,8 +42,12 @@ LIBS_FILES = ('.piopm', 'package.json', 'tools.json', 'versions.txt')
 # Jak UNICORE_FLAGS w builder/frameworks/arduino.py platformy
 UNICORE_FLAGS = ('CORE32SOLO1', 'CONFIG_FREERTOS_UNICORE=y')
 
-# Nieudana przebudowa wariantu — kolejna próba dopiero po tym czasie (albo po zmianie klucza)
+# Nieudana przebudowa wariantu — kolejna próba dopiero po tym czasie (albo po zmianie klucza lub tego pliku)
 RETRY_SECONDS = 24 * 3600
+
+# Narzędzia mniejsze niż tyle MB wariant dostaje jako kopie: przebudowa potrafi doinstalować narzędzie z innego
+# źródła (np. tool-scons z wydań pioarduino zamiast z rejestru) i nadpisuje wtedy katalog, a dowiązania nie umie
+TOOL_COPY_MB = 50
 
 KEY = re.compile(r'^[0-9a-f]{16}$')
 
@@ -204,13 +209,21 @@ def ready(root, key):
 
 
 def link_packages(packages_dir, shared_dir):
-    """Dowiązania do wspólnych pakietów (poza bibliotekami) — także do pakietów doinstalowanych później."""
+    """
+    Wspólne pakiety (poza bibliotekami) w katalogu pakietów wariantu — także doinstalowane później: małe narzędzia
+    jako kopie, reszta jako dowiązania.
+    """
     for name in os.listdir(shared_dir):
         if name == LIBS_PACKAGE or name.startswith('.') or name.endswith('.pio-link'):
             continue
+        source = os.path.join(shared_dir, name)
         target = os.path.join(packages_dir, name)
-        if not os.path.lexists(target):
-            os.symlink(os.path.join(shared_dir, name), target)
+        if os.path.lexists(target):
+            continue
+        if name.startswith('tool-') and os.path.isdir(source) and size_mb(source) < TOOL_COPY_MB:
+            shutil.copytree(source, target, symlinks=True)
+        else:
+            os.symlink(source, target)
 
 
 def partitions_file(project, env):
@@ -344,6 +357,8 @@ def sync(root, sources):
         print('przebudowa wariantów już trwa')
         return 0
     previous = load(root).get('sources', {})
+    with open(os.path.abspath(__file__), 'rb') as handle:
+        helper = hashlib.sha1(handle.read()).hexdigest()
     status = {'running': True, 'at': now(), 'sources': {}}
     plan = []
     for name, directory in sources:
@@ -366,8 +381,9 @@ def sync(root, sources):
             if ready(root, info['key']):
                 result['status'] = 'ok'
                 result['at'] = old.get('at', now()) if old.get('key') == info['key'] else now()
-            elif old.get('key') == info['key'] and old.get('status') == 'error' and not retry_due(old.get('at', '')):
-                result.update({k: old[k] for k in ('status', 'at', 'message') if k in old})
+            elif (old.get('key') == info['key'] and old.get('status') == 'error' and old.get('helper') == helper
+                  and not retry_due(old.get('at', ''))):
+                result.update({k: old[k] for k in ('status', 'at', 'message', 'helper') if k in old})
             else:
                 plan.append((name, directory, info))
             entry['environments'][env] = result
@@ -389,7 +405,7 @@ def sync(root, sources):
         except Exception as error:  # noqa: BLE001 — wynik trafia do panelu
             shutil.rmtree(os.path.join(root, info['key'] + '.tmp'), ignore_errors=True)
             shutil.rmtree(os.path.join(root, '.work-' + info['key']), ignore_errors=True)
-            outcome = {'status': 'error', 'at': now(), 'message': str(error)}
+            outcome = {'status': 'error', 'at': now(), 'message': str(error), 'helper': helper}
         built[info['key']] = outcome
         result.update(outcome)
         save(root, status)
