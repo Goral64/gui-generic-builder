@@ -7,8 +7,8 @@
 set -euo pipefail
 
 REPO_DEFAULT="https://github.com/Goral64/gui-generic-builder.git"
-BRANCH_OLD="main"
-BRANCH_NEW="new-gg"
+BRANCH_OLD="old-gg"
+BRANCH_NEW="main"
 
 # Usługi, których zatrzymanie lub przebudowa przerywa trwającą kompilację
 SENSITIVE_SERVICES=" automation arduino-cli platformio "

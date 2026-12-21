@@ -12,8 +12,8 @@ własną kopię albo coś w builderze zmienić.
 
 ## Dwie wersje
 
-- **stara** (gałąź `main`) — kompiluje GUI-Generic,
-- **nowa** (gałąź `new-gg`) — kompiluje GUI-Generic NX, następcę starego firmware. Ma też konwerter konfiguracji
+- **stara** (gałąź `old-gg`) — kompiluje GUI-Generic,
+- **nowa** (gałąź `main`) — kompiluje GUI-Generic NX, następcę starego firmware. Ma też konwerter konfiguracji
   ze starego firmware na nowy (`/converter`) i drugi kompilator do wyboru, PlatformIO.
 
 Mogą działać obok siebie na jednym komputerze.
