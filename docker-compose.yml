@@ -136,7 +136,7 @@ services:
     image: ${COMPOSE_PROJECT_NAME}-web
     build:
       context: ./web
-      # dev (WSL: Xdebug, pakiety dev) lub prod (test i produkcja)
+      # dev (Xdebug, pakiety dev) lub prod (serwery)
       target: ${WEB_TARGET:-dev}
     container_name: ${COMPOSE_PROJECT_NAME}_web
     restart: unless-stopped
@@ -145,7 +145,7 @@ services:
     ports:
       - "${BUILDER_PORT}:80"
       - "${BUILDER_PORT2}:80"
-    # Xdebug łączy się z IDE na maszynie z Dockerem (PhpStorm Remote Development w WSL)
+    # Xdebug łączy się z IDE na maszynie z Dockerem
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
