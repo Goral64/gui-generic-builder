@@ -1,7 +1,7 @@
 <?php
 /**
  * GUI-Generic Builder — tryb testowy
- * Uruchamia aplikację z TEST=true (branch develop zamiast master).
+ * Uruchamia aplikację z TEST=true (źródła firmware z gałęzi testowej).
  * @author Goral64
  */
 

@@ -1,6 +1,7 @@
 # GUI-Generic Builder
 
-Strona do zamawiania firmware [GUI-Generic](https://github.com/krycha88/GUI-Generic) dla ESP8266 i ESP32.
+Strona do zamawiania firmware [GUI-Generic](https://github.com/krycha88/GUI-Generic) i
+[GUI-Generic NX](https://github.com/krycha88/GUI-Generic-NX) dla ESP8266 i ESP32.
 Wybierasz w przeglądarce płytkę, rozmiar pamięci i funkcje, a builder kompiluje gotowy plik `.bin`
 i pozwala wgrać go przez USB prosto z przeglądarki.
 

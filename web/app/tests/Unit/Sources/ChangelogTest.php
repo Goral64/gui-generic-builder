@@ -21,7 +21,7 @@ final class ChangelogTest extends TestCase
 
         ## NX26.10.23.3
 
-        <!-- codex-changelog: d843575..0a271a0 -->
+        <!-- generator: d843575..0a271a0 -->
 
         ### Poprawki
 
@@ -63,7 +63,7 @@ final class ChangelogTest extends TestCase
     {
         $html = Changelog::fromMarkdown(self::MARKDOWN, 'pl')->versions[0]['html'];
 
-        self::assertStringNotContainsString('codex-changelog', $html);
+        self::assertStringNotContainsString('generator:', $html);
         self::assertStringNotContainsString('<!--', $html);
         self::assertStringNotContainsString('<b>', $html);
         self::assertStringNotContainsString('javascript:', $html);
