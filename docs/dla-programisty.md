@@ -82,7 +82,7 @@ reCAPTCHA, limity kompilacji, harmonogram).
 repozytorium i gałęzie:
 
 ```bash
-GGB_REPO=/ścieżka/do/repozytorium GGB_BRANCH_OLD=develop GGB_BRANCH_NEW=new-gg-develop ./ggb.sh install --advanced
+GGB_REPO=/ścieżka/do/repozytorium GGB_BRANCH_OLD=old-gg-develop GGB_BRANCH_NEW=develop ./ggb.sh install --advanced
 ```
 
 Adres `GGB_REPO` w postaci `git@github-ggb:…` uruchamia konfigurację klucza wdrożeniowego (repozytorium prywatne).
