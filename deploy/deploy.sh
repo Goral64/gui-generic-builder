@@ -23,6 +23,33 @@ restore_scheduler() {
     fi
 }
 
+# Zmiana nazw gałęzi: stara wersja main → old-gg, develop → old-gg-develop; nowa new-gg → main,
+# new-gg-develop → develop. Lokalna gałąź dostaje nową nazwę tylko wtedy, gdy jej gałąź zdalna znikła albo nie jest
+# już kontynuacją lokalnej, a gałąź zdalna o nowej nazwie zawiera bieżący stan. Pliki zostają bez zmian.
+rename_branch() {
+    local branch target
+    branch=$(git branch --show-current)
+    case "$branch" in
+        main) target=old-gg ;;
+        develop) target=old-gg-develop ;;
+        new-gg) target=main ;;
+        new-gg-develop) target=develop ;;
+        *) return 0 ;;
+    esac
+    if git rev-parse -q --verify "refs/remotes/origin/$branch" > /dev/null \
+        && git merge-base --is-ancestor HEAD "refs/remotes/origin/$branch"; then
+        return 0
+    fi
+    git rev-parse -q --verify "refs/remotes/origin/$target" > /dev/null || return 0
+    git merge-base --is-ancestor HEAD "refs/remotes/origin/$target" || return 0
+    if git rev-parse -q --verify "refs/heads/$target" > /dev/null; then
+        fail "gałąź $branch ma teraz nazwę $target, ale lokalna gałąź $target już istnieje — wymagana ręczna decyzja"
+    fi
+    info "Gałąź $branch ma teraz nazwę $target — zmiana nazwy lokalnej gałęzi"
+    git branch -m "$branch" "$target"
+    git branch --set-upstream-to="origin/$target" > /dev/null
+}
+
 http_code() {
     curl -s -o /dev/null -w '%{http_code}' -A 'Mozilla/5.0 (ggb-deploy)' "http://localhost:$PORT/" || true
 }
@@ -49,8 +76,12 @@ main() {
     PROJECT=$(env_value COMPOSE_PROJECT_NAME)
     PORT=$(env_value BUILDER_PORT)
     WEB="${PROJECT}_web"
+    [ -n "$(git branch --show-current)" ] || fail "repozytorium nie jest na żadnej gałęzi"
+
+    info "Pobieranie zmian z GitHuba"
+    git fetch --prune origin
+    rename_branch
     BRANCH=$(git branch --show-current)
-    [ -n "$BRANCH" ] || fail "repozytorium nie jest na żadnej gałęzi"
     git rev-parse --abbrev-ref '@{u}' >/dev/null 2>&1 || fail "gałąź $BRANCH nie ma gałęzi zdalnej"
 
     info "Katalog: $(pwd) | gałąź: $BRANCH | projekt: $PROJECT"
@@ -59,9 +90,6 @@ main() {
         git status --short --untracked-files=no
         fail "na serwerze są lokalne zmiany w plikach śledzonych — wdrożenie przerwane"
     fi
-
-    info "Pobieranie zmian z GitHuba"
-    git fetch --prune origin
 
     # --since: stan sprzed aktualizacji przekazany przez poprzednią wersję skryptu po jego samoaktualizacji
     local OLD NEW CHANGED
