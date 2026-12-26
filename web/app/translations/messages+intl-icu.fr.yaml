@@ -43,7 +43,7 @@ converter.fb_err_description: "Décrivez le problème (jusqu’à 4000 caractèr
 converter.fb_err_limit: "Trop de signalements depuis cette adresse — réessayez dans une heure."
 converter.fb_err_send: "Le signalement n’a pas pu être envoyé. Réessayez plus tard."
 converter.fb_file_size: "Taille du fichier"
-converter.fb_intro: "Si le résultat de la conversion est faux ou si le fichier n’a pas été reconnu, envoyez un signalement. La description est envoyée avec le fichier de configuration sans données d’accès (WiFi, mots de passe, GUID, AUTHKEY, e-mail, serveur, nom de l’appareil) et — si la version du fichier est connue — sans jetons pushover, liens directs, adresses MAC ni clés wM-Bus. Les signalements sont conservés jusqu’à 180 jours et servent uniquement à améliorer le convertisseur."
+converter.fb_intro: "Si le résultat de la conversion est faux ou si le fichier n’a pas été reconnu, envoyez un signalement. La description est envoyée avec le fichier de configuration sans données d’accès (WiFi, mots de passe, GUID, AUTHKEY, e-mail, serveur, nom de l’appareil) et sans jetons pushover, liens directs, adresses MAC ni clés wM-Bus. Les signalements sont conservés jusqu’à 180 jours et servent uniquement à améliorer le convertisseur."
 converter.fb_nick: "Pseudo sur le forum Supla (facultatif)"
 converter.fb_preview: "Voir ce qui sera envoyé"
 converter.fb_send: "Envoyer le signalement"

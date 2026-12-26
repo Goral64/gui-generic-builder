@@ -4,6 +4,7 @@
  * GUI-Generic Builder
  * FeedbackSanitizer.php — usuwa dane dostępowe z pliku .dat zgłoszenia (niezależnie od czyszczenia w przeglądarce)
  * Początek pliku (GUID … e-mail, 586 B) ma ten sam układ we wszystkich wersjach GUI-Generic: pola o długości + 1 B.
+ * Gdy układ pliku nie jest rozpoznany, dalsza część jest maskowana (maskUnknown).
  * Te same wartości zastępcze co ANONYMOUS w public/scripts/gg-sdg-converter.js.
  * @author Goral64
  */
@@ -13,8 +14,11 @@ namespace App\Converter;
 use function array_map;
 use function chr;
 use function implode;
+use function preg_match;
+use function preg_replace_callback;
 use function range;
 use function str_pad;
+use function str_repeat;
 use function strlen;
 use function substr;
 use function substr_replace;
@@ -29,7 +33,13 @@ final class FeedbackSanitizer
     public const PREFIX_SIZE = 586;
     public const MAX_SIZE = 16384;
 
-    public static function sanitize(string $dat): string
+    /** Wartości, które zostają w pliku o nierozpoznanym układzie: liczba do 6 znaków albo adres DS18B20. */
+    private const SAFE_VALUE = '/^(?:[-+]?[0-9.]{1,6}|28[0-9A-F]{14})$/D';
+
+    /**
+     * @param bool $layoutKnown czy konwerter rozpoznał układ pliku (przeglądarka wyczyściła wtedy tokeny, linki i klucze)
+     */
+    public static function sanitize(string $dat, bool $layoutKnown): string
     {
         $replacement = [
             'GUID' => implode('', array_map(chr(...), range(0xA0, 0xAF))),
@@ -47,6 +57,20 @@ final class FeedbackSanitizer
             $offset += $length + 1;
         }
 
-        return $dat;
+        return $layoutKnown ? $dat : substr($dat, 0, self::PREFIX_SIZE) . self::maskUnknown(substr($dat, self::PREFIX_SIZE));
+    }
+
+    /**
+     * Zamienia na „x” wartości (rozdzielone zerem albo przecinkiem) oprócz SAFE_VALUE, bez zmiany długości — to samo
+     * co maskUnknown() w public/scripts/gg-sdg-converter.js.
+     */
+    private static function maskUnknown(string $data): string
+    {
+        return (string) preg_replace_callback(
+            '/[^\x00,]+/',
+            static fn(array $match): string => preg_match(self::SAFE_VALUE, $match[0]) === 1
+                ? $match[0] : str_repeat('x', strlen($match[0])),
+            $data,
+        );
     }
 }

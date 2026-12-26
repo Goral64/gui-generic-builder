@@ -43,7 +43,7 @@ converter.fb_err_description: "Beschreiben Sie das Problem (bis zu 4000 Zeichen)
 converter.fb_err_limit: "Zu viele Meldungen von dieser Adresse — versuchen Sie es in einer Stunde erneut."
 converter.fb_err_send: "Die Meldung konnte nicht gesendet werden. Versuchen Sie es später erneut."
 converter.fb_file_size: "Dateigröße"
-converter.fb_intro: "Wenn das Ergebnis falsch ist oder die Datei nicht erkannt wurde, senden Sie eine Meldung. Mit der Beschreibung wird die Konfigurationsdatei ohne Zugangsdaten gesendet (WLAN, Passwörter, GUID, AUTHKEY, E-Mail, Server, Gerätename) und — bei bekannter Dateiversion — ohne Pushover-Tokens, Direktlinks, MAC-Adressen und wM-Bus-Schlüssel. Meldungen werden bis zu 180 Tage gespeichert und nur zur Verbesserung des Konverters verwendet."
+converter.fb_intro: "Wenn das Ergebnis falsch ist oder die Datei nicht erkannt wurde, senden Sie eine Meldung. Mit der Beschreibung wird die Konfigurationsdatei ohne Zugangsdaten gesendet (WLAN, Passwörter, GUID, AUTHKEY, E-Mail, Server, Gerätename) und ohne Pushover-Tokens, Direktlinks, MAC-Adressen und wM-Bus-Schlüssel. Meldungen werden bis zu 180 Tage gespeichert und nur zur Verbesserung des Konverters verwendet."
 converter.fb_nick: "Nickname im Supla-Forum (optional)"
 converter.fb_preview: "Ansehen, was gesendet wird"
 converter.fb_send: "Meldung senden"

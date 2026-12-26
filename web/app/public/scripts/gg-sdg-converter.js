@@ -19,7 +19,7 @@ const { TEXTS } = await import(`./gg-sdg-converter-texts.js${new URL(import.meta
  * licznik impulsów NX26.11.25.2, SHT3x NX26.10.26.2). SDG_SOURCE: commit krycha88/GUI-Generic-NX, z którym sprawdzono formaty (typy
  * kanałów, ConfigData, OledConfigBlob, Backup / Restore).
  */
-export const CONVERTER_VERSION = '26.12.06.1';
+export const CONVERTER_VERSION = '26.12.26';
 export const SDG_MIN_VERSION = 'NEW26.10.12.1';
 export const SDG_SOURCE = '532aa2e';
 
@@ -1532,9 +1532,32 @@ export const ANONYMOUS = {
 const PRIVATE_FIELDS = ['PUSHOVER_TOKEN', 'PUSHOVER_USER', 'PUSHOVER_MASSAGE', 'DIRECT_LINKS_ON', 'DIRECT_LINKS_OFF',
     'DIRECT_LINKS_SENSOR', 'WAKE_ON_LAN_MAC', 'WMBUS_SENSOR_ID', 'WMBUS_SENSOR_KEY'];
 
+/** Wartości, które zostają w pliku o nierozpoznanym układzie: liczba do 6 znaków albo adres DS18B20. */
+const SAFE_VALUE = /^(?:[-+]?[0-9.]{1,6}|28[0-9A-F]{14})$/;
+
+/**
+ * Zamienia na „x” wartości (rozdzielone zerem albo przecinkiem) od podanego miejsca, oprócz SAFE_VALUE. Długości zostają,
+ * żeby dało się ustalić układ pliku. To samo robi serwer (FeedbackSanitizer::maskUnknown).
+ */
+function maskUnknown(bytes, from) {
+    const separator = (byte) => byte === 0 || byte === 0x2C;
+    let start = from;
+    while (start < bytes.length) {
+        let end = start;
+        while (end < bytes.length && !separator(bytes[end])) {
+            end++;
+        }
+        if (end > start && !SAFE_VALUE.test(String.fromCharCode(...bytes.subarray(start, end)))) {
+            bytes.fill(0x78, start, end);
+        }
+        start = end + 1;
+    }
+}
+
 /**
  * Kopia pliku .dat do zgłoszenia problemu: ten sam rozmiar i układ, bez danych dostępowych (początek pliku, wspólny
- * dla wszystkich wersji GG) i — przy rozpoznanym układzie — bez tokenów, linków, adresów MAC i kluczy wM-Bus.
+ * dla wszystkich wersji GG) oraz bez tokenów, linków, adresów MAC i kluczy wM-Bus. Przy nierozpoznanym układzie nie
+ * wiadomo, gdzie są te pola, więc maskowane jest wszystko poza krótkimi liczbami i adresami DS18B20 (maskUnknown).
  */
 export function anonymizeDat(input) {
     // Zawsze nowa tablica Uint8Array (także dla Buffer z Node i ArrayBuffer z przeglądarki)
@@ -1562,6 +1585,9 @@ export function anonymizeDat(input) {
         }
         offset += length + 1;
     });
+    if (!variant) {
+        maskUnknown(bytes, layoutSize(layout.slice(0, CREDENTIAL_FIELDS)));
+    }
     return bytes;
 }
 

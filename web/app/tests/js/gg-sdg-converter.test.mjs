@@ -799,12 +799,29 @@ test('plik do zgłoszenia: pushover i direct links wyczyszczone przy znanym ukł
     for (const secret of ['tajnytoken', 'klucz', 'AA:BB']) {
         assert.ok(!text.includes(secret), secret);
     }
-    // nieznany układ: zmienia się tylko początek pliku
+});
+
+test('plik do zgłoszenia: przy nieznanym układzie zostają tylko krótkie liczby i adresy DS18B20', () => {
+    const secrets = {
+        PUSHOVER_TOKEN: 'tajnytoken', PUSHOVER_USER: 'uQiRzpo4DXghDmr9QzzgQu27', DIRECT_LINKS_ON: '1234/klucz',
+        WAKE_ON_LAN_MAC: 'AA:BB:CC:DD:EE:FF', WMBUS_SENSOR_ID: '12345678', WMBUS_SENSOR_KEY: '0123456789ABCDEF0123456789ABCDEF',
+        NAME_SENSOR: 'Salon,Łazienka',
+    };
+    const dat = makeDat('esp8266', { MAX_RELAY: '1', ADDR_DS18B20: '28FF30DB321703A8', ...secrets }, { 12: { nr: 0, fn: F.RELAY } });
+    // Dodatkowe zero na końcu — rozmiar nie pasuje do żadnego układu
     const unknown = new Uint8Array(dat.length + 1);
     unknown.set(dat);
+    assert.equal(detectVariant(unknown), null);
     const anonymous = anonymizeDat(unknown);
-    assert.ok(decoder.decode(anonymous.subarray(586)).includes('tajnytoken'));
-    assert.ok(!decoder.decode(anonymous.subarray(0, 586)).includes('TestWiFi'));
+    assert.equal(anonymous.length, unknown.length);
+    const text = decoder.decode(anonymous);
+    for (const secret of ['TestWiFi', 'Salon', ...Object.values(secrets)]) {
+        assert.ok(!text.includes(secret), secret);
+    }
+    assert.ok(text.includes('28FF30DB321703A8'));
+    // Bez zmian zostają separatory i długości, a przekaźnik nadal da się odczytać po odcięciu dodatkowego bajtu
+    assert.ok(anonymous.subarray(586).every((byte, i) => byte === unknown[586 + i] || (byte === 0x78 && ![0, 0x2C].includes(unknown[586 + i]))));
+    assert.deepEqual(convert(anonymous.subarray(0, dat.length)).plan.entries, convert(dat).plan.entries);
 });
 
 test('opcje do zaznaczenia przy budowie — z wpisów kanałów (przekaźnik, przycisk, krańcówki, CSE7766)', () => {

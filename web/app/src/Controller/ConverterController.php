@@ -134,7 +134,8 @@ class ConverterController extends AbstractController
 
     /**
      * Zgłoszenie problemu z konwersją: opis, opcjonalny nick z forum, plik .dat bez danych dostępowych i wynik
-     * konwersji z przeglądarki. Serwer ponownie czyści początek pliku (dane dostępowe) i ogranicza liczbę zgłoszeń.
+     * konwersji z przeglądarki. Serwer ponownie czyści plik (dane dostępowe,
+     * a przy nieznanym układzie także resztę) i ogranicza liczbę zgłoszeń.
      */
     public function feedback(Request $request): JsonResponse
     {
@@ -167,11 +168,12 @@ class ConverterController extends AbstractController
 
         $lang = is_string($data['lang'] ?? null) && in_array($data['lang'], Languages::SUPPORTED_LANGUAGES, true)
             ? $data['lang'] : 'pl';
+        $generation = self::shortText($data['generation'] ?? null);
         $entry = new ConverterFeedback(
             $description,
             $nick === '' ? null : mb_substr($nick, 0, self::NICK_MAX),
-            FeedbackSanitizer::sanitize($dat),
-            self::shortText($data['generation'] ?? null),
+            FeedbackSanitizer::sanitize($dat, $generation !== null),
+            $generation,
             self::shortText($data['arch'] ?? null),
             is_bool($data['actionTrigger'] ?? null) && $data['actionTrigger'],
             $result,
