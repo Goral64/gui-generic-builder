@@ -807,9 +807,6 @@ class Build
                 sdkRoot: DATA_DIR . '/' . SdkVariants::DIR,
             ))->render();
         }
-        // Skrypt nie tworzy symlinks/<hash> — bieżącą wersję zamówienia wskazuje baza (currentVersionPath())
-        file_put_contents($sh, $cmd);
-        chmod($sh, 0777);
         // Zamówienia ESP32 sprzed poprawki mają w zapisanym obiekcie taktowanie z ukrytego pola FCPU160 —
         // rekompilacja (nowa wersja GUI) przepisywałaby je z powrotem do zamówienia; dotyczy wyłącznie ESP8266
         if($this->mode !== CPU::ESP8266) {
@@ -820,7 +817,11 @@ class Build
         if(!$this->store()->hasDatabase()) {
             file_put_contents(DATA_DIR . "/metas/{$symlink}", $serialized);
         }
+        // Zapis przed skryptem — po nieudanym zapisie kolejka nie może skompilować zamówienia, którego nie ma w bazie
         $this->store()->save($this, $symlink, $serialized, $this->buildSource);
+        // Skrypt nie tworzy symlinks/<hash> — bieżącą wersję zamówienia wskazuje baza (currentVersionPath())
+        file_put_contents($sh, $cmd);
+        chmod($sh, 0777);
         $this->store()->incrementCounter('generated');
         $this->testMode = false;
 

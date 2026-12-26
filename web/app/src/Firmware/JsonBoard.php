@@ -21,6 +21,7 @@ use function is_array;
 use function is_scalar;
 use function json_decode;
 use function json_encode;
+use function mb_strlen;
 use function is_object;
 use function is_string;
 use function preg_replace;
@@ -53,6 +54,8 @@ class JsonBoard
         CPU::ESP32C6 => [31],
         CPU::ESP32S3 => [38],
     ];
+    /** Najdłuższa nazwa płytki w definicji JSON — kolumna firmware_builds.board_name */
+    public const NAME_MAX = 150;
     protected $format = null;
     protected $cpu = null;
     protected string $errors = "";
@@ -131,12 +134,25 @@ class JsonBoard
         return $result;
     }
 
+    /** Czy nazwa płytki w definicji JSON nie zmieści się w zamówieniu */
+    public static function nameTooLong(string $json): bool
+    {
+        $definition = json_decode($json);
+        $name = is_object($definition) ? ($definition->NAME ?? '') : '';
+
+        return is_scalar($name) && mb_strlen((string) $name) > self::NAME_MAX;
+    }
+
     protected function checkBoard(): bool
     {
         $result = true;
         $format = '';
         if (!isset($this->definition->NAME) || !isset($this->definition->GPIO)) {
             $this->details[] = self::text(T('json_board.missing_params'));
+            return false;
+        }
+        if (self::nameTooLong((string) json_encode($this->definition))) {
+            $this->details[] = self::text(T('json_board.name_too_long', ['max' => self::NAME_MAX]));
             return false;
         }
         $addedFlag = false;

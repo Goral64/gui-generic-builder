@@ -47,6 +47,18 @@ final class BuildScriptRevisionTest extends TestCase
         );
     }
 
+    public function testZamowienieZapisywaneWBaziePrzedSkryptemKolejki(): void
+    {
+        $method = new ReflectionMethod(Build::class, 'buildBin');
+        $code = implode('', array_slice(file((string) $method->getFileName()) ?: [], (int) $method->getStartLine() - 1, (int) $method->getEndLine() - (int) $method->getStartLine() + 1));
+        $save = strpos($code, '$this->store()->save(');
+        $queue = strpos($code, 'file_put_contents($sh,');
+
+        self::assertIsInt($save);
+        self::assertIsInt($queue);
+        self::assertLessThan($queue, $save, 'Nieudany zapis zamówienia zostawiałby w kolejce kompilację bez wiersza w bazie');
+    }
+
     /**
      * Skrót kodu bez komentarzy i białych znaków — zmiana samych komentarzy lub formatowania go nie zmienia.
      */

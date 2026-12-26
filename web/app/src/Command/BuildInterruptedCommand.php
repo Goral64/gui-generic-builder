@@ -218,7 +218,9 @@ class BuildInterruptedCommand extends Command
                 break;
             }
             $setStatus->run(new ArrayInput(['hash' => $run->getHash()]), $output);
-            $closed++;
+            if (!$run->isRunning()) {
+                $closed++;
+            }
         }
         $io->text($closed > 0 ? "Zamknięto osieroconych wpisów: {$closed}" : 'Brak osieroconych wpisów historii.');
 

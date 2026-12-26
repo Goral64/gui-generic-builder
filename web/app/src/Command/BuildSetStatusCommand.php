@@ -79,6 +79,10 @@ class BuildSetStatusCommand extends Command
         $entity = $this->firmwareBuildRepository->findByHash($hash);
         if ($entity === null) {
             $io->warning("Kompilacja $hash nie istnieje w bazie danych — pomijam");
+            // Wpis historii i tak trzeba zamknąć (wynik nieznany), chyba że zadanie jest jeszcze w kolejce
+            if (!$dryRun && (glob($this->dataDir . '/*_' . $hash . '.sh*') ?: []) === []) {
+                $this->closeRun($io, $hash, 'outdated', null);
+            }
             return Command::SUCCESS;
         }
 

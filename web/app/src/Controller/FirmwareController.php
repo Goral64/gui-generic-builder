@@ -230,6 +230,13 @@ class FirmwareController extends AbstractController
                 'details' => '',
             ]);
         }
+        if($request->request->get('board') === 'JSON_DEFINED'
+            && JsonBoard::nameTooLong($request->request->getString('json_definition'))) {
+            return new JsonResponse([
+                'error'   => F('request.invalid_params'),
+                'details' => F('json_board.name_too_long', ['max' => JsonBoard::NAME_MAX]),
+            ]);
+        }
         if($this->hasInvalidGuiParameters($request)) {
             return new JsonResponse([
                 'error'   => F('request.invalid_params'),
