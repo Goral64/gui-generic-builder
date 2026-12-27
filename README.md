@@ -53,6 +53,10 @@ Ustawienia (repozytoria, poczta, limity) zmienia się w panelu pod `/set-panel`.
 - [Gdy coś nie działa](docs/problemy.md)
 - [Dla programisty](docs/dla-programisty.md)
 
+## Wsparcie
+
+Jeśli projekt Ci się przydał, możesz [postawić mi kawę](https://buycoffee.to/goral64).
+
 ## Licencja
 
 Kod buildera jest udostępniony na licencji MIT (plik `LICENSE`). Elementy pochodzące z innych projektów
