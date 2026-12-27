@@ -53,6 +53,11 @@ Ustawienia (repozytoria, poczta, limity) zmienia się w panelu pod `/set-panel`.
 - [Gdy coś nie działa](docs/problemy.md)
 - [Dla programisty](docs/dla-programisty.md)
 
+## Wsparcie
+
+Jeśli builder albo GUI-Generic Ci się przydał, możesz postawić nam kawę na
+[buycoffee.to](https://buycoffee.to/gui-generic-and-builder) albo przez [PayPal](https://paypal.me/GUIGenericIBuilder).
+
 ## Licencja
 
 Kod buildera jest udostępniony na licencji MIT (plik `LICENSE`). Elementy pochodzące z innych projektów
