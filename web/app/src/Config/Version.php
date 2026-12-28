@@ -13,7 +13,6 @@ use App\Sources\BuilderFile;
 use App\Sources\SourceIdentity;
 use App\Sources\SourceMode;
 use App\State\SourceVersionStore;
-use App\Sources\SuplaDeviceVersion;
 
 use function chmod;
 use function define;
@@ -58,7 +57,6 @@ final class Version
             define('BUILDER_VERSION', $builder->version);
             define('BUILDER_PATH_VERSION', self::builderPathVersion($builder->buildVersion, $store->get(JSON_VER)));
             define('GUI_GENERIC_LIB', []);
-            define('SUPLADEVICE_VERSION', '');
 
             return;
         }
@@ -95,8 +93,6 @@ final class Version
         define('BUILDER_PATH_VERSION', self::builderPathVersion($builder->buildVersion, $jsonVer));
         // -------------------------------------------------------------------------
         define('GUI_GENERIC_LIB', $ggLib);
-        // Wersja z lokalnych źródeł bieżącego trybu (główny, /test, fork) — ta sama, która trafia do kompilacji
-        define('SUPLADEVICE_VERSION', SuplaDeviceVersion::fromSourceDir(GUI_SOURCE_DIR) ?? '');
         // -------------------------------------------------------------------------
         // Zapisane wersje (tabela source_versions, klucze guiVer… i jsonVer…). Brak zapisanej (świeża instalacja,
         // pierwsze uruchomienie po rozdzieleniu wersji) nie jest różnicą. Przejściowy zapis „G-J” z wcześniejszej

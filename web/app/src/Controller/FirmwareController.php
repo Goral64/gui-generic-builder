@@ -25,6 +25,7 @@ use arduino_cli\SocRules;
 use App\Sources\Changelog;
 use App\Sources\SourceMode;
 use App\Sources\SourceUnavailablePage;
+use App\Sources\SuplaDeviceVersion;
 use App\View\Fragments;
 use Config\Languages;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -148,7 +149,7 @@ class FirmwareController extends AbstractController
             // Rdzenie Arduino używane przez PlatformIO — nagłówek pokazuje je po wybraniu tego kompilatora
             'platformioBoardVersion'   => $platformioVersion !== null ? implode(', ', $frameworks['esp8266']) : '',
             'platformioBoard32Version' => $platformioVersion !== null ? implode(', ', $frameworks['esp32']) : '',
-            'suplaDeviceVersion'      => defined('SUPLADEVICE_VERSION') ? SUPLADEVICE_VERSION : '',
+            'suplaDeviceVersion'      => defined('GUI_SOURCE_DIR') ? SuplaDeviceVersion::fromSourceDir(GUI_SOURCE_DIR, BoardCatalog::current()->soc($defaultBoard) ?: null) : null,
             'espWebToolsVersion'      => $this->espWebTools->version() ?? '',
             'baseUrl'             => BASEURL,
             'isProduction'        => defined('PRODUCTION') && PRODUCTION,
@@ -426,13 +427,13 @@ class FirmwareController extends AbstractController
         $action = $request->request->get('action', 'build');
 
         return match($action) {
-            'changeBoard'  => new Response($this->changeBoardResult($request)),
+            'changeBoard'  => new Response(self::withSuplaDevice($this->changeBoardResult($request))),
             'boardGpio'    => new Response($this->boardGpioResult($request)),
             'getFromGuid'  => new Response(
-                GuidBoard::verify($request->request->get('guid_definition', ''), true)
+                self::withSuplaDevice(GuidBoard::verify($request->request->get('guid_definition', ''), true))
             ),
             'getFromJson'  => new Response(
-                JsonBoard::verify($request->request->get('json_definition', ''), true)
+                self::withSuplaDevice(JsonBoard::verify($request->request->get('json_definition', ''), true))
             ),
             default => $this->triggerBuild(),
         };
@@ -486,6 +487,24 @@ class FirmwareController extends AbstractController
             return $json;
         }
         $data['soc'] = BoardCatalog::current()->soc($board);
+
+        return (string) json_encode($data);
+    }
+
+    /**
+     * Dopisuje do odpowiedzi z układem płytki (lista, GUID, JSON) wersję SuplaDevice dla nagłówka strony — ESP8266
+     * i ESP32 mogą mieć osobne biblioteki.
+     */
+    private static function withSuplaDevice(mixed $json): string
+    {
+        if(!is_string($json)) {
+            return '';
+        }
+        $data = json_decode($json, true);
+        if(!is_array($data) || !is_string($data['soc'] ?? null) || !defined('GUI_SOURCE_DIR')) {
+            return $json;
+        }
+        $data['suplaDeviceVersion'] = SuplaDeviceVersion::fromSourceDir(GUI_SOURCE_DIR, $data['soc'] ?: null);
 
         return (string) json_encode($data);
     }

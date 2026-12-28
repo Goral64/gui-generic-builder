@@ -14,7 +14,9 @@ use App\Platformio\PioBuildScript;
 use App\Repository\CompileRunRepository;
 use App\Repository\FirmwareBuildRepository;
 use App\Repository\FirmwareBuildVersionRepository;
+use App\Sources\SourceMode;
 use App\Sources\SuplaDeviceVersion;
+use arduino_cli\BoardCatalog;
 use DateTimeImmutable;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -71,7 +73,7 @@ class BuildStartedCommand extends Command
             $run->describe(
                 $build->getBuilderVer(),
                 $build->getGuiVer(),
-                SuplaDeviceVersion::fromSourceDir($this->sourceDir()) ?? '',
+                SuplaDeviceVersion::fromSourceDir($this->sourceDir($build->getHashUrl()), BoardCatalog::current()->soc($build->getBoard())) ?? '',
                 $build->getLang(),
                 $build->getMode(),
                 $build->getBoard(),
@@ -101,10 +103,10 @@ class BuildStartedCommand extends Command
     }
 
     /**
-     * Katalog źródeł bieżącego trybu — stała ustawiana przez Config\Environment.
+     * Katalog źródeł trybu zamówienia (/, /test, /fork, /fork-test) — GUI_SOURCE_DIR w konsoli to zawsze tryb główny.
      */
-    private function sourceDir(): string
+    private function sourceDir(string $orderPath): string
     {
-        return defined('GUI_SOURCE_DIR') ? GUI_SOURCE_DIR : '';
+        return defined('DATA_DIR') ? SourceMode::fromOrderPath($orderPath)->sourceDir(DATA_DIR) : '';
     }
 }

@@ -205,6 +205,10 @@ function setCompilationOptions(data) {
 
 	// Opcje niedostępne na układzie płytki
 	applySoc(data.soc || '');
+	const sdkVersion = document.getElementById('supla-device-version');
+	if (sdkVersion && data.suplaDeviceVersion !== undefined) {
+		sdkVersion.textContent = data.suplaDeviceVersion || '?';
+	}
 	applyOta();
 	applyPartitions();
 }

@@ -49,6 +49,27 @@ final class SuplaDeviceVersionTest extends TestCase
         self::assertNull(SuplaDeviceVersion::fromSourceDir($this->dir));
     }
 
+    public function testSeparateLibrariesGiveVersionOfSoc(): void
+    {
+        $this->versionFile('supla-device', "#define SUPLA_SHORT_VERSION \"26.09.01\"\n");
+        $this->versionFile('supla-device-esp32', "#define SUPLA_SHORT_VERSION \"26.12.04\"\n");
+
+        self::assertSame('26.09.01', SuplaDeviceVersion::fromSourceDir($this->dir, 'esp8266'));
+        self::assertSame('26.09.01', SuplaDeviceVersion::fromSourceDir($this->dir, 'esp8285'));
+        self::assertSame('26.12.04', SuplaDeviceVersion::fromSourceDir($this->dir, 'esp32'));
+        self::assertSame('26.12.04', SuplaDeviceVersion::fromSourceDir($this->dir, 'esp32c6'));
+        self::assertNull(SuplaDeviceVersion::fromSourceDir($this->dir, ''));
+        self::assertSame('ESP8266/ESP8285 26.09.01, ESP32 26.12.04', SuplaDeviceVersion::fromSourceDir($this->dir));
+    }
+
+    public function testSingleLibraryIgnoresSoc(): void
+    {
+        $this->versionFile('supla-device', "#define SUPLA_SHORT_VERSION \"26.09.01\"\n");
+
+        self::assertSame('26.09.01', SuplaDeviceVersion::fromSourceDir($this->dir, 'esp8266'));
+        self::assertSame('26.09.01', SuplaDeviceVersion::fromSourceDir($this->dir, 'esp32s3'));
+    }
+
     private function versionFile(string $library, string $content): void
     {
         (new Filesystem())->dumpFile($this->dir . '/lib/' . $library . '/src/supla/version.h', $content);
