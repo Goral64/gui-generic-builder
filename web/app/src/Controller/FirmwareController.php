@@ -3,6 +3,8 @@
 namespace App\Controller;
 
 use App\EspWebTools\EspWebToolsVersion;
+use App\Entity\DeviceRequestFailure;
+use App\Monitoring\DeviceRequestLog;
 use App\Platformio\PackageInstaller;
 use App\Platformio\PioEnvironments;
 use App\Repository\CounterRepository;
@@ -73,6 +75,7 @@ class FirmwareController extends AbstractController
         private readonly FirmwareBuildVersionRepository $versionRepository,
         private readonly EspWebToolsVersion $espWebTools,
         private readonly RecaptchaVerifier $recaptcha,
+        private readonly DeviceRequestLog $deviceRequests,
         private readonly PackageInstaller $platformioPackages,
         #[Autowire('%app.data_dir%')]
         private readonly string $dataDir,
@@ -289,7 +292,10 @@ class FirmwareController extends AbstractController
             return new Response('UNKNOWN');
         }
 
-        return new Response($this->build->getUpdate($hash, $ver));
+        $status = $this->build->getUpdate($hash, $ver);
+        $this->deviceRequests->record($hash, $ver, $status);
+
+        return new Response($status);
     }
 
     // ── Wyświetlenie błędu kompilacji (?firmware=hash&error) ───────────────
@@ -373,6 +379,7 @@ class FirmwareController extends AbstractController
         $data = $this->build->prepareFirmwareDownload($hash, $type);
 
         if($data === null) {
+            $this->deviceRequests->record($hash, '', DeviceRequestFailure::RESULT_NO_FILE);
             return new Response('');
         }
 
@@ -402,6 +409,7 @@ class FirmwareController extends AbstractController
         $data = $this->build->prepareFirmwareDownload($hash, 'gz');
 
         if($data === null) {
+            $this->deviceRequests->record($hash, '', DeviceRequestFailure::RESULT_NO_FILE);
             return new Response('');
         }
 

@@ -41,6 +41,12 @@ final class MonitoringSettings implements SettingsSectionInterface
                 max: 3650,
                 help: 'Starsze wpisy historii kompilacji są usuwane przez zadanie „Czyszczenie historii monitoringu”.',
             ),
+            new SettingDefinition(
+                'monitoring.device_host',
+                'Publiczny adres buildera dla urządzeń',
+                pattern: '/^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/',
+                help: 'Sama nazwa hosta, np. builder.example.com. Harmonogram sprawdza, czy adres odpowiada po http (ESP8266) i https (ESP32), i powiadamia o awarii. Puste = bez sprawdzania.',
+            ),
         ];
     }
 }

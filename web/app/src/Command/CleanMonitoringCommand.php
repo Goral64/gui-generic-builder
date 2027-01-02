@@ -2,13 +2,14 @@
 
 /**
  * GUI-Generic Builder
- * CleanMonitoringCommand.php — usuwa stare wpisy historii monitoringu (kompilacje i aktualizacje)
+ * CleanMonitoringCommand.php — usuwa stare wpisy historii monitoringu (kompilacje, aktualizacje, nieudane zapytania urządzeń)
  * @author Goral64
  */
 
 namespace App\Command;
 
 use App\Repository\CompileRunRepository;
+use App\Repository\DeviceRequestFailureRepository;
 use App\Repository\GuiUpdateRepository;
 use App\Settings\SettingsProvider;
 use DateTimeImmutable;
@@ -24,13 +25,14 @@ use function sprintf;
 
 #[AsCommand(
     name: 'app:maintenance:clean-monitoring',
-    description: 'Usuwa wpisy historii kompilacji i aktualizacji starsze niż monitoring.keep_days',
+    description: 'Usuwa wpisy historii kompilacji, aktualizacji i nieudanych zapytań urządzeń starsze niż monitoring.keep_days',
 )]
 class CleanMonitoringCommand extends Command
 {
     public function __construct(
         private readonly CompileRunRepository $runs,
         private readonly GuiUpdateRepository $updates,
+        private readonly DeviceRequestFailureRepository $deviceFailures,
         private readonly SettingsProvider $settings,
     ) {
         parent::__construct();
@@ -56,12 +58,14 @@ class CleanMonitoringCommand extends Command
         $limit = (new DateTimeImmutable())->modify("-{$keepDays} days");
         $removedRuns = $this->runs->deleteOlderThan($limit);
         $removedUpdates = $this->updates->deleteOlderThan($limit);
+        $removedFailures = $this->deviceFailures->deleteOlderThan($limit);
 
         $io->success(sprintf(
-            'Usunięto wpisów starszych niż %d dni — kompilacje: %d, aktualizacje GUI-Generic: %d',
+            'Usunięto wpisów starszych niż %d dni — kompilacje: %d, aktualizacje GUI-Generic: %d, nieudane zapytania urządzeń: %d',
             $keepDays,
             $removedRuns,
             $removedUpdates,
+            $removedFailures,
         ));
 
         return Command::SUCCESS;

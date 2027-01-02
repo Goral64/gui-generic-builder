@@ -97,6 +97,41 @@
     </section>
 
     <section class="card">
+        <h2>Aktualizacje z urządzeń</h2>
+        {% if deviceHost == '' %}
+            <p class="muted">Dostęp urządzeń nie jest sprawdzany (puste ustawienie <code>monitoring.device_host</code>).</p>
+        {% elseif deviceAccess is null %}
+            <p class="muted">{{ deviceHost }}: jeszcze nie sprawdzono.</p>
+        {% else %}
+            <p class="mon-result-{{ deviceAccess.ok ? 'ok' : 'error' }}">{{ deviceAccess.message|nl2br }}</p>
+            <p class="muted">Sprawdzono {{ deviceAccess.checkedAt|date('Y-m-d H:i:s') }}{% if not deviceAccess.ok and deviceAccess.since %}, problem od {{ deviceAccess.since|date('Y-m-d H:i:s') }}{% endif %}</p>
+        {% endif %}
+
+        <h3>Nieudane zapytania</h3>
+        <table>
+            <thead><tr><th>Ostatnio</th><th>Pierwszy raz</th><th>Hash</th><th>Wersja na urządzeniu</th><th>Wynik</th><th>Ile razy</th></tr></thead>
+            <tbody>
+                {% for failure in deviceFailures %}
+                    <tr>
+                        <td>{{ failure.lastAt|date('Y-m-d H:i:s') }}</td>
+                        <td>{{ failure.firstAt|date('Y-m-d H:i:s') }}</td>
+                        <td>
+                            <a href="{{ path('panel_build_search', {hash: failure.hash}) }}" title="{{ failure.hash }}"><code>{{ failure.hash|slice(0, 8) }}</code></a>
+                            <button type="button" class="copy-button" data-copy="{{ failure.hash }}" title="Kopiuj pełny hash">⧉</button>
+                        </td>
+                        <td>{{ failure.guiVer ?: '—' }}</td>
+                        <td>{{ failure.label }}</td>
+                        <td>{{ failure.attempts }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="6">Brak nieudanych zapytań.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <p class="muted">Tylko zapytania, które dotarły do buildera. „Brak pliku” dotyczy także pobrań w przeglądarce.</p>
+    </section>
+
+    <section class="card">
         <h2>Aktualizacje źródeł GUI-Generic</h2>
         <table>
             <thead><tr><th>Kiedy</th><th>Instancja</th><th>Z wersji</th><th>Na wersję</th><th>Commit</th><th>Wynik</th></tr></thead>

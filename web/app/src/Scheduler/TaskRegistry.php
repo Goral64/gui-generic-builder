@@ -34,6 +34,8 @@ final class TaskRegistry
         'clean_monitoring' => ['app:maintenance:clean-monitoring'],
         // Wpisy historii „w toku” bez zadania w kolejce (padł skrypt kolejki, kompilacja się dokończyła)
         'close_orphan_runs' => ['app:build:interrupted', '--orphans'],
+        // Publiczny adres po http i https, tak jak pytają urządzenia; e-mail tylko przy zmianie i raz na dobę
+        'check_device_access' => ['app:monitoring:device-access'],
         // Zgłoszenia problemów z konwerterem konfiguracji starsze niż 180 dni
         'clean_converter_feedback' => ['app:maintenance:clean-converter-feedback'],
         // Braki tłumaczeń opisów opcji trybu głównego — e-mail do administratora tylko przy zmianie

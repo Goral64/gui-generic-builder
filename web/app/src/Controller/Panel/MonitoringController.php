@@ -11,8 +11,10 @@ namespace App\Controller\Panel;
 
 use App\Entity\CompileRun;
 use App\Monitoring\CompileQueue;
+use App\Monitoring\DeviceAccessCheck;
 use App\Monitoring\StatusStore;
 use App\Repository\CompileRunRepository;
+use App\Repository\DeviceRequestFailureRepository;
 use App\Repository\GuiUpdateRepository;
 use App\Settings\SettingsProvider;
 use DateTimeImmutable;
@@ -33,9 +35,14 @@ class MonitoringController extends AbstractController
     /** Ile ostatnich aktualizacji źródeł pokazuje strona */
     private const UPDATES_LIMIT = 20;
 
+    /** Ile nieudanych zapytań urządzeń pokazuje strona */
+    private const DEVICE_FAILURES_LIMIT = 50;
+
     public function __construct(
         private readonly CompileRunRepository $runs,
         private readonly GuiUpdateRepository $updates,
+        private readonly DeviceRequestFailureRepository $deviceFailures,
+        private readonly DeviceAccessCheck $deviceAccess,
         private readonly CompileQueue $queue,
         private readonly StatusStore $status,
         private readonly SettingsProvider $settings,
@@ -50,6 +57,9 @@ class MonitoringController extends AbstractController
             'filter' => $filter,
             'history' => $this->runs->findRecent(self::HISTORY_LIMIT, $filter),
             'updates' => $this->updates->findRecent(self::UPDATES_LIMIT),
+            'deviceFailures' => $this->deviceFailures->findRecent(self::DEVICE_FAILURES_LIMIT),
+            'deviceAccess' => $this->deviceAccess->last(),
+            'deviceHost' => $this->settings->get('monitoring.device_host'),
             'keepDays' => $this->settings->getInt('monitoring.keep_days'),
             'data' => $this->data(),
         ]);

@@ -48,6 +48,7 @@ final class ScheduleSettings implements SettingsSectionInterface
             'install_cores' => ['Instalacja wersji rdzeni Arduino (wybór na stronie Rdzenie Arduino)', ''],
             'clean_monitoring' => ['Czyszczenie historii monitoringu', '40 2 * * *'],
             'close_orphan_runs' => ['Zamykanie osieroconych wpisów historii kompilacji', '*/5 * * * *'],
+            'check_device_access' => ['Sprawdzanie, czy urządzenia mogą pytać o aktualizacje (adres w ustawieniach monitoringu)', '*/15 * * * *'],
             'clean_converter_feedback' => ['Usuwanie zgłoszeń konwertera starszych niż 180 dni', '45 2 * * *'],
             'check_option_translations' => ['Sprawdzanie tłumaczeń opisów opcji (języki inne niż pl i en)', '20 3 * * *'],
             'docker_prune' => ['Porządki Dockera: obrazy bez nazwy, cache budowania obrazów ponad 10 GB (cały Docker serwera; stary builder robi to samo w środę — uzupełniają się)', '30 4 * * 0'],
